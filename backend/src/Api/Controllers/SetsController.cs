@@ -1,8 +1,10 @@
 using Application.Common.Dtos;
+using Api.Dtos;
 using Api.Modules.Errors;
 using Application.Common.Interfaces.Queries;
 using Application.Common.Models;
 using Application.Sets.Commands;
+using Application.Sets.Queries;
 using Domain.Sets;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -128,5 +130,30 @@ public class SetsController(ISender sender, ISetQueries setQueries, IFlashcardQu
         return result.Match<ActionResult<SetDto>>(
             c => Ok(SetDto.FromDomainModel(c)),
             e => e.ToObjectResult());
+    }
+
+    // POST /api/sets/ai/draft
+    [HttpPost("ai/draft")]
+    public async Task<ActionResult<GeneratedSetDraftDto>> GenerateDraft(
+        [FromForm] GenerateSetDraftApiRequest request,
+        CancellationToken cancellationToken)
+    {
+        Stream? fileStream = request.File?.OpenReadStream();
+        var query = new GenerateSetDraftQuery
+        {
+            Prompt = request.Prompt,
+            Type = SetType.From(request.Type),
+            FromLang = request.FromLang,
+            ToLang = request.ToLang,
+            CardsCount = request.CardsCount,
+            FileStream = fileStream,
+            ContentType = request.ResolveContentType()
+        };
+
+        var result = await sender.Send(query, cancellationToken);
+
+        return result.Match<ActionResult<GeneratedSetDraftDto>>(
+            draft => Ok(draft),
+            error => error.ToObjectResult());
     }
 }
