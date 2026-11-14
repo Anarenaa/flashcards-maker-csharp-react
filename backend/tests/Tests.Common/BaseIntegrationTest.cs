@@ -6,6 +6,7 @@ using Xunit;
 
 namespace Tests.Common;
 
+[Collection("Database")]
 public abstract class BaseIntegrationTest : IClassFixture<IntegrationTestWebFactory>
 {
     protected readonly ApplicationDbContext Context;

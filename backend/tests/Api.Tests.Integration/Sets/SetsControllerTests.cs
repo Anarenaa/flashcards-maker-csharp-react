@@ -29,6 +29,11 @@ public class SetsControllerTests : BaseIntegrationTest, IAsyncLifetime
 
     public async Task InitializeAsync()
     {
+        Context.Flashcards.RemoveRange(Context.Flashcards);
+        Context.Sets.RemoveRange(Context.Sets);
+        await Context.SaveChangesAsync();
+        Context.ChangeTracker.Clear();
+
         await Context.Sets.AddAsync(_secondTestSet);
         await Context.SaveChangesAsync();
         Context.ChangeTracker.Clear();
@@ -310,6 +315,8 @@ public class SetsControllerTests : BaseIntegrationTest, IAsyncLifetime
     {
         // Arrange - add a third set and flashcards
         await Context.Sets.AddAsync(_thirdTestSet);
+        await Context.SaveChangesAsync(); // Id is DB-generated, must exist before referencing it
+
         var card1 = Flashcard.New("Apple", "Яблуко", _secondTestSet.Id);
         var card2 = Flashcard.New("Book", "Книга", _secondTestSet.Id);
         var otherCard = Flashcard.New("Hund", "Собака", _thirdTestSet.Id);

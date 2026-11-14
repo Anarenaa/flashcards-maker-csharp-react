@@ -27,6 +27,11 @@ public class FlashcardsControllerTests : BaseIntegrationTest, IAsyncLifetime
 
     public async Task InitializeAsync()
     {
+        Context.Flashcards.RemoveRange(Context.Flashcards);
+        Context.Sets.RemoveRange(Context.Sets);
+        await Context.SaveChangesAsync();
+        Context.ChangeTracker.Clear();
+
         _testSet = Set.New("Default Test Set", "Description", SetType.Language, "en", "uk");
         await Context.Sets.AddAsync(_testSet);
         await Context.SaveChangesAsync();

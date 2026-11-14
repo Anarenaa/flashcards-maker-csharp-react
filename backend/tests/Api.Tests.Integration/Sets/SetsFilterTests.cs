@@ -26,6 +26,11 @@ public class SetsFilterTests : BaseIntegrationTest, IAsyncLifetime
 
     public async Task InitializeAsync()
     {
+        Context.Flashcards.RemoveRange(Context.Flashcards);
+        Context.Sets.RemoveRange(Context.Sets);
+        await Context.SaveChangesAsync();
+        Context.ChangeTracker.Clear();
+
         await Context.Sets.AddRangeAsync(_firstTestSet, _secondTestSet, _thirdTestSet);
         await Context.SaveChangesAsync();
         Context.ChangeTracker.Clear();
