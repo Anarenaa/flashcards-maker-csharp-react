@@ -57,8 +57,7 @@ public class SetsControllerTests : BaseIntegrationTest, IAsyncLifetime
             Type: _firstTestSet.Type,
             FromLang: _firstTestSet.FromLang,
             ToLang: _firstTestSet.ToLang,
-            IsPublic: _firstTestSet.IsPublic,
-            IsGenerated: _firstTestSet.IsGenerated);
+            IsPublic: _firstTestSet.IsPublic);
 
         // Act
         var response = await Client.PostAsJsonAsync(_setsRoute, request);
@@ -95,8 +94,7 @@ public class SetsControllerTests : BaseIntegrationTest, IAsyncLifetime
             Type: SetType.Language,
             FromLang: "invalid_length",
             ToLang: "toolong",
-            IsPublic: true,
-            IsGenerated: false);
+            IsPublic: true);
 
         // Act
         var response = await Client.PostAsJsonAsync(_setsRoute, request);
@@ -119,8 +117,7 @@ public class SetsControllerTests : BaseIntegrationTest, IAsyncLifetime
             Type: SetType.Language,
             FromLang: "en",
             ToLang: "uk",
-            IsPublic: true,
-            IsGenerated: false);
+            IsPublic: true);
 
         // Act
         var response = await Client.PostAsJsonAsync(_setsRoute, request);
@@ -176,8 +173,7 @@ public class SetsControllerTests : BaseIntegrationTest, IAsyncLifetime
             Type: _thirdTestSet.Type,
             FromLang: _thirdTestSet.FromLang,
             ToLang: _thirdTestSet.ToLang,
-            IsPublic: _thirdTestSet.IsPublic,
-            IsGenerated: _thirdTestSet.IsGenerated);
+            IsPublic: _thirdTestSet.IsPublic);
 
         // Act
         var response = await Client.PutAsJsonAsync($"{_setsRoute}/{_secondTestSet.Id.Value}", request);
@@ -210,8 +206,7 @@ public class SetsControllerTests : BaseIntegrationTest, IAsyncLifetime
             Type: _thirdTestSet.Type,
             FromLang: _thirdTestSet.FromLang,
             ToLang: _thirdTestSet.ToLang,
-            IsPublic: _thirdTestSet.IsPublic,
-            IsGenerated: _thirdTestSet.IsGenerated);
+            IsPublic: _thirdTestSet.IsPublic);
 
         // Act
         var response = await Client.PutAsJsonAsync($"{_setsRoute}/999999", request);
@@ -234,8 +229,7 @@ public class SetsControllerTests : BaseIntegrationTest, IAsyncLifetime
             Type: _firstTestSet.Type,
             FromLang: _firstTestSet.FromLang,
             ToLang: _firstTestSet.ToLang,
-            IsPublic: _firstTestSet.IsPublic,
-            IsGenerated: _firstTestSet.IsGenerated);
+            IsPublic: _firstTestSet.IsPublic);
 
         // Act
         var response = await Client.PutAsJsonAsync($"{_setsRoute}/{_firstTestSet.Id.Value}", request);
@@ -255,8 +249,7 @@ public class SetsControllerTests : BaseIntegrationTest, IAsyncLifetime
             Type: _secondTestSet.Type,
             FromLang: _secondTestSet.FromLang,
             ToLang: _secondTestSet.ToLang,
-            IsPublic: _secondTestSet.IsPublic,
-            IsGenerated: _secondTestSet.IsGenerated);
+            IsPublic: _secondTestSet.IsPublic);
 
         // Act
         var response = await Client.PutAsJsonAsync($"{_setsRoute}/{_secondTestSet.Id.Value}", request);
@@ -337,5 +330,50 @@ public class SetsControllerTests : BaseIntegrationTest, IAsyncLifetime
         responseDto.Items.Should().Contain(x => x.Term == "Apple");
         responseDto.Items.Should().Contain(x => x.Term == "Book");
         responseDto.Items.Should().NotContain(x => x.Term == "Hund");
+    }
+
+    [Fact]
+    public async Task ShouldSaveSetFromDraftWithFlashcardsSuccessfully()
+    {
+        // Arrange
+        var flashcards = new List<CreateFlashcardDraftDto>
+        {
+            new("Cat", "Кіт"),
+            new("Dog", "Пес")
+        };
+
+        var request = new CreateSetFromDraftDto(
+            Name: "Animals Vocabulary",
+            Description: "Common animal words",
+            Type: SetType.Language,
+            FromLang: "en",
+            ToLang: "uk",
+            IsPublic: false,
+            Flashcards: flashcards);
+
+        // Act - request to save-from-draft endpoint
+        var response = await Client.PostAsJsonAsync($"{_setsRoute}/save-from-draft", request);
+
+        // Assert
+        response.IsSuccessStatusCode.Should().BeTrue();
+        response.StatusCode.Should().Be(HttpStatusCode.Created);
+
+        var responseDto = await response.Content.ReadFromJsonAsync<SetDto>();
+        responseDto.Should().NotBeNull();
+        responseDto.Id.Should().BeGreaterThan(0);
+        responseDto.Name.Should().Be("Animals Vocabulary");
+        responseDto.IsGenerated.Should().BeTrue();
+        responseDto.FlashcardsCount.Should().Be(2);
+
+        // Verify DB persistence
+        var dbSet = await Context.Sets
+            .Include(s => s.Flashcards)
+            .FirstOrDefaultAsync(s => s.Id == new SetId(responseDto.Id));
+
+        dbSet.Should().NotBeNull();
+        dbSet.IsGenerated.Should().BeTrue();
+        dbSet.Flashcards.Should().HaveCount(2);
+        dbSet.Flashcards.Should().Contain(f => f.Term == "Cat" && f.Definition == "Кіт");
+        dbSet.Flashcards.Should().Contain(f => f.Term == "Dog" && f.Definition == "Пес");
     }
 }

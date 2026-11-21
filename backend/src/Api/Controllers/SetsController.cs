@@ -80,14 +80,37 @@ public class SetsController(ISender sender, ISetQueries setQueries, IFlashcardQu
             Type = request.Type,
             FromLang = request.FromLang,
             ToLang = request.ToLang,
-            IsPublic = request.IsPublic,
-            IsGenerated = request.IsGenerated
+            IsPublic = request.IsPublic
         };
 
         var result = await sender.Send(input, cancellationToken);
 
         return result.Match<ActionResult<SetDto>>(
             c => CreatedAtAction(nameof(GetSet), new { id = c.Id.Value }, SetDto.FromDomainModel(c)),
+            e => e.ToObjectResult());
+    }
+
+    // POST /api/sets/save-from-draft
+    [HttpPost("save-from-draft")]
+    public async Task<ActionResult<SetDto>> SaveFromDraft(
+        [FromBody] CreateSetFromDraftDto request,
+        CancellationToken cancellationToken)
+    {
+        var input = new CreateSetFromDraftCommand
+        {
+            Name = request.Name,
+            Description = request.Description,
+            Type = request.Type,
+            FromLang = request.FromLang,
+            ToLang = request.ToLang,
+            IsPublic = request.IsPublic,
+            Flashcards = request.Flashcards
+        };
+
+        var result = await sender.Send(input, cancellationToken);
+
+        return result.Match<ActionResult<SetDto>>(
+            c => CreatedAtAction(nameof(GetSet), new { id = c.Id.Value }, SetDto.FromDomainModel(c, c.Flashcards.Count)),
             e => e.ToObjectResult());
     }
 

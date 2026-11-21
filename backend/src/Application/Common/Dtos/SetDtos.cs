@@ -38,8 +38,20 @@ public record CreateSetDto(
     SetType Type,
     string FromLang,
     string ToLang,
+    bool IsPublic);
+
+public record CreateFlashcardDraftDto(
+    string Term,
+    string Definition);
+
+public record CreateSetFromDraftDto(
+    string Name,
+    string? Description,
+    SetType Type,
+    string FromLang,
+    string ToLang,
     bool IsPublic,
-    bool IsGenerated);
+    IReadOnlyList<CreateFlashcardDraftDto> Flashcards);
 
 public record UpdateSetDto(
     string Name,
@@ -47,5 +59,4 @@ public record UpdateSetDto(
     SetType Type,
     string FromLang,
     string ToLang,
-    bool IsPublic,
-    bool IsGenerated);
+    bool IsPublic);

@@ -16,7 +16,7 @@ public class Set
     public DateTime CreatedAt { get; }
     public DateTime? UpdatedAt { get; private set; }
 
-    public ICollection<Flashcard>? Flashcards { get; } = null;
+    public List<Flashcard> Flashcards { get; private set; } = [];
 
     private Set(SetId id, string name, string? description, SetType type, string fromLang, string toLang, bool isPublic, bool isGenerated, DateTime createdAt, DateTime? updatedAt)
     {
@@ -32,8 +32,27 @@ public class Set
         UpdatedAt = updatedAt;
     }
     
-    public static Set New(string name, string? description, SetType type, string fromLang, string toLang, bool isPublic = true, bool isGenerated = false) 
-            => new(SetId.Empty(), name, description, type, fromLang, toLang, isPublic, isGenerated, DateTime.UtcNow, null);
+    public static Set New(string name, string? description, SetType type, string fromLang, string toLang, bool isPublic = true) 
+            => new(SetId.Empty(), name, description, type, fromLang, toLang, isPublic, isGenerated: false, DateTime.UtcNow, null);
+
+    public static Set NewFromAiDraft(
+        string name, 
+        string? description, 
+        SetType type, 
+        string fromLang, 
+        string toLang, 
+        bool isPublic, 
+        IEnumerable<(string Term, string Definition)> flashcards)
+    {
+        var set = new Set(SetId.Empty(), name, description, type, fromLang, toLang, isPublic, isGenerated: true, DateTime.UtcNow, null);
+        set.AddFlashcards(flashcards);
+        return set;
+    }
+
+    public void AddFlashcards(IEnumerable<(string Term, string Definition)> flashcards)
+    {
+        Flashcards.AddRange(flashcards.Select(f => Flashcard.New(f.Term, f.Definition, Id)));
+    }
     
     public void UpdateDetails(string name, string? description, SetType type, string fromLang, string toLang, bool isPublic)
     {

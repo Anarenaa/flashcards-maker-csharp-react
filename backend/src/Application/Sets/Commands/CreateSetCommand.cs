@@ -15,7 +15,6 @@ public record CreateSetCommand : IRequest<Either<SetException, Set>>
     public required string FromLang { get; init; }
     public required string ToLang { get; init; }
     public bool IsPublic { get; init; }
-    public bool IsGenerated { get; init; }
 }
 
 public class CreateSetCommandHandler(ISetRepository setRepository)
@@ -39,8 +38,12 @@ public class CreateSetCommandHandler(ISetRepository setRepository)
         try
         {
             var set = Set.New(
-                request.Name, request.Description, request.Type, 
-                request.FromLang, request.ToLang, request.IsPublic, request.IsGenerated);
+                request.Name, 
+                request.Description, 
+                request.Type, 
+                request.FromLang, 
+                request.ToLang, 
+                request.IsPublic);
 
             return await setRepository.Add(set, cancellationToken);
         }
