@@ -63,8 +63,27 @@ public class SetType : ValueObject
 
 public class SetTypeJsonConverter : JsonConverter<SetType>
 {
-    public override SetType? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
-        reader.GetString() is { } str ? SetType.From(str) : null;
+    public override SetType? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+    {
+        if (reader.TokenType == JsonTokenType.String)
+        {
+            var str = reader.GetString();
+            return str is not null ? SetType.From(str) : null;
+        }
+
+        if (reader.TokenType == JsonTokenType.StartObject)
+        {
+            using var doc = JsonDocument.ParseValue(ref reader);
+            if (doc.RootElement.TryGetProperty("value", out var valProp) ||
+                doc.RootElement.TryGetProperty("Value", out valProp))
+            {
+                var valStr = valProp.GetString();
+                return valStr is not null ? SetType.From(valStr) : null;
+            }
+        }
+
+        return null;
+    }
 
     public override void Write(Utf8JsonWriter writer, SetType value, JsonSerializerOptions options) =>
         writer.WriteStringValue(value.Value);

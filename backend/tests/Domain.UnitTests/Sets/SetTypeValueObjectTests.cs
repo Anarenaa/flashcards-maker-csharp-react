@@ -3,7 +3,7 @@ using Domain.Sets;
 using FluentAssertions;
 using Xunit;
 
-namespace Api.Tests.Integration.Sets;
+namespace Domain.UnitTests.Sets;
 
 public class SetTypeValueObjectTests
 {
@@ -87,7 +87,7 @@ public class SetTypeValueObjectTests
     }
 
     [Fact]
-    public void ShouldSerializeAndDeserializeJsonProperly()
+    public void ShouldSerializeAndDeserializeJsonProperly_FromString()
     {
         // Arrange
         var original = SetType.Subject;
@@ -106,5 +106,20 @@ public class SetTypeValueObjectTests
         deserializedFromPascal.Should().NotBeNull();
         deserializedFromPascal.Should().Be(original);
         deserializedFromPascal!.Value.Should().Be("subject");
+    }
+
+    [Theory]
+    [InlineData("{\"value\": \"language\"}", SetTypeValues.Language)]
+    [InlineData("{\"Value\": \"language\"}", SetTypeValues.Language)]
+    [InlineData("{\"value\": \"subject\"}", SetTypeValues.Subject)]
+    [InlineData("{\"Value\": \"Subject\"}", SetTypeValues.Subject)]
+    public void ShouldDeserializeJsonProperly_FromObject(string jsonObject, string expectedValue)
+    {
+        // Act
+        var result = JsonSerializer.Deserialize<SetType>(jsonObject);
+
+        // Assert
+        result.Should().NotBeNull();
+        result!.Value.Should().Be(expectedValue);
     }
 }
