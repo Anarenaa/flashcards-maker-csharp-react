@@ -12,7 +12,10 @@ public static class SetErrorFactory
             StatusCode = error switch
             {
                 SetNotFoundException => StatusCodes.Status404NotFound,
+                SetCategoryNotFoundException => StatusCodes.Status404NotFound,
+                CategoryNotInSetException => StatusCodes.Status404NotFound,
                 SetAlreadyExistsException => StatusCodes.Status409Conflict,
+                CategoryAlreadyInSetException => StatusCodes.Status409Conflict,
                 SetUnhandledException => StatusCodes.Status500InternalServerError,
                 _ => throw new NotImplementedException("Set error handler is not implemented.")
             }

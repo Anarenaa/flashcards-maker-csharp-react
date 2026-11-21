@@ -5,6 +5,7 @@ using Application.Common.Interfaces.Queries;
 using Application.Common.Models;
 using Application.Sets.Commands;
 using Application.Sets.Queries;
+using Domain.Categories;
 using Domain.Sets;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -26,9 +27,10 @@ public class SetsController(ISender sender, ISetQueries setQueries, IFlashcardQu
         [FromQuery] bool? isPublic = null,
         [FromQuery] string? sortBy = "CreatedAt",
         [FromQuery] bool sortDescending = true,
+        [FromQuery] long? categoryId = null,
         CancellationToken cancellationToken = default)
     {
-        var filters = new SetFilterOptions(searchTerm, fromLang, toLang, isPublic, sortBy, sortDescending);
+        var filters = new SetFilterOptions(searchTerm, fromLang, toLang, isPublic, sortBy, sortDescending, categoryId);
 
         var pagedSets = await setQueries.GetAllPaged(
             pageNumber, 
@@ -152,6 +154,46 @@ public class SetsController(ISender sender, ISetQueries setQueries, IFlashcardQu
 
         return result.Match<ActionResult<SetDto>>(
             c => Ok(SetDto.FromDomainModel(c)),
+            e => e.ToObjectResult());
+    }
+
+    // POST /api/sets/{id}/categories/{categoryId}
+    [HttpPost("{id:long}/categories/{categoryId:long}")]
+    public async Task<IActionResult> AddCategory(
+        long id,
+        long categoryId,
+        CancellationToken cancellationToken)
+    {
+        var input = new AddCategoryToSetCommand
+        {
+            SetId = new SetId(id),
+            CategoryId = new CategoryId(categoryId)
+        };
+
+        var result = await sender.Send(input, cancellationToken);
+
+        return result.Match<IActionResult>(
+            _ => Ok(),
+            e => e.ToObjectResult());
+    }
+
+    // DELETE /api/sets/{id}/categories/{categoryId}
+    [HttpDelete("{id:long}/categories/{categoryId:long}")]
+    public async Task<IActionResult> RemoveCategory(
+        long id,
+        long categoryId,
+        CancellationToken cancellationToken)
+    {
+        var input = new RemoveCategoryFromSetCommand
+        {
+            SetId = new SetId(id),
+            CategoryId = new CategoryId(categoryId)
+        };
+
+        var result = await sender.Send(input, cancellationToken);
+
+        return result.Match<IActionResult>(
+            _ => Ok(),
             e => e.ToObjectResult());
     }
 

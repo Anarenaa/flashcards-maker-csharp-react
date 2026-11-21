@@ -26,6 +26,7 @@ public class SetRepository(ApplicationDbContext context) : ISetQueries, ISetRepo
                 .ApplySearch(filters.SearchTerm)
                 .ApplyLanguageFilter(filters.FromLang, filters.ToLang)
                 .ApplyPublicityFilter(filters.IsPublic)
+                .ApplyCategoryFilter(filters.CategoryId)
                 .ApplySorting(filters.SortBy, filters.SortDescending);
         }
         else
@@ -49,7 +50,11 @@ public class SetRepository(ApplicationDbContext context) : ISetQueries, ISetRepo
                 s.IsGenerated,
                 s.Flashcards!.Count,
                 s.CreatedAt,
-                s.UpdatedAt
+                s.UpdatedAt,
+                s.SetCategories
+                    .Where(sc => sc.Category != null)
+                    .Select(sc => CategoryDto.FromDomainModel(sc.Category!))
+                    .ToList()
             ))
             .ToListAsync(cancellationToken);
         return new PagedResult<SetDto>(items, totalCount, pageNumber, pageSize);
@@ -58,6 +63,8 @@ public class SetRepository(ApplicationDbContext context) : ISetQueries, ISetRepo
     {
         var set = await context.Sets
             .AsNoTracking()
+            .Include(s => s.SetCategories)
+                .ThenInclude(sc => sc.Category)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
         if (set is null)
@@ -74,6 +81,8 @@ public class SetRepository(ApplicationDbContext context) : ISetQueries, ISetRepo
     async Task<Option<Set>> ISetRepository.GetById(SetId id, CancellationToken cancellationToken)
     {
         var entity = await context.Sets
+            .Include(x => x.SetCategories)
+                .ThenInclude(sc => sc.Category)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
 
         return entity is null ? Option<Set>.None : Option<Set>.Some(entity);

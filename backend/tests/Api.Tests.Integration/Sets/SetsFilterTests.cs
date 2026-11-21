@@ -3,6 +3,7 @@ using Application.Common.Dtos;
 using Application.Common.Models;
 using Domain.Sets;
 using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
 using Tests.Common;
 using Tests.Data.Sets;
 using Xunit;
@@ -26,9 +27,10 @@ public class SetsFilterTests : BaseIntegrationTest, IAsyncLifetime
 
     public async Task InitializeAsync()
     {
-        Context.Flashcards.RemoveRange(Context.Flashcards);
-        Context.Sets.RemoveRange(Context.Sets);
-        await Context.SaveChangesAsync();
+        await Context.SetCategories.ExecuteDeleteAsync();
+        await Context.Categories.ExecuteDeleteAsync();
+        await Context.Flashcards.ExecuteDeleteAsync();
+        await Context.Sets.ExecuteDeleteAsync();
         Context.ChangeTracker.Clear();
 
         await Context.Sets.AddRangeAsync(_firstTestSet, _secondTestSet, _thirdTestSet);
@@ -38,9 +40,10 @@ public class SetsFilterTests : BaseIntegrationTest, IAsyncLifetime
 
     public async Task DisposeAsync()
     {
-        Context.Flashcards.RemoveRange(Context.Flashcards);
-        Context.Sets.RemoveRange(Context.Sets);
-        await Context.SaveChangesAsync();
+        await Context.SetCategories.ExecuteDeleteAsync();
+        await Context.Categories.ExecuteDeleteAsync();
+        await Context.Flashcards.ExecuteDeleteAsync();
+        await Context.Sets.ExecuteDeleteAsync();
         Context.ChangeTracker.Clear();
     }
 
@@ -142,5 +145,29 @@ public class SetsFilterTests : BaseIntegrationTest, IAsyncLifetime
         items[0].Name.Should().Be(_thirdTestSet.Name);
         items[1].Name.Should().Be(_secondTestSet.Name);
         items[2].Name.Should().Be(_firstTestSet.Name);
+    }
+
+    [Fact]
+    public async Task ShouldFilterSetsByCategory()
+    {
+        // Arrange
+        var category = Domain.Categories.Category.New("Test Category");
+        await Context.Categories.AddAsync(category);
+        await Context.SaveChangesAsync();
+
+        var setCategory = SetCategory.New(_firstTestSet.Id, category.Id);
+        await Context.SetCategories.AddAsync(setCategory);
+        await Context.SaveChangesAsync();
+        Context.ChangeTracker.Clear();
+
+        // Act - filter sets by category ID
+        var response = await Client.GetAsync($"{_setsRoute}?categoryId={category.Id.Value}");
+
+        // Assert
+        response.IsSuccessStatusCode.Should().BeTrue();
+        var responseDto = await response.Content.ReadFromJsonAsync<PagedResult<SetDto>>();
+        responseDto.Should().NotBeNull();
+        responseDto.TotalCount.Should().Be(1);
+        responseDto.Items.Should().ContainSingle(s => s.Id == _firstTestSet.Id.Value);
     }
 }

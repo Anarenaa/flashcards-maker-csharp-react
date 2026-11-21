@@ -1,4 +1,5 @@
-﻿using Domain.Flashcards;
+﻿using Domain.Categories;
+using Domain.Flashcards;
 
 namespace Domain.Sets;
 
@@ -17,6 +18,7 @@ public class Set
     public DateTime? UpdatedAt { get; private set; }
 
     public List<Flashcard> Flashcards { get; private set; } = [];
+    public ICollection<SetCategory> SetCategories { get; private set; } = new List<SetCategory>();
 
     private Set(SetId id, string name, string? description, SetType type, string fromLang, string toLang, bool isPublic, bool isGenerated, DateTime createdAt, DateTime? updatedAt)
     {
@@ -63,5 +65,27 @@ public class Set
         ToLang = toLang;
         IsPublic = isPublic;
         UpdatedAt = DateTime.UtcNow;
+    }
+
+    public bool HasCategory(CategoryId categoryId)
+        => SetCategories.Any(sc => sc.CategoryId == categoryId);
+
+    public void AddCategory(CategoryId categoryId)
+    {
+        if (!HasCategory(categoryId))
+        {
+            SetCategories.Add(SetCategory.New(Id, categoryId));
+            UpdatedAt = DateTime.UtcNow;
+        }
+    }
+
+    public void RemoveCategory(CategoryId categoryId)
+    {
+        var existing = SetCategories.FirstOrDefault(sc => sc.CategoryId == categoryId);
+        if (existing is not null)
+        {
+            SetCategories.Remove(existing);
+            UpdatedAt = DateTime.UtcNow;
+        }
     }
 }

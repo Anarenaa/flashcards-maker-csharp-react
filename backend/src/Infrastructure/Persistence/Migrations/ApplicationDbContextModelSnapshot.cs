@@ -22,6 +22,40 @@ namespace Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Domain.Categories.Category", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("timezone('utc', now())");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("varchar(50)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_categories");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_categories_name");
+
+                    b.ToTable("categories", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Flashcards.Flashcard", b =>
                 {
                     b.Property<long>("Id")
@@ -125,6 +159,25 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("sets", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Sets.SetCategory", b =>
+                {
+                    b.Property<long>("SetId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("set_id");
+
+                    b.Property<long>("CategoryId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("category_id");
+
+                    b.HasKey("SetId", "CategoryId")
+                        .HasName("pk_set_categories");
+
+                    b.HasIndex("CategoryId")
+                        .HasDatabaseName("ix_set_categories_category_id");
+
+                    b.ToTable("set_categories", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Flashcards.Flashcard", b =>
                 {
                     b.HasOne("Domain.Sets.Set", "Set")
@@ -137,9 +190,37 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("Set");
                 });
 
+            modelBuilder.Entity("Domain.Sets.SetCategory", b =>
+                {
+                    b.HasOne("Domain.Categories.Category", "Category")
+                        .WithMany("SetCategories")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_set_categories_categories_id");
+
+                    b.HasOne("Domain.Sets.Set", "Set")
+                        .WithMany("SetCategories")
+                        .HasForeignKey("SetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_set_categories_sets_id");
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Set");
+                });
+
+            modelBuilder.Entity("Domain.Categories.Category", b =>
+                {
+                    b.Navigation("SetCategories");
+                });
+
             modelBuilder.Entity("Domain.Sets.Set", b =>
                 {
                     b.Navigation("Flashcards");
+
+                    b.Navigation("SetCategories");
                 });
 #pragma warning restore 612, 618
         }

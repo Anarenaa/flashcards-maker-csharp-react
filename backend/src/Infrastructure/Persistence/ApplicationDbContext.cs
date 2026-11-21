@@ -1,4 +1,5 @@
 ﻿using System.Reflection;
+using Domain.Categories;
 using Domain.Flashcards;
 using Domain.Sets;
 using Microsoft.EntityFrameworkCore;
@@ -9,6 +10,9 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 {
     public DbSet<Flashcard> Flashcards { get; init; }
     public DbSet<Set> Sets { get; init; }
+    public DbSet<Category> Categories { get; init; }
+    public DbSet<SetCategory> SetCategories { get; init; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(Assembly.GetExecutingAssembly());

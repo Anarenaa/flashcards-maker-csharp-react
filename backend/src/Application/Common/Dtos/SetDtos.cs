@@ -13,10 +13,16 @@ public record SetDto(
     bool IsGenerated,
     int FlashcardsCount,
     DateTime CreatedAt,
-    DateTime? UpdatedAt)
+    DateTime? UpdatedAt,
+    IReadOnlyList<CategoryDto> Categories)
 {
     public static SetDto FromDomainModel(Set set, int flashcardsCount = 0)
     {
+        var categories = set.SetCategories
+            .Where(sc => sc.Category is not null)
+            .Select(sc => CategoryDto.FromDomainModel(sc.Category!))
+            .ToList();
+
         return new SetDto(
             set.Id.Value,
             set.Name,
@@ -28,7 +34,8 @@ public record SetDto(
             set.IsGenerated,
             flashcardsCount,
             set.CreatedAt,
-            set.UpdatedAt);
+            set.UpdatedAt,
+            categories);
     }
 }
 

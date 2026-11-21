@@ -45,5 +45,11 @@ public static class ConfigurePersistenceServices
             provider.GetRequiredService<SetRepository>());
         services.AddScoped<ISetQueries>(provider =>
             provider.GetRequiredService<SetRepository>());
+
+        services.AddScoped<CategoryRepository>();
+        services.AddScoped<ICategoryRepository>(provider =>
+            provider.GetRequiredService<CategoryRepository>());
+        services.AddScoped<ICategoryQueries>(provider =>
+            provider.GetRequiredService<CategoryRepository>());
     }
 }

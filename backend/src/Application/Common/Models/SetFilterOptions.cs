@@ -6,5 +6,6 @@ public record SetFilterOptions(
     string? ToLang = null,
     bool? IsPublic = true,
     string? SortBy = "CreatedAt",
-    bool SortDescending = true
+    bool SortDescending = true,
+    long? CategoryId = null
 );

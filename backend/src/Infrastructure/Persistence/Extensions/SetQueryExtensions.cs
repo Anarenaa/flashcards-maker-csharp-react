@@ -1,4 +1,5 @@
-﻿using Domain.Sets;
+﻿using Domain.Categories;
+using Domain.Sets;
 
 namespace Infrastructure.Persistence.Extensions;
 
@@ -24,10 +25,22 @@ public static class SetQueryExtensions
 
         return query;
     }
+
     public static IQueryable<Set> ApplyPublicityFilter(this IQueryable<Set> query, bool? isPublic)
     {
         if (isPublic is not null)
             query = query.Where(s => s.IsPublic == isPublic);
+
+        return query;
+    }
+
+    public static IQueryable<Set> ApplyCategoryFilter(this IQueryable<Set> query, long? categoryId)
+    {
+        if (categoryId is not null && categoryId > 0)
+        {
+            var cid = new CategoryId(categoryId.Value);
+            query = query.Where(s => s.SetCategories.Any(sc => sc.CategoryId == cid));
+        }
 
         return query;
     }
