@@ -28,9 +28,10 @@ public class SetsController(ISender sender, ISetQueries setQueries, IFlashcardQu
         [FromQuery] string? sortBy = "CreatedAt",
         [FromQuery] bool sortDescending = true,
         [FromQuery] long? categoryId = null,
+        [FromQuery] long? collectionId = null,
         CancellationToken cancellationToken = default)
     {
-        var filters = new SetFilterOptions(searchTerm, fromLang, toLang, isPublic, sortBy, sortDescending, categoryId);
+        var filters = new SetFilterOptions(searchTerm, fromLang, toLang, isPublic, sortBy, sortDescending, categoryId, collectionId);
 
         var pagedSets = await setQueries.GetAllPaged(
             pageNumber, 

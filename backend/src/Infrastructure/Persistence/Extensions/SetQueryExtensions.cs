@@ -45,6 +45,17 @@ public static class SetQueryExtensions
         return query;
     }
 
+    public static IQueryable<Set> ApplyCollectionFilter(this IQueryable<Set> query, long? collectionId)
+    {
+        if (collectionId is not null && collectionId > 0)
+        {
+            var cid = new Domain.Collections.CollectionId(collectionId.Value);
+            query = query.Where(s => s.CollectionSets.Any(cs => cs.CollectionId == cid));
+        }
+
+        return query;
+    }
+
     public static IQueryable<Set> ApplySorting(this IQueryable<Set> query, string? sortBy, bool sortDescending)
     {
         return (sortBy?.ToLower(), sortDescending) switch

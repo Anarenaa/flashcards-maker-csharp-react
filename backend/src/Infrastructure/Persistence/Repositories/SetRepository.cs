@@ -27,6 +27,7 @@ public class SetRepository(ApplicationDbContext context) : ISetQueries, ISetRepo
                 .ApplyLanguageFilter(filters.FromLang, filters.ToLang)
                 .ApplyPublicityFilter(filters.IsPublic)
                 .ApplyCategoryFilter(filters.CategoryId)
+                .ApplyCollectionFilter(filters.CollectionId)
                 .ApplySorting(filters.SortBy, filters.SortDescending);
         }
         else

@@ -19,6 +19,7 @@ public class Set
 
     public List<Flashcard> Flashcards { get; private set; } = [];
     public ICollection<SetCategory> SetCategories { get; private set; } = new List<SetCategory>();
+    public ICollection<CollectionSet> CollectionSets { get; private set; } = new List<CollectionSet>();
 
     private Set(SetId id, string name, string? description, SetType type, string fromLang, string toLang, bool isPublic, bool isGenerated, DateTime createdAt, DateTime? updatedAt)
     {

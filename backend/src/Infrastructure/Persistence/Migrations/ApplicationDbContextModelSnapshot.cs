@@ -56,6 +56,44 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("categories", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Collections.Collection", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("timezone('utc', now())");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)")
+                        .HasColumnName("name");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_collections");
+
+                    b.HasIndex("Name")
+                        .IsUnique()
+                        .HasDatabaseName("ix_collections_name");
+
+                    b.ToTable("collections", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Flashcards.Flashcard", b =>
                 {
                     b.Property<long>("Id")
@@ -96,6 +134,25 @@ namespace Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_flashcards_set_id");
 
                     b.ToTable("flashcards", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Sets.CollectionSet", b =>
+                {
+                    b.Property<long>("CollectionId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("collection_id");
+
+                    b.Property<long>("SetId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("set_id");
+
+                    b.HasKey("CollectionId", "SetId")
+                        .HasName("pk_collection_sets");
+
+                    b.HasIndex("SetId")
+                        .HasDatabaseName("ix_collection_sets_set_id");
+
+                    b.ToTable("collection_sets", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Sets.Set", b =>
@@ -190,6 +247,27 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("Set");
                 });
 
+            modelBuilder.Entity("Domain.Sets.CollectionSet", b =>
+                {
+                    b.HasOne("Domain.Collections.Collection", "Collection")
+                        .WithMany("CollectionSets")
+                        .HasForeignKey("CollectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_collection_sets_collections_id");
+
+                    b.HasOne("Domain.Sets.Set", "Set")
+                        .WithMany("CollectionSets")
+                        .HasForeignKey("SetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_collection_sets_sets_id");
+
+                    b.Navigation("Collection");
+
+                    b.Navigation("Set");
+                });
+
             modelBuilder.Entity("Domain.Sets.SetCategory", b =>
                 {
                     b.HasOne("Domain.Categories.Category", "Category")
@@ -216,8 +294,15 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("SetCategories");
                 });
 
+            modelBuilder.Entity("Domain.Collections.Collection", b =>
+                {
+                    b.Navigation("CollectionSets");
+                });
+
             modelBuilder.Entity("Domain.Sets.Set", b =>
                 {
+                    b.Navigation("CollectionSets");
+
                     b.Navigation("Flashcards");
 
                     b.Navigation("SetCategories");
