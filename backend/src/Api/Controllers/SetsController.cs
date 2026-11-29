@@ -67,7 +67,7 @@ public class SetsController(ISender sender, ISetQueries setQueries, IFlashcardQu
             pageSize, 
             new SetId(id), 
             cancellationToken);
-        return Ok(result.Map(FlashcardDto.FromDomainModel));
+        return Ok(result);
     }
 
     // POST /api/sets
@@ -220,6 +220,20 @@ public class SetsController(ISender sender, ISetQueries setQueries, IFlashcardQu
 
         return result.Match<ActionResult<GeneratedSetDraftDto>>(
             draft => Ok(draft),
+            error => error.ToObjectResult());
+    }
+
+    // POST /api/sets/{id}/progress/reset?page=1&pageSize=10
+    [HttpPost("{id:long}/progress/reset")]
+    public async Task<IActionResult> ResetSetProgress(
+        long id,
+        [FromQuery] int? page = null,
+        [FromQuery] int? pageSize = null,
+        CancellationToken cancellationToken = default)
+    {
+        var result = await sender.Send(new ResetSetProgressCommand(id, page, pageSize), cancellationToken);
+        return result.Match<IActionResult>(
+            _ => Ok(),
             error => error.ToObjectResult());
     }
 }

@@ -2,6 +2,7 @@
 using Domain.Categories;
 using Domain.Collections;
 using Domain.Flashcards;
+using Domain.Practice;
 using Domain.Sets;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,6 +16,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<SetCategory> SetCategories { get; init; }
     public DbSet<Collection> Collections { get; init; }
     public DbSet<CollectionSet> CollectionSets { get; init; }
+    public DbSet<FlashcardProgress> FlashcardProgresses { get; init; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

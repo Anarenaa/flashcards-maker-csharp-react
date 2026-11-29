@@ -1,4 +1,5 @@
-﻿using Application.Common.Interfaces.Queries;
+﻿using Application.Common.Dtos;
+using Application.Common.Interfaces.Queries;
 using Application.Common.Interfaces.Repositories;
 using Application.Common.Models;
 using Domain.Flashcards;
@@ -10,13 +11,16 @@ namespace Infrastructure.Persistence.Repositories;
 
 public class FlashcardRepository(ApplicationDbContext context) : IFlashcardQueries, IFlashcardRepository
 {
-    public async Task<PagedResult<Flashcard>> GetAllPaged(
+    public async Task<PagedResult<FlashcardDto>> GetAllPaged(
         int pageNumber,
         int? pageSize,
         SetId? setId = null,
         CancellationToken cancellationToken = default)
     {
-        var query = context.Flashcards.AsNoTracking();
+        var query = context.Flashcards
+            .AsNoTracking()
+            .Include(f => f.Progress)
+            .AsQueryable();
         
         if (setId is not null && setId.Value > 0)
         {
@@ -25,35 +29,69 @@ public class FlashcardRepository(ApplicationDbContext context) : IFlashcardQueri
         
         var totalCount = await query.CountAsync(cancellationToken);
 
+        var pagedQuery = query.OrderBy(x => x.CreatedAt);
+
         List<Flashcard> items;
+        int effectivePageNumber;
+        int effectivePageSize;
 
         if (!pageSize.HasValue || pageSize.Value <= 0)
         {
-            items = await query
-                .OrderBy(x => x.CreatedAt)
+            items = await pagedQuery.ToListAsync(cancellationToken);
+            effectivePageNumber = 1;
+            effectivePageSize = totalCount;
+        }
+        else
+        {
+            items = await pagedQuery
+                .Skip((pageNumber - 1) * pageSize.Value)
+                .Take(pageSize.Value)
                 .ToListAsync(cancellationToken);
-
-            return new PagedResult<Flashcard>(
-                items, 
-                totalCount,
-                1, 
-                totalCount);
+            effectivePageNumber = pageNumber;
+            effectivePageSize = pageSize.Value;
         }
 
-        items = await query
-            .OrderBy(x => x.CreatedAt)
-            .Skip((pageNumber - 1) * pageSize.Value)
-            .Take(pageSize.Value)
-            .ToListAsync(cancellationToken);
+        var dtos = items.Select(f => new FlashcardDto(
+            f.Id.Value,
+            f.Term,
+            f.Definition,
+            f.SetId.Value,
+            f.Progress?.Progress ?? 0.0f,
+            f.CreatedAt,
+            f.UpdatedAt)).ToList();
 
-        return new PagedResult<Flashcard>(
-            items, 
+        return new PagedResult<FlashcardDto>(
+            dtos, 
             totalCount, 
-            pageNumber, 
-            pageSize.Value);
+            effectivePageNumber, 
+            effectivePageSize);
     }
 
-    public async Task<Option<Flashcard>> GetById(FlashcardId id, CancellationToken cancellationToken)
+    public async Task<Option<FlashcardDto>> GetById(FlashcardId id, CancellationToken cancellationToken)
+    {
+        var entity = await context.Flashcards
+            .AsNoTracking()
+            .Include(f => f.Progress)
+            .FirstOrDefaultAsync(f => f.Id == id, cancellationToken);
+
+        if (entity is null)
+        {
+            return Option<FlashcardDto>.None;
+        }
+
+        var dto = new FlashcardDto(
+            entity.Id.Value,
+            entity.Term,
+            entity.Definition,
+            entity.SetId.Value,
+            entity.Progress?.Progress ?? 0.0f,
+            entity.CreatedAt,
+            entity.UpdatedAt);
+
+        return Option<FlashcardDto>.Some(dto);
+    }
+
+    async Task<Option<Flashcard>> IFlashcardRepository.GetById(FlashcardId id, CancellationToken cancellationToken)
     {
         var entity = await context.Flashcards
             .AsNoTracking()

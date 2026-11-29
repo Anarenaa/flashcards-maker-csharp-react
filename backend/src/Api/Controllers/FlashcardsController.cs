@@ -20,14 +20,13 @@ public class FlashcardsController(ISender sender, IFlashcardQueries flashcardQue
         [FromQuery] int? pageSize = null,
         CancellationToken cancellationToken = default)
     {
-        
         var pagedFlashcards = await flashcardQueries.GetAllPaged(
             pageNumber, 
             pageSize,
             null,
             cancellationToken);
         
-        return Ok(pagedFlashcards.Map(FlashcardDto.FromDomainModel));
+        return Ok(pagedFlashcards);
     }
 
     // GET /api/flashcards/{id}
@@ -37,7 +36,7 @@ public class FlashcardsController(ISender sender, IFlashcardQueries flashcardQue
         var flashcard = await flashcardQueries.GetById(new FlashcardId(id), cancellationToken);
 
         return flashcard.Match<ActionResult<FlashcardDto>>(
-            c => FlashcardDto.FromDomainModel(c),
+            c => c,
             () => NotFound());
     }
 
@@ -96,5 +95,18 @@ public class FlashcardsController(ISender sender, IFlashcardQueries flashcardQue
         return result.Match<ActionResult<FlashcardDto>>(
             c => Ok(FlashcardDto.FromDomainModel(c)),
             e => e.ToObjectResult());
+    }
+
+    // POST /api/flashcards/{id}/mark-mastered
+    [HttpPost("{id:long}/mark-mastered")]
+    public async Task<ActionResult<FlashcardDto>> MarkFlashcardMastered(
+        long id,
+        CancellationToken cancellationToken)
+    {
+        var result = await sender.Send(new Application.Flashcards.Commands.MarkFlashcardMasteredCommand(id), cancellationToken);
+
+        return result.Match<ActionResult<FlashcardDto>>(
+            dto => Ok(dto),
+            error => error.ToObjectResult());
     }
 }

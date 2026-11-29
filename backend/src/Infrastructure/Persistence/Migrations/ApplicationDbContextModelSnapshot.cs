@@ -136,6 +136,28 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("flashcards", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Practice.FlashcardProgress", b =>
+                {
+                    b.Property<long>("FlashcardId")
+                        .HasColumnType("bigint")
+                        .HasColumnName("flashcard_id");
+
+                    b.Property<DateTime?>("LastReviewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_reviewed_at");
+
+                    b.Property<float>("Progress")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("real")
+                        .HasDefaultValue(0f)
+                        .HasColumnName("progress");
+
+                    b.HasKey("FlashcardId")
+                        .HasName("pk_flashcard_progresses");
+
+                    b.ToTable("flashcard_progresses", (string)null);
+                });
+
             modelBuilder.Entity("Domain.Sets.CollectionSet", b =>
                 {
                     b.Property<long>("CollectionId")
@@ -245,6 +267,18 @@ namespace Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_flashcards_sets_set_id");
 
                     b.Navigation("Set");
+                });
+
+            modelBuilder.Entity("Domain.Practice.FlashcardProgress", b =>
+                {
+                    b.HasOne("Domain.Flashcards.Flashcard", "Flashcard")
+                        .WithOne()
+                        .HasForeignKey("Domain.Practice.FlashcardProgress", "FlashcardId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_flashcard_progresses_flashcards_flashcard_id");
+
+                    b.Navigation("Flashcard");
                 });
 
             modelBuilder.Entity("Domain.Sets.CollectionSet", b =>

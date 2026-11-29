@@ -316,6 +316,12 @@ public class SetsControllerTests : BaseIntegrationTest, IAsyncLifetime
 
         await Context.Flashcards.AddRangeAsync(card1, card2, otherCard);
         await Context.SaveChangesAsync();
+
+        // Add progress for card1 to verify progress population in flashcards endpoint
+        var card1Progress = Domain.Practice.FlashcardProgress.Create(card1.Id);
+        card1Progress.ApplyPracticeResult(Domain.Practice.PracticeActivityType.Writing, true, DateTime.UtcNow); // +0.40
+        await Context.FlashcardProgresses.AddAsync(card1Progress);
+        await Context.SaveChangesAsync();
         Context.ChangeTracker.Clear();
 
         // Act
@@ -327,8 +333,8 @@ public class SetsControllerTests : BaseIntegrationTest, IAsyncLifetime
         responseDto.Should().NotBeNull();
         responseDto.TotalCount.Should().Be(2);
         responseDto.Items.Should().HaveCount(2);
-        responseDto.Items.Should().Contain(x => x.Term == "Apple");
-        responseDto.Items.Should().Contain(x => x.Term == "Book");
+        responseDto.Items.Should().Contain(x => x.Term == "Apple" && Math.Abs(x.Progress - 0.40f) < 0.001f);
+        responseDto.Items.Should().Contain(x => x.Term == "Book" && x.Progress == 0.0f);
         responseDto.Items.Should().NotContain(x => x.Term == "Hund");
     }
 

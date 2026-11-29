@@ -50,6 +50,11 @@ public class SetRepository(ApplicationDbContext context) : ISetQueries, ISetRepo
                 s.IsPublic,
                 s.IsGenerated,
                 s.Flashcards!.Count,
+                s.Flashcards.Count > 0
+                    ? context.FlashcardProgresses
+                        .Where(cp => context.Flashcards.Any(f => f.SetId == s.Id && f.Id == cp.FlashcardId))
+                        .Sum(cp => (float?)cp.Progress) ?? 0.0f / s.Flashcards.Count
+                    : 0.0f,
                 s.CreatedAt,
                 s.UpdatedAt,
                 s.SetCategories
@@ -76,7 +81,16 @@ public class SetRepository(ApplicationDbContext context) : ISetQueries, ISetRepo
         var count = await context.Flashcards
             .CountAsync(f => f.SetId == id, cancellationToken);
 
-        return Option<SetDto>.Some(SetDto.FromDomainModel(set, count));
+        var progressSum = count > 0
+            ? await context.FlashcardProgresses
+                .AsNoTracking()
+                .Where(cp => context.Flashcards.Any(f => f.SetId == id && f.Id == cp.FlashcardId))
+                .SumAsync(cp => (float?)cp.Progress, cancellationToken) ?? 0.0f
+            : 0.0f;
+
+        var overallProgress = count > 0 ? progressSum / count : 0.0f;
+
+        return Option<SetDto>.Some(SetDto.FromDomainModel(set, count, overallProgress));
     }
 
     async Task<Option<Set>> ISetRepository.GetById(SetId id, CancellationToken cancellationToken)

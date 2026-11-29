@@ -7,19 +7,19 @@ public record FlashcardDto(
     string Term,
     string Definition,
     long SetId,
+    float Progress,
     DateTime CreatedAt,
     DateTime? UpdatedAt)
 {
-    public static FlashcardDto FromDomainModel(Flashcard flashcard)
-    {
-        return new FlashcardDto(
+    public static FlashcardDto FromDomainModel(Flashcard flashcard, float progress = 0.0f)
+        => new(
             flashcard.Id.Value,
             flashcard.Term,
             flashcard.Definition,
             flashcard.SetId.Value,
+            progress,
             flashcard.CreatedAt,
             flashcard.UpdatedAt);
-    }
 }
 
 public record CreateFlashcardDto(

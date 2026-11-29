@@ -15,5 +15,6 @@ public static class ConfigureApplicationServices
             configuration.RegisterServicesFromAssembly(Assembly.GetExecutingAssembly()));
         services.AddTransient(typeof(IPipelineBehavior<,>),
             typeof(ValidationBehaviour<,>));
+        services.AddScoped<Practice.Services.IPracticeSessionGenerator, Practice.Services.PracticeSessionGenerator>();
     }
 }

@@ -1,4 +1,5 @@
 ﻿using Domain.Sets;
+using Domain.Practice;
 
 namespace Domain.Flashcards;
 
@@ -10,6 +11,8 @@ public class Flashcard
     
     public SetId SetId { get; private set; }
     public Set? Set { get; }
+    
+    public FlashcardProgress? Progress { get; private set; }
     
     public DateTime CreatedAt { get; }
     public DateTime? UpdatedAt { get; private set; }

@@ -57,5 +57,11 @@ public static class ConfigurePersistenceServices
             provider.GetRequiredService<CollectionRepository>());
         services.AddScoped<ICollectionQueries>(provider =>
             provider.GetRequiredService<CollectionRepository>());
+
+        services.AddScoped<FlashcardProgressRepository>();
+        services.AddScoped<IFlashcardProgressRepository>(provider =>
+            provider.GetRequiredService<FlashcardProgressRepository>());
+        services.AddScoped<IFlashcardProgressQueries>(provider =>
+            provider.GetRequiredService<FlashcardProgressRepository>());
     }
 }
