@@ -8,7 +8,8 @@ import DefaultAvatar from "../profile/DefaultAvatar";
 import ActionsDropdown from "../../components/ui/ActionsDropdown";
 import SetForm from "./forms/SetForm";
 import ConfirmModal from "../../components/ui/ConfirmModal";
-import api from "../../api/client";
+import { setsApi } from "../../api/setsApi";
+import { queryKeys } from "../../api/queryKeys";
 import styles from "./SetCard.module.scss";
 
 export default function SetCard({ set, isMine, withTop = true }) {
@@ -20,9 +21,9 @@ export default function SetCard({ set, isMine, withTop = true }) {
   const location = useLocation();
 
   const deleteMutation = useMutation({
-    mutationFn: (setId) => api.delete(`/my-sets/${setId}`),
+    mutationFn: (setId) => setsApi.remove(setId),
     onSuccess: () => {
-      queryClient.invalidateQueries(["sets"]);
+      queryClient.invalidateQueries({ queryKey: queryKeys.sets.all });
       setDeletingSetId(null);
       setTimeout(() => {
         toast.success("Сет успішно видалено");

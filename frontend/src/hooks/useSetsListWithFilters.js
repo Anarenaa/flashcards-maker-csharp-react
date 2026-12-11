@@ -1,6 +1,7 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import api from "../api/client";
+import { setsApi } from "../api/setsApi";
+import { queryKeys } from "../api/queryKeys";
 import { useSetTypes } from "./useSetTypes";
 import { useCategories } from "./useCategories";
 
@@ -24,23 +25,22 @@ export function useSetsListWithFilters(endpoint, isInfinity = false) {
 
   const queryFilters = { ...filters, searchText: appliedSearchText };
 
-  const { data, isLoading, isFetching, isError } = useQuery({
-    queryKey: ["sets", endpoint, queryFilters, page],
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
+    queryKey: queryKeys.sets.list(endpoint, queryFilters, page),
     queryFn: ({ signal }) =>
-      api
-        .get(endpoint, {
-          signal,
-          params: {
-            page,
-            perPage: pageSize,
-            searchText: queryFilters.searchText || null,
-            categoryId: queryFilters.categoryId || null,
-            setType: queryFilters.setType || null,
-            fromLangCode: queryFilters.fromLangCode || null,
-            progress: queryFilters.progress || null,
-          },
-        })
-        .then((res) => res.data),
+      setsApi.getList(
+        endpoint,
+        {
+          page,
+          perPage: pageSize,
+          searchText: queryFilters.searchText || null,
+          categoryId: queryFilters.categoryId || null,
+          setType: queryFilters.setType || null,
+          fromLangCode: queryFilters.fromLangCode || null,
+          progress: queryFilters.progress || null,
+        },
+        signal,
+      ),
     placeholderData: keepPreviousData,
     staleTime: isInfinity ? Infinity : undefined,
   });
@@ -108,6 +108,7 @@ export function useSetsListWithFilters(endpoint, isInfinity = false) {
     isLoading,
     isFetching,
     isError,
+    refetch,
     categories,
     types,
     filters,

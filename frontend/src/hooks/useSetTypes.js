@@ -1,12 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
-import api from "../api/client";
+import { setsApi } from "../api/setsApi";
+import { queryKeys } from "../api/queryKeys";
 
-const EMPTY_TYPES = []; // stable reference — avoids a fresh [] literal on every render while data is still loading
+const EMPTY_TYPES = [];
 
 export function useSetTypes() {
   const { data = EMPTY_TYPES } = useQuery({
-    queryKey: ["setTypes"],
-    queryFn: () => api.get("/sets/types").then((res) => res.data),
+    queryKey: queryKeys.sets.types,
+    queryFn: setsApi.getTypes,
     staleTime: Infinity,
   });
   return data;

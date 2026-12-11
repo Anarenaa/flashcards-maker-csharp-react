@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import api from "../api/client";
+import { practiceApi } from "../api/practiceApi";
+import { queryKeys } from "../api/queryKeys";
 
 const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
 
@@ -35,10 +36,12 @@ export function usePracticeSession({
   const queryClient = useQueryClient();
 
   const saveMutation = useMutation({
-    mutationFn: (data) => api.post("/practice/results", data),
+    mutationFn: (data) => practiceApi.saveResults(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["set-progress", setId] });
-      queryClient.invalidateQueries({ queryKey: ["sets"] });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.sets.progressAll(setId),
+      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.sets.all });
     },
   });
 
@@ -49,19 +52,17 @@ export function usePracticeSession({
     isError: isSessionError,
     refetch: retryStartSession,
   } = useQuery({
-    queryKey: [
-      "practice-session",
+    queryKey: queryKeys.practice.session(
       setId,
       globalMode,
       isReversed,
       initialFlashcards.map((c) => c.id).join(","),
-    ],
+    ),
     queryFn: () =>
-      api
-        .post(`/sets/${setId}/sessions`, initialFlashcards, {
-          params: { mode: globalMode, isReversed },
-        })
-        .then((res) => res.data),
+      practiceApi.startSession(setId, initialFlashcards, {
+        mode: globalMode,
+        isReversed,
+      }),
     enabled: !isCardsLoading && initialFlashcards.length > 0,
     staleTime: Infinity,
   });

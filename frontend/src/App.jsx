@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
-import { Route, Routes, useNavigate } from "react-router";
+import { Route, Routes, useLocation, useNavigate } from "react-router";
 import { Toaster } from "react-hot-toast";
 import { useQuery } from "@tanstack/react-query";
-import api from "./api/client";
+import { authApi } from "./api/authApi";
+import { usersApi } from "./api/usersApi";
+import { queryKeys } from "./api/queryKeys";
 import Loader from "./components/ui/Loader";
 import AppLayout from "./components/layouts/AppLayout";
 import HomePage from "./pages/HomePage";
@@ -23,7 +25,6 @@ import UserProfilePage from "./pages/user/profile/UserProfilePage";
 import UserSetsPage from "./pages/user/profile/UserSetsPage";
 
 function App() {
-  const [isAuth, setIsAuth] = useState(null);
   const [isTheOnlyUserMode, setIsTheOnlyUserMode] = useState(() => {
     const saved = localStorage.getItem("isTheOnlyUserMode");
     if (saved === null) {
@@ -33,37 +34,42 @@ function App() {
     return saved === "true";
   });
   const navigate = useNavigate();
+  const location = useLocation();
 
   const handleToggleTheOnlyUserMode = (newValue) => {
     setIsTheOnlyUserMode(newValue);
     localStorage.setItem("isTheOnlyUserMode", newValue ? "true" : "false");
   };
 
-  const { data: user, isLoading: isUserLoading } = useQuery({
-    queryKey: ["my-profile"],
-    queryFn: () => api.get("users/me").then((res) => res.data),
+  const { data: authData, isLoading: isAuthLoading } = useQuery({
+    queryKey: queryKeys.auth.me,
+    queryFn: async () => {
+      try {
+        return await authApi.checkAuth();
+      } catch {
+        return false;
+      }
+    },
     staleTime: Infinity,
-    enabled: !!isAuth,
+    retry: false,
+  });
+
+  const isAuth = Boolean(authData);
+
+  const { data: user, isLoading: isUserLoading } = useQuery({
+    queryKey: queryKeys.users.me,
+    queryFn: usersApi.getMyProfile,
+    staleTime: Infinity,
+    enabled: isAuth,
   });
 
   useEffect(() => {
-    const checkUser = async () => {
-      try {
-        const res = await api.get("/auth/me", { skipErrorToast: true });
-        setIsAuth(res.data);
+    if (isAuth && location.pathname === "/") {
+      navigate("/main", { replace: true });
+    }
+  }, [isAuth, location.pathname, navigate]);
 
-        if (window.location.pathname === "/") {
-          navigate("/main", { replace: true });
-        }
-      } catch {
-        setIsAuth(false);
-      }
-    };
-
-    checkUser();
-  }, [navigate]);
-
-  if (isAuth === null || (isAuth === true && isUserLoading)) {
+  if (isAuthLoading || (isAuth && isUserLoading)) {
     return (
       <Loader
         loadingText="Завантаження додатка..."

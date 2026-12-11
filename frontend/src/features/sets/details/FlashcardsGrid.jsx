@@ -1,11 +1,11 @@
 import React from "react";
 import { Sparkles } from "lucide-react";
-import { useQueryClient } from "@tanstack/react-query";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import FlashcardTile from "./FlashcardTile";
 import Loader from "../../../components/ui/Loader";
-import api from "../../../api/client";
+import { flashcardsApi } from "../../../api/flashcardsApi";
+import { queryKeys } from "../../../api/queryKeys";
 import styles from "./FlashcardsGrid.module.scss";
 
 function FlashcardsGrid({
@@ -24,9 +24,10 @@ function FlashcardsGrid({
   const queryClient = useQueryClient();
 
   const deleteMutation = useMutation({
-    mutationFn: (cardId) => api.delete(`/sets/${setId}/flashcards/${cardId}`),
+    mutationFn: (cardId) => flashcardsApi.remove(setId, cardId),
     onSuccess: () => {
-      queryClient.invalidateQueries(["setCards"]);
+      queryClient.invalidateQueries({ queryKey: queryKeys.flashcards.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.sets.details() });
 
       if (pagination && onPageChange && cards.length === 1 && page > 1) {
         onPageChange(page - 1);

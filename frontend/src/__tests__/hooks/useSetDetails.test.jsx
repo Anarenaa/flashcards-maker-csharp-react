@@ -1,4 +1,5 @@
 import { renderHook, waitFor, act } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../setupTests";
@@ -14,7 +15,9 @@ const createWrapper = () => {
     defaultOptions: { queries: { retry: false } },
   });
   return ({ children }) => (
-    <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    <MemoryRouter initialEntries={["/?page=1&pageSize=10"]}>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    </MemoryRouter>
   );
 };
 
@@ -31,11 +34,13 @@ it("should fetch set info and handle pagination changes correctly", async () => 
     }),
   );
 
-  useFlashcards.mockImplementation((page, pageSize) => {
+  useFlashcards.mockImplementation((_setId, page, pageSize) => {
     return {
       cards: [{ id: 1, term: "Apple", definition: "Яблуко" }],
       isLoading: false,
       isFetching: false,
+      isError: false,
+      refetch: vi.fn(),
       pagination: {
         currentPage: page,
         pageSize,
@@ -46,7 +51,7 @@ it("should fetch set info and handle pagination changes correctly", async () => 
     };
   });
 
-  const { result } = renderHook(() => useSetDetails("/api/sets", 1, 1, 10), {
+  const { result } = renderHook(() => useSetDetails("/api/sets", 1), {
     wrapper: createWrapper(),
   });
 

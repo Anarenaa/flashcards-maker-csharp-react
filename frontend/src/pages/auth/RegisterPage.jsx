@@ -13,7 +13,7 @@ import { useGoogleAuthError } from "../../hooks/useGoogleAuthError";
 import { handleServerErrors } from "../../utils/formHandlers";
 import GoogleLoginButton from "../../features/auth/GoogleLoginButton";
 import PasswordField from "../../features/auth/PasswordField";
-import api from "../../api/client";
+import { authApi } from "../../api/authApi";
 import authStyles from "./AuthShared.module.scss";
 import styles from "./RegisterPage.module.scss";
 
@@ -43,7 +43,7 @@ export default function RegisterPage() {
 
   const onSubmit = async (data) => {
     try {
-      await api.post("/auth/register", data);
+      await authApi.register(data);
 
       window.location.assign("/main");
     } catch (err) {

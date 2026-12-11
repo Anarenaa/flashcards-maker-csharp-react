@@ -5,7 +5,8 @@ import { useParams } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Modal } from "../../../components/ui/Modal";
 import { handleServerErrors } from "../../../utils/formHandlers";
-import api from "../../../api/client";
+import { flashcardsApi } from "../../../api/flashcardsApi";
+import { queryKeys } from "../../../api/queryKeys";
 import styles from "./FlashcardContextForm.module.scss";
 
 const contextSchema = z.object({
@@ -46,11 +47,11 @@ export default function FlashcardContextForm({
 
   const createMutation = useMutation({
     mutationFn: (formData) =>
-      api
-        .post(`/sets/${setId}/flashcards/${card.id}/contexts`, formData)
-        .then((res) => res.data),
+      flashcardsApi.createContext(setId, card.id, formData),
     onSuccess: () => {
-      queryClient.invalidateQueries(["flashcardContexts", setId, card.id]);
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.flashcards.contexts(setId, card.id),
+      });
       reset();
       onClose();
     },
@@ -58,11 +59,11 @@ export default function FlashcardContextForm({
 
   const updateMutation = useMutation({
     mutationFn: ({ id, formData }) =>
-      api
-        .put(`/sets/${setId}/flashcards/${card.id}/contexts/${id}`, formData)
-        .then((res) => res.data),
+      flashcardsApi.updateContext(setId, card.id, id, formData),
     onSuccess: () => {
-      queryClient.invalidateQueries(["flashcardContexts", setId, card.id]);
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.flashcards.contexts(setId, card.id),
+      });
       reset();
       onClose();
     },

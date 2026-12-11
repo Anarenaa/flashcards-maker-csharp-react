@@ -2,7 +2,8 @@ import { NavLink, useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { formatLocalDate } from "../../../utils/formatLocalDate";
 import { ArrowRight, ChevronLeft, Lock } from "lucide-react";
-import api from "../../../api/client";
+import { usersApi } from "../../../api/usersApi";
+import { queryKeys } from "../../../api/queryKeys";
 import StatsGrid from "../../../features/profile/StatsGrid";
 import DefaultAvatar from "../../../features/profile/DefaultAvatar";
 import Loader from "../../../components/ui/Loader";
@@ -17,8 +18,8 @@ export default function UserProfilePage() {
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["user-data", id],
-    queryFn: () => api.get(`users/${id}`).then((res) => res.data),
+    queryKey: queryKeys.users.detail(id),
+    queryFn: () => usersApi.getUserProfile(id),
   });
 
   if (isLoading) {

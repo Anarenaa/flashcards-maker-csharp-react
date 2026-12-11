@@ -1,22 +1,15 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import api from "../api/client";
+import { setsApi } from "../api/setsApi";
+import { queryKeys } from "../api/queryKeys";
 
 export function useSetsListWithoutFilters(endpoint, pageSize = 20) {
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, isFetching, isError } = useQuery({
-    queryKey: ["sets-pagination", endpoint, page],
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
+    queryKey: queryKeys.sets.paginated(endpoint, page),
     queryFn: ({ signal }) =>
-      api
-        .get(endpoint, {
-          signal,
-          params: {
-            page,
-            perPage: pageSize,
-          },
-        })
-        .then((res) => res.data),
+      setsApi.getList(endpoint, { page, perPage: pageSize }, signal),
     placeholderData: keepPreviousData,
   });
 
@@ -57,6 +50,7 @@ export function useSetsListWithoutFilters(endpoint, pageSize = 20) {
     isLoading,
     isFetching,
     isError,
+    refetch,
     pagination,
     handlePageChange,
   };

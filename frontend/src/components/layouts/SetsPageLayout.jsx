@@ -2,6 +2,7 @@ import { useSetsListWithFilters } from "../../hooks/useSetsListWithFilters";
 import SetsFilterPanel from "../../features/sets/SetsFilterPanel";
 import SetsGrid from "../../features/sets/SetsGrid";
 import PaginationFooter from "../../features/sets/PaginationFooter";
+import ErrorState from "../ui/ErrorState";
 
 export default function SetsPageLayout({
   endpoint,
@@ -16,6 +17,8 @@ export default function SetsPageLayout({
     sets,
     isLoading,
     isFetching,
+    isError,
+    refetch,
     categories,
     types,
     filters,
@@ -44,18 +47,25 @@ export default function SetsPageLayout({
         onSubmit={handleSubmit}
       />
 
-      <SetsGrid
-        sets={sets}
-        withTop={!isTheOnlyUserMode}
-        isLoading={isLoading}
-        isFetching={isFetching}
-        isMine={isMine}
-        loadingText={loadingText}
-        emptyText={shouldShowEmptyText ? emptyText : null}
-        extraCard={isMine && filters.progress === "" ? extraCard : null}
-      />
+      {isError ? (
+        <ErrorState
+          message="Не вдалося завантажити сети. Спробуйте ще раз."
+          onRetry={refetch}
+        />
+      ) : (
+        <SetsGrid
+          sets={sets}
+          withTop={!isTheOnlyUserMode}
+          isLoading={isLoading}
+          isFetching={isFetching}
+          isMine={isMine}
+          loadingText={loadingText}
+          emptyText={shouldShowEmptyText ? emptyText : null}
+          extraCard={isMine && filters.progress === "" ? extraCard : null}
+        />
+      )}
 
-      {!isLoading && (
+      {!isLoading && !isError && (
         <PaginationFooter
           pagination={pagination}
           onPageChange={handlePageChange}

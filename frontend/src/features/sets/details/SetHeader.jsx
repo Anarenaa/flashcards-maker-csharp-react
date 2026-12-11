@@ -1,7 +1,8 @@
 import { Play, ChevronLeft, X } from "lucide-react";
 import { formatLocalDate } from "../../../utils/formatLocalDate";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import api from "../../../api/client";
+import { setsApi } from "../../../api/setsApi";
+import { queryKeys } from "../../../api/queryKeys";
 import styles from "./SetHeader.module.scss";
 
 export default function SetHeader({
@@ -16,12 +17,9 @@ export default function SetHeader({
   const queryClient = useQueryClient();
 
   const removeCategoryMutation = useMutation({
-    mutationFn: (catId) =>
-      api.post(`my-sets/${setInfo.id}/remove-category`, null, {
-        params: { categoryId: catId },
-      }),
+    mutationFn: (catId) => setsApi.removeCategory(setInfo.id, catId),
     onSuccess: () => {
-      queryClient.invalidateQueries(["setInfo", setInfo.id]);
+      queryClient.invalidateQueries({ queryKey: queryKeys.sets.details() });
     },
   });
 

@@ -22,7 +22,10 @@ export function useUrlPagination(defaultPageSize = 10) {
           ) {
             return prev;
           }
-          return { page: nextPage, pageSize: nextPageSize };
+          const next = new URLSearchParams(prev);
+          next.set("page", nextPage);
+          next.set("pageSize", nextPageSize);
+          return next;
         },
         { replace: true },
       );

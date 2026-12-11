@@ -1,5 +1,6 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import api from "../api/client";
+import { flashcardsApi } from "../api/flashcardsApi";
+import { queryKeys } from "../api/queryKeys";
 
 export function useFlashcards(
   setId,
@@ -9,16 +10,8 @@ export function useFlashcards(
   { keepPrevious = true } = {},
 ) {
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
-    queryKey: ["setCards", setId, page, pageSize],
-    queryFn: () =>
-      api
-        .get(`sets/${setId}/flashcards`, {
-          params: {
-            page,
-            pageSize: pageSize === "all" ? 0 : pageSize,
-          },
-        })
-        .then((res) => res.data),
+    queryKey: queryKeys.flashcards.list(setId, page, pageSize),
+    queryFn: () => flashcardsApi.getBySet(setId, { page, pageSize }),
     placeholderData: keepPrevious ? keepPreviousData : undefined,
     enabled: Boolean(
       setId && (flashcardsCount === undefined || flashcardsCount > 0),

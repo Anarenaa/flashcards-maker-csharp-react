@@ -7,7 +7,8 @@ import FlashcardContextForm from "./forms/FlashcardContextForm";
 import PronounceButton from "../../components/ui/PronounceButton";
 import Loader from "../../components/ui/Loader";
 import ConfirmModal from "../../components/ui/ConfirmModal";
-import api from "../../api/client";
+import { flashcardsApi } from "../../api/flashcardsApi";
+import { queryKeys } from "../../api/queryKeys";
 import styles from "./FlashcardContextsModal.module.scss";
 
 export default function FlashcardContextsModal({
@@ -23,22 +24,16 @@ export default function FlashcardContextsModal({
   const [deletingContextId, setDeletingContextId] = useState(null);
 
   const { data, isLoading } = useQuery({
-    queryKey: ["flashcardContexts", setId, card.id],
-    queryFn: () =>
-      api
-        .get(`/sets/${setId}/flashcards/${card.id}/contexts`)
-        .then((res) => res.data),
+    queryKey: queryKeys.flashcards.contexts(setId, card.id),
+    queryFn: () => flashcardsApi.getContexts(setId, card.id),
     enabled: !!card.id && isOpen,
   });
 
   const generateMutation = useMutation({
-    mutationFn: () =>
-      api
-        .post(`/sets/${setId}/flashcards/${card.id}/generate-context`)
-        .then((res) => res.data),
+    mutationFn: () => flashcardsApi.generateContexts(setId, card.id),
     onSuccess: (newContexts) => {
       queryClient.setQueryData(
-        ["flashcardContexts", setId, card.id],
+        queryKeys.flashcards.contexts(setId, card.id),
         newContexts,
       );
     },
@@ -48,9 +43,11 @@ export default function FlashcardContextsModal({
 
   const deleteMutation = useMutation({
     mutationFn: (contextId) =>
-      api.delete(`/sets/${setId}/flashcards/${card.id}/contexts/${contextId}`),
+      flashcardsApi.deleteContext(setId, card.id, contextId),
     onSuccess: () => {
-      queryClient.invalidateQueries(["flashcardContexts", setId, card.id]);
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.flashcards.contexts(setId, card.id),
+      });
     },
   });
 

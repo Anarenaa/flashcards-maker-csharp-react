@@ -1,32 +1,42 @@
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import api from "../api/client";
+import { setsApi } from "../api/setsApi";
+import { queryKeys } from "../api/queryKeys";
 import { useFlashcards } from "./useFlashcards";
+import { useUrlPagination } from "./useUrlPagination";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 15, 20, 25, "all"];
 
-export function useSetDetails(endpoint, setId, initialPage, initialPageSize) {
-  const [page, setPage] = useState(Number(initialPage) || 1);
-  const [pageSize, setPageSize] = useState(initialPageSize || 10);
+export function useSetDetails(endpoint, setId) {
+  const { page, pageSize, setPaginationParams } = useUrlPagination();
 
-  const { data: setInfo, isLoading: isSetInfoLoading } = useQuery({
-    queryKey: ["setInfo", endpoint, setId],
-    queryFn: () => api.get(`${endpoint}/${setId}`).then((res) => res.data),
+  const {
+    data: setInfo,
+    isLoading: isSetInfoLoading,
+    isError: isSetInfoError,
+    refetch: refetchSetInfo,
+  } = useQuery({
+    queryKey: queryKeys.sets.detail(endpoint, setId),
+    queryFn: () => setsApi.getDetails(endpoint, setId),
   });
 
   const {
     cards,
     isLoading: isCardsLoading,
     isFetching,
+    isError: isCardsError,
+    refetch: refetchCards,
     pagination,
   } = useFlashcards(setId, page, pageSize, setInfo?.flashcardsCount, {
     keepPrevious: true,
   });
 
-  const changePageSize = useCallback((value) => {
-    setPageSize(value);
-    setPage(1);
-  }, []);
+  const changePageSize = useCallback(
+    (value) => {
+      setPaginationParams(1, value);
+    },
+    [setPaginationParams],
+  );
 
   const isFirstRender = useRef(true);
   useEffect(() => {
@@ -41,17 +51,32 @@ export function useSetDetails(endpoint, setId, initialPage, initialPageSize) {
     (target) => {
       document.activeElement?.blur();
       if (typeof target === "number") {
-        setPage(target);
+        setPaginationParams(target, pageSize);
         return;
       }
-      setPage((prevPage) => {
-        if (target === "prev" && pagination.hasPrev) return prevPage - 1;
-        if (target === "next" && pagination.hasNext) return prevPage + 1;
-        return prevPage;
-      });
+      if (target === "prev" && pagination.hasPrev) {
+        setPaginationParams(page - 1, pageSize);
+      } else if (target === "next" && pagination.hasNext) {
+        setPaginationParams(page + 1, pageSize);
+      }
     },
-    [pagination.hasPrev, pagination.hasNext],
+    [
+      page,
+      pageSize,
+      pagination.hasPrev,
+      pagination.hasNext,
+      setPaginationParams,
+    ],
   );
+
+  const refetch = useCallback(() => {
+    if (isSetInfoError) refetchSetInfo();
+    if (isCardsError) refetchCards();
+    if (!isSetInfoError && !isCardsError) {
+      refetchSetInfo();
+      refetchCards();
+    }
+  }, [isSetInfoError, isCardsError, refetchSetInfo, refetchCards]);
 
   return {
     setInfo,
@@ -59,6 +84,8 @@ export function useSetDetails(endpoint, setId, initialPage, initialPageSize) {
     cards,
     isLoading: isCardsLoading || isSetInfoLoading,
     isFetching,
+    isError: isSetInfoError || isCardsError,
+    refetch,
     pagination,
     pageSize,
     pageSizeOptions: PAGE_SIZE_OPTIONS,

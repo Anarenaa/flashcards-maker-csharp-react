@@ -3,7 +3,8 @@ import { useCategories } from "../../../hooks/useCategories";
 import { useState } from "react";
 import { Modal } from "../../../components/ui/Modal";
 import toast from "react-hot-toast";
-import api from "../../../api/client";
+import { setsApi } from "../../../api/setsApi";
+import { queryKeys } from "../../../api/queryKeys";
 import styles from "./AddCategoryForm.module.scss";
 
 export default function AddCategoryForm({ isOpen, onClose, setId }) {
@@ -13,12 +14,9 @@ export default function AddCategoryForm({ isOpen, onClose, setId }) {
   const [selectedCategoryId, setSelectedCategoryId] = useState("");
 
   const saveMutation = useMutation({
-    mutationFn: (categoryId) =>
-      api.post(`my-sets/${setId}/add-category`, null, {
-        params: { categoryId },
-      }),
+    mutationFn: (categoryId) => setsApi.addCategory(setId, categoryId),
     onSuccess: () => {
-      queryClient.invalidateQueries(["setInfo", setId]);
+      queryClient.invalidateQueries({ queryKey: queryKeys.sets.details() });
       toast.success("Категорію успішно додано");
       onClose();
     },

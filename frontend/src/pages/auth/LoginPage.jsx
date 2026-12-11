@@ -7,7 +7,7 @@ import { useGoogleAuthError } from "../../hooks/useGoogleAuthError";
 import { handleServerErrors } from "../../utils/formHandlers";
 import GoogleLoginButton from "../../features/auth/GoogleLoginButton";
 import PasswordField from "../../features/auth/PasswordField";
-import api from "../../api/client";
+import { authApi } from "../../api/authApi";
 import authStyles from "./AuthShared.module.scss";
 import styles from "./LoginPage.module.scss";
 
@@ -33,10 +33,7 @@ export default function LoginPage() {
 
   const onSubmit = async (data) => {
     try {
-      const url = returnUrl
-        ? `/auth/login?returnUrl=${encodeURIComponent(returnUrl)}`
-        : "/auth/login";
-      await api.post(url, data);
+      await authApi.login(data, returnUrl);
 
       window.location.assign(returnUrl || "/main");
     } catch (err) {

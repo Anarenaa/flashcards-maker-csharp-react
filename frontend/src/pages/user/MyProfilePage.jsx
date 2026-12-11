@@ -8,7 +8,8 @@ import { formatLocalDate } from "../../utils/formatLocalDate";
 import { userNameRule } from "../../utils/validationRules";
 import DefaultAvatar from "../../features/profile/DefaultAvatar";
 import toast from "react-hot-toast";
-import api from "../../api/client";
+import { usersApi } from "../../api/usersApi";
+import { queryKeys } from "../../api/queryKeys";
 import styles from "./MyProfilePage.module.scss";
 import StatsGrid from "../../features/profile/StatsGrid";
 
@@ -39,9 +40,9 @@ export default function MyProfilePage({ currentUser }) {
   });
 
   const updateMutation = useMutation({
-    mutationFn: (formData) => api.put("users/me", formData),
+    mutationFn: (formData) => usersApi.updateMyProfile(formData),
     onSuccess: () => {
-      queryClient.invalidateQueries(["my-profile"]);
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.me });
       setIsEditingName(false);
       setHasChanges(false);
       toast.success("Профіль успішно оновлено");

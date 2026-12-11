@@ -5,7 +5,8 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { handleServerErrors } from "../../../utils/formHandlers.js";
-import api from "../../../api/client.js";
+import { flashcardsApi } from "../../../api/flashcardsApi";
+import { queryKeys } from "../../../api/queryKeys";
 import styles from "./FlashcardForm.module.scss";
 
 const flashcardSchema = z.object({
@@ -50,10 +51,12 @@ export default function FlashcardForm({
   const termValue = useWatch({ control, name: "term" });
 
   const createMutation = useMutation({
-    mutationFn: (formData) =>
-      api.post(`/sets/${setId}/flashcards`, formData).then((res) => res.data),
+    mutationFn: (formData) => flashcardsApi.create(setId, formData),
     onSuccess: () => {
-      queryClient.invalidateQueries(["setCards", setId]);
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.flashcards.bySet(setId),
+      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.sets.details() });
       reset();
       onClose();
 
@@ -63,20 +66,16 @@ export default function FlashcardForm({
   });
 
   const hintMutation = useMutation({
-    mutationFn: (term) =>
-      api
-        .post(`sets/${setId}/flashcards/hint`, null, { params: { term } }) // null is instead of RequestBody because backend accepts only params (FromQuery)
-        .then((res) => res.data),
+    mutationFn: (term) => flashcardsApi.getHint(setId, term),
     onSuccess: (hintText) => {
       setValue("definition", hintText);
     },
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, formData }) =>
-      api.put(`/sets/${setId}/flashcards/${id}`, formData),
+    mutationFn: ({ id, formData }) => flashcardsApi.update(setId, id, formData),
     onSuccess: () => {
-      queryClient.invalidateQueries(["setCards"]);
+      queryClient.invalidateQueries({ queryKey: queryKeys.flashcards.all });
       reset();
       onClose();
     },

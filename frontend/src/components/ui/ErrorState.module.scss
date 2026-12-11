@@ -1,0 +1,30 @@
+.errorState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.fullHeight {
+  min-height: 60vh;
+}
+
+.icon {
+  color: var(--color-danger);
+}
+
+.message {
+  margin: 0;
+  font-size: var(--font-size-md);
+  max-width: 420px;
+}
+
+.retryBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}

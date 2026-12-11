@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { handleServerErrors } from "../../../utils/formHandlers";
 import { emailRule } from "../../../utils/validationRules";
 import { NavLink } from "react-router";
-import api from "../../../api/client";
+import { authApi } from "../../../api/authApi";
 import authStyles from "../AuthShared.module.scss";
 import styles from "./VerifyEmailPage.module.scss";
 
@@ -26,7 +26,7 @@ export default function VerifyEmailPage() {
 
   const onSubmit = async (data) => {
     try {
-      await api.post("/auth/verify-email", data, {
+      await authApi.verifyEmail(data, {
         timeout: REQUEST_TIMEOUT_MS,
       });
 

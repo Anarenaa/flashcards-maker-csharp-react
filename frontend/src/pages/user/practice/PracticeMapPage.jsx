@@ -19,7 +19,9 @@ import { useUrlPagination } from "../../../hooks/useUrlPagination";
 import { useHandleBackLink } from "../../../hooks/useHandleBackLink";
 import PracticeNode from "../../../features/practice/PracticeNode";
 import ResetProgressModal from "../../../features/practice/ResetProgressModal";
-import api from "../../../api/client";
+import { setsApi } from "../../../api/setsApi";
+import { practiceApi } from "../../../api/practiceApi";
+import { queryKeys } from "../../../api/queryKeys";
 import Loader from "../../../components/ui/Loader";
 import styles from "./PracticeMapPage.module.scss";
 
@@ -41,7 +43,7 @@ export default function PracticeMapPage() {
     cards: flashcards,
     isLoading: isCardsLoading,
     pagination,
-  } = useSetDetails(endpoint, setId, page, pageSize);
+  } = useSetDetails(endpoint, setId);
 
   const getBackNavigation = () => {
     const params = `page=${page}&pageSize=${pageSize}`;
@@ -60,16 +62,14 @@ export default function PracticeMapPage() {
   const flashcardIds = flashcards.map((f) => f.id);
 
   const { data: progressData, isLoading: isProgressLoading } = useQuery({
-    queryKey: ["set-progress", setId, flashcardIds],
+    queryKey: queryKeys.sets.progress(setId, flashcardIds),
     queryFn: () => {
       const isAll =
         pageSize === "all" || flashcards.length === pagination.totalItems;
 
       return isAll
-        ? api.get(`/sets/${setId}/get-progress`).then((res) => res.data)
-        : api
-            .post(`/practice/progress-batch`, flashcardIds)
-            .then((res) => res.data);
+        ? setsApi.getProgress(setId)
+        : practiceApi.getBatchProgress(flashcardIds);
     },
     placeholderData: keepPreviousData,
     enabled: !!setId && flashcards.length > 0,
@@ -77,8 +77,8 @@ export default function PracticeMapPage() {
   const progress = progressData?.progress ?? 0;
 
   const { data: limits, isLoading: isLimitsLoading } = useQuery({
-    queryKey: ["practice-limits"],
-    queryFn: () => api.get("/practice/get-limits").then((res) => res.data),
+    queryKey: queryKeys.practice.limits,
+    queryFn: practiceApi.getLimits,
     staleTime: Infinity,
   });
 
@@ -98,12 +98,14 @@ export default function PracticeMapPage() {
   const resetMutation = useMutation({
     mutationFn: (resetType) => {
       return resetType === "all"
-        ? api.post(`/sets/${setId}/reset-set-progress`)
-        : api.post(`/practice/reset-batch-progress`, flashcardIds);
+        ? setsApi.resetProgress(setId)
+        : practiceApi.resetBatchProgress(flashcardIds);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["set-progress", setId] });
-      queryClient.invalidateQueries({ queryKey: ["sets"] });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.sets.progressAll(setId),
+      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.sets.all });
       setIsModalOpen(false);
     },
     onError: () => {

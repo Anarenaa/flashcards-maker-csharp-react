@@ -5,7 +5,7 @@ import { Modal } from "../../components/ui/Modal";
 import { handleServerErrors } from "../../utils/formHandlers";
 import styles from "./ContactSupportForm.module.scss";
 import { useMutation } from "@tanstack/react-query";
-import api from "../../api/client";
+import { supportApi } from "../../api/supportApi";
 import toast from "react-hot-toast";
 
 const REQUEST_TIMEOUT_MS = 2000;
@@ -36,7 +36,7 @@ export default function ContactSupportForm({ isOpen, onClose }) {
 
   const sendMutation = useMutation({
     mutationFn: (dataForm) =>
-      api.post("/emails/to-support", dataForm, { timeout: REQUEST_TIMEOUT_MS }),
+      supportApi.sendEmail(dataForm, { timeout: REQUEST_TIMEOUT_MS }),
     onSuccess: () => {
       reset();
       onClose();

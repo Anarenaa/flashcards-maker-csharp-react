@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import api from "../api/client";
+import { usersApi } from "../api/usersApi";
+import { queryKeys } from "../api/queryKeys";
 import ToggleSwitch from "../components/ui/ToggleSwitch";
 import ConfirmModal from "../components/ui/ConfirmModal";
 import ContactSupportForm from "../features/settings/ContactSupportForm";
@@ -32,21 +33,18 @@ export default function SettingsPage({
   }, [isPublic, setValue]);
 
   const switchPublicityMutation = useMutation({
-    mutationFn: async () => {
-      await api.post("/users/switch-my-publicity");
-    },
+    mutationFn: () => usersApi.switchMyPublicity(),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.me });
       toast.success("Публічність змінена успішно");
     },
   });
 
   const makeSetsPrivateMutation = useMutation({
-    mutationFn: async () => {
-      await api.post("/users/make-my-sets-private");
-    },
+    mutationFn: () => usersApi.makeMySetsPrivate(),
     onSuccess: () => {
       onToggleTheOnlyUserMode(true);
-      queryClient.invalidateQueries(["sets"]);
+      queryClient.invalidateQueries({ queryKey: queryKeys.sets.all });
       toast.success("Режим єдиного користувача активовано");
     },
     onError: () => {
@@ -55,11 +53,9 @@ export default function SettingsPage({
   });
 
   const deleteAccountMutation = useMutation({
-    mutationFn: async () => {
-      await api.delete("/users/me");
-    },
+    mutationFn: () => usersApi.deleteMyAccount(),
     onSuccess: () => {
-      window.location.href = "/";
+      window.location.assign("/");
     },
     onError: () => {
       toast.error("Акаунт видалити не вдалося.");

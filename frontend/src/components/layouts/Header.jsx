@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router";
 import { Menu, X } from "lucide-react";
 import DefaultAvatar from "../../features/profile/DefaultAvatar";
-import api from "../../api/client";
+import { authApi } from "../../api/authApi";
 import styles from "./Header.module.scss";
 
 export default function Header({ currentUser, isTheOnlyUserMode }) {
@@ -29,7 +29,7 @@ export default function Header({ currentUser, isTheOnlyUserMode }) {
   const handleLogout = async (e) => {
     e.preventDefault();
     try {
-      await api.post("/auth/logout");
+      await authApi.logout();
       window.location.assign("/");
     } catch (err) {
       console.error("Logout failed:", err);

@@ -11,7 +11,9 @@ import { LANGUAGES } from "../../../constants/languages";
 import { ArrowRight, Check, Plus, X } from "lucide-react";
 import Stepper from "../../../components/ui/Stepper";
 import ToggleSwitch from "../../../components/ui/ToggleSwitch";
-import api from "../../../api/client";
+import { setsApi } from "../../../api/setsApi";
+import { flashcardsApi } from "../../../api/flashcardsApi";
+import { queryKeys } from "../../../api/queryKeys";
 import styles from "./SetForm.module.scss";
 
 const setSchema = z.object({
@@ -96,30 +98,24 @@ export default function SetForm({
 
   const createSetMutation = useMutation({
     mutationFn: ({ formData, isGenerated }) =>
-      api
-        .post(`/my-sets`, formData, {
-          params: { isGenerated },
-        })
-        .then((res) => res.data),
+      setsApi.create(formData, isGenerated),
   });
 
   const createFlashcardsBatchMutation = useMutation({
-    mutationFn: ({ setId, cards }) =>
-      api.post(`sets/${setId}/flashcards/batch`, cards),
+    mutationFn: ({ setId, cards }) => flashcardsApi.createBatch(setId, cards),
   });
 
   const updateMutation = useMutation({
-    mutationFn: ({ id, formData }) => api.put(`/my-sets/${id}`, formData),
+    mutationFn: ({ id, formData }) => setsApi.update(id, formData),
     onSuccess: () => {
-      queryClient.invalidateQueries(["sets"]);
+      queryClient.invalidateQueries({ queryKey: queryKeys.sets.all });
       reset();
       onClose();
     },
   });
 
   const generateMutation = useMutation({
-    mutationFn: (formData) =>
-      api.post(`my-sets/generate`, formData).then((res) => res.data), // .then((res) => res.data) is needed because we work with data output in onSuccess: (data)
+    mutationFn: (formData) => setsApi.generate(formData),
     onSuccess: (data) => {
       setIsAiEnabled(false);
       setIsFileActive(false);
@@ -190,8 +186,7 @@ export default function SetForm({
           });
         }
 
-        // onSuccess
-        queryClient.invalidateQueries(["sets"]);
+        queryClient.invalidateQueries({ queryKey: queryKeys.sets.all });
         reset();
         onClose();
       }

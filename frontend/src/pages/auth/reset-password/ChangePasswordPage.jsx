@@ -8,7 +8,7 @@ import {
 import { NavLink, useSearchParams, Navigate } from "react-router";
 import { handleServerErrors } from "../../../utils/formHandlers";
 import PasswordField from "../../../features/auth/PasswordField";
-import api from "../../../api/client";
+import { authApi } from "../../../api/authApi";
 import authStyles from "../AuthShared.module.scss";
 
 const changePasswordSchema = z
@@ -48,7 +48,7 @@ export default function ChangePasswordPage() {
         confirmPassword: data.confirmPassword,
       };
 
-      await api.post("/auth/change-password", requestBody);
+      await authApi.changePassword(requestBody);
 
       window.location.assign("/login");
     } catch (err) {

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Volume2 } from "lucide-react";
 import { loadVoices } from "../../utils/loadVoices";
-import api from "../../api/client";
+import { practiceApi } from "../../api/practiceApi";
 import styles from "./PronounceButton.module.scss";
 
 const audioCache = new Map(); // word_lang -> object URL
@@ -48,10 +48,10 @@ export default function PronounceButton({ word, lang, size = 18 }) {
     // (e.g. rapid double click), reuse it instead of firing a second one.
     let requestPromise = pendingRequests.get(cacheKey);
     if (!requestPromise) {
-      requestPromise = api
-        .post("/tts", { text: word, language: lang }, { responseType: "blob" })
-        .then((response) => {
-          const audioUrl = URL.createObjectURL(response.data);
+      requestPromise = practiceApi
+        .synthesizeSpeech(word, lang)
+        .then((blob) => {
+          const audioUrl = URL.createObjectURL(blob);
           audioCache.set(cacheKey, audioUrl);
           return audioUrl;
         })
