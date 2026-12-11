@@ -1,7 +1,7 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
-import { setupServer } from "msw/node";
+import { server } from "../../../setupTests";
 import MyProfilePage from "../../../pages/user/MyProfilePage";
 
 vi.mock("react-hot-toast", () => ({
@@ -11,25 +11,23 @@ vi.mock("react-hot-toast", () => ({
   },
 }));
 
-const server = setupServer(
-  http.put("*/users/me", async ({ request }) => {
-    const formData = await request.formData();
-    const userName = formData.get("UserName");
+beforeEach(() => {
+  server.use(
+    http.put("*/users/me", async ({ request }) => {
+      const formData = await request.formData();
+      const userName = formData.get("UserName");
 
-    if (userName === "existing_user") {
-      return HttpResponse.json(
-        { message: "Користувач з таким ім'ям вже існує" },
-        { status: 400 },
-      );
-    }
+      if (userName === "existing_user") {
+        return HttpResponse.json(
+          { message: "Користувач з таким ім'ям вже існує" },
+          { status: 400 },
+        );
+      }
 
-    return HttpResponse.json({ success: true });
-  }),
-);
-
-beforeAll(() => server.listen());
-afterEach(() => server.resetHandlers());
-afterAll(() => server.close());
+      return HttpResponse.json({ success: true });
+    }),
+  );
+});
 
 const mockUser = {
   userName: "test_user",

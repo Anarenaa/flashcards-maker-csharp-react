@@ -1,26 +1,30 @@
 import { render, fireEvent, waitFor } from "@testing-library/react";
-import { http, HttpResponse } from "msw";
-import { server } from "../../../setupTests";
+import api from "../../../api/client";
 import PronounceButton from "../../../components/ui/PronounceButton";
 
-// Mock the browser voices loading function
 vi.mock("../../../utils/loadVoices", () => ({
   loadVoices: vi.fn().mockResolvedValue([{ lang: "en-US" }]),
 }));
 
-// Mock global SpeechSynthesis to prevent tests from crashing in the Node.js environment
+const playMock = vi.fn().mockResolvedValue();
+
 beforeAll(() => {
-  global.SpeechSynthesisUtterance = vi.fn();
+  global.SpeechSynthesisUtterance = vi.fn(function () {});
   global.window.speechSynthesis = {
     cancel: vi.fn(),
     speak: vi.fn(),
   };
-  // Mock the Audio constructor so it doesn't attempt to actually play real sound
-  global.Audio = vi.fn().mockImplementation(() => ({
-    play: vi.fn().mockResolvedValue(),
-  }));
-  // Mock createObjectURL
+  global.Audio = vi.fn(function () {
+    return {
+      play: playMock,
+    };
+  });
   global.URL.createObjectURL = vi.fn().mockReturnValue("blob:test-audio-url");
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  playMock.mockClear();
 });
 
 it("should render pronunciation button with Volume icon", () => {
@@ -31,7 +35,9 @@ it("should render pronunciation button with Volume icon", () => {
 it("should use browser speech synthesis when language is supported", async () => {
   const { container } = render(<PronounceButton word="hello" lang="en" />);
 
-  await new Promise((resolve) => setTimeout(resolve, 50));
+  await waitFor(() => {
+    expect(container.querySelector(".speak-btn")).not.toHaveAttribute("title");
+  });
 
   fireEvent.click(container.querySelector(".speak-btn"));
 
@@ -39,23 +45,24 @@ it("should use browser speech synthesis when language is supported", async () =>
 });
 
 it("should fallback to backend TTS when language is not supported", async () => {
-  let apiCalled = false;
-  server.use(
-    http.post("*/api/tts", () => {
-      apiCalled = true;
-      return new HttpResponse(new ArrayBuffer(8), {
-        headers: { "Content-Type": "audio/mpeg" },
-      });
-    }),
-  );
+  const postSpy = vi.spyOn(api, "post").mockResolvedValue({
+    data: new Blob(["mock-audio"], { type: "audio/mpeg" }),
+  });
 
   const { container } = render(<PronounceButton word="привіт" lang="uk" />);
 
   await waitFor(() => {
-    fireEvent.click(container.querySelector(".speak-btn"));
+    expect(container.querySelector(".speak-btn")).toHaveAttribute("title");
   });
 
+  fireEvent.click(container.querySelector(".speak-btn"));
+
   await waitFor(() => {
-    expect(apiCalled).toBe(true);
+    expect(postSpy).toHaveBeenCalledWith(
+      "/tts",
+      { text: "привіт", language: "uk" },
+      { responseType: "blob" },
+    );
+    expect(playMock).toHaveBeenCalled();
   });
 });
