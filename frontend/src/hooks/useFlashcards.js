@@ -1,5 +1,5 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import api from "../services/api";
+import api from "../api/client";
 
 export function useFlashcards(
   setId,

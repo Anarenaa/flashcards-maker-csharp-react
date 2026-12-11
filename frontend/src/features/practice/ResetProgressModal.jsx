@@ -1,4 +1,4 @@
-import { ModalWrapper } from "../../components/Shared/ModalWrapper";
+import { Modal } from "../../components/ui/Modal";
 import "./ResetProgressModal.scss";
 
 export default function ResetProgressModal({
@@ -8,7 +8,7 @@ export default function ResetProgressModal({
   onClose,
 }) {
   return (
-    <ModalWrapper
+    <Modal
       isOpen={isOpen}
       onClose={onClose}
       showCloseButton={true}
@@ -27,6 +27,6 @@ export default function ResetProgressModal({
           Для всього сету
         </button>
       </div>
-    </ModalWrapper>
+    </Modal>
   );
 }

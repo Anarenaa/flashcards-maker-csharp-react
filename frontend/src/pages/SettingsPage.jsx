@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import api from "../services/api";
-import ToggleSwitch from "../components/Shared/ToggleSwitch";
-import ConfirmModal from "../components/Shared/ConfirmModal";
-import EmailToSupport from "../features/settings/EmailToSupportForm";
+import api from "../api/client";
+import ToggleSwitch from "../components/ui/ToggleSwitch";
+import ConfirmModal from "../components/ui/ConfirmModal";
+import ContactSupportForm from "../features/settings/ContactSupportForm";
 import "./SettingsPage.scss";
 
 export default function SettingsPage({
@@ -160,7 +160,7 @@ export default function SettingsPage({
         />
       )}
       {isToSupportFormOpen && (
-        <EmailToSupport
+        <ContactSupportForm
           isOpen={isToSupportFormOpen}
           onClose={() => setIsToSuppotFormOpen(false)}
         />

@@ -11,9 +11,9 @@ import {
 import { useSearchParams, Link } from "react-router";
 import { useGoogleAuthError } from "../../hooks/useGoogleAuthError";
 import { handleServerErrors } from "../../utils/formHandlers";
-import GoogleLoginButton from "../../components/Auth/GoogleLoginButton";
-import PasswordField from "../../components/Auth/PasswordField";
-import api from "../../services/api";
+import GoogleLoginButton from "../../features/auth/GoogleLoginButton";
+import PasswordField from "../../features/auth/PasswordField";
+import api from "../../api/client";
 import "./RegisterPage.scss";
 
 const registerSchema = withConfirmPassword(

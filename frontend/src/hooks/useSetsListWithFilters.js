@@ -1,6 +1,6 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import api from "../services/api";
+import api from "../api/client";
 import { useSetTypes } from "./useSetTypes";
 import { useCategories } from "./useCategories";
 

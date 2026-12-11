@@ -1,13 +1,13 @@
 import { useSetDetails } from "../../hooks/useSetDetails";
-import SetHeader from "../Sets/Details/SetHeader";
-import PageSizeSelector from "../Sets/Details/PageSizeSelector";
-import CardsGrid from "../Sets/Details/CardsGrid";
-import PaginationFooter from "../Sets/PaginationFooter";
+import SetHeader from "../../features/sets/details/SetHeader";
+import PageSizeSelector from "../../features/sets/details/PageSizeSelector";
+import FlashcardsGrid from "../../features/sets/details/FlashcardsGrid";
+import PaginationFooter from "../../features/sets/PaginationFooter";
 import { useNavigate } from "react-router";
 import { useEffect, useState } from "react";
-import Loader from "../Shared/Loader";
-import FlashcardForm from "../../features/flashcards/FlashcardForm";
-import CategoryToSetForm from "../../features/sets/CategoryToSetForm";
+import Loader from "../ui/Loader";
+import FlashcardForm from "../../features/flashcards/forms/FlashcardForm";
+import AddCategoryForm from "../../features/sets/forms/AddCategoryForm";
 import "./SetDetailsLayout.scss";
 
 export default function SetDetailsLayout({
@@ -72,7 +72,7 @@ export default function SetDetailsLayout({
           onChange={changePageSize}
         />
 
-        <CardsGrid
+        <FlashcardsGrid
           cards={cards}
           setId={setId}
           flashcardsCount={setInfo?.flashcardsCount}
@@ -101,7 +101,7 @@ export default function SetDetailsLayout({
         />
       )}
       {isAddCategoryFormOpen && (
-        <CategoryToSetForm
+        <AddCategoryForm
           isOpen={isAddCategoryFormOpen}
           onClose={() => setIsAddCategoryFormOpen(false)}
           setId={setId}

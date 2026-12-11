@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import api from "../services/api";
+import api from "../api/client";
 
 const EMPTY_TYPES = []; // stable reference — avoids a fresh [] literal on every render while data is still loading
 

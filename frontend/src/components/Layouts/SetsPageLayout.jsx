@@ -1,7 +1,7 @@
 import { useSetsListWithFilters } from "../../hooks/useSetsListWithFilters";
-import FilterPanel from "../Sets/FilterPanel";
-import SetsGrid from "../Sets/SetsGrid";
-import PaginationFooter from "../Sets/PaginationFooter";
+import SetsFilterPanel from "../../features/sets/SetsFilterPanel";
+import SetsGrid from "../../features/sets/SetsGrid";
+import PaginationFooter from "../../features/sets/PaginationFooter";
 
 export default function SetsPageLayout({
   endpoint,
@@ -34,7 +34,7 @@ export default function SetsPageLayout({
 
   return (
     <div className="main-page-container">
-      <FilterPanel
+      <SetsFilterPanel
         filters={filters}
         categories={categories}
         types={types}
