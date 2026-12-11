@@ -1,9 +1,8 @@
+import { API_BASE_URL } from "../../services/api";
 import "./GoogleLoginButton.scss";
 
 export default function GoogleLoginButton({ returnUrl }) {
-  const apiBaseUrl = import.meta.env.VITE_API_URL;
-
-  const googleUrl = `${apiBaseUrl}/auth/google-login${
+  const googleUrl = `${API_BASE_URL}/auth/google-login${
     returnUrl ? `?returnUrl=${encodeURIComponent(returnUrl)}` : ""
   }`;
 

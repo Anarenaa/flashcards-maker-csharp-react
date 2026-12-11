@@ -1,9 +1,11 @@
 import axios from "axios";
 import toast from "react-hot-toast";
 
+export const API_BASE_URL = import.meta.env.VITE_API_URL || "/api";
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "/api", // vite.config.js
-  withCredentials: true, // cookies
+  baseURL: API_BASE_URL,
+  withCredentials: true,
 });
 
 // errors mark
