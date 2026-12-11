@@ -1,5 +1,5 @@
 import { PRACTICE_MODES } from "../../../constants/practiceConstants";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
   useParams,
   useSearchParams,
@@ -106,7 +106,7 @@ export default function PracticeMapPage() {
       queryClient.invalidateQueries({ queryKey: ["sets"] });
       setIsModalOpen(false);
     },
-    onError: (error) => {
+    onError: () => {
       toast.error("Не вдалося скинути прогрес.", {
         className: "toast-error",
       });

@@ -33,12 +33,11 @@ export default function SetDetailsLayout({
     page,
   } = useSetDetails(endpoint, setId, initialPage, initialPageSize);
 
-  // sync url params with user actions
   useEffect(() => {
     if (onParamsChange) {
       onParamsChange(page, pageSize);
     }
-  }, [page, pageSize]);
+  }, [page, pageSize, onParamsChange]);
 
   const navigate = useNavigate();
   const [isFlashcardFormOpen, setIsFlashcardFormOpen] = useState(false);

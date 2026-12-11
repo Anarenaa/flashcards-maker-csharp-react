@@ -31,24 +31,20 @@ export default function FlashcardContextsPanel({
     enabled: !!card.id && isOpen,
   });
 
-  // useMutation is Post/Delete version of useQuery
   const generateMutation = useMutation({
     mutationFn: () =>
       api
         .post(`/sets/${setId}/flashcards/${card.id}/generate-context`)
         .then((res) => res.data),
     onSuccess: (newContexts) => {
-      // generate-context already returns a ready-made array of contexts —
-      // we simply place this response directly into the cache under the same
-      // queryKey used by useQuery above. React Query
-      // treats it just like data from a GET request,
-      // but WITHOUT an actual re-request to the server.
       queryClient.setQueryData(
         ["flashcardContexts", setId, card.id],
         newContexts,
       );
     },
   });
+  const { mutate: generateContexts, isPending: isGenerating } =
+    generateMutation;
 
   const deleteMutation = useMutation({
     mutationFn: (contextId) =>
@@ -63,18 +59,17 @@ export default function FlashcardContextsPanel({
     hasTriedAutoGenerate.current = false;
   }, [card.id, isOpen]);
 
-  // Autogeneration of context if there is no one in DB
   useEffect(() => {
     if (
       data &&
       data.length === 0 &&
       !hasTriedAutoGenerate.current &&
-      !generateMutation.isPending
+      !isGenerating
     ) {
       hasTriedAutoGenerate.current = true;
-      generateMutation.mutate();
+      generateContexts();
     }
-  }, [data, generateMutation.isPending]);
+  }, [data, isGenerating, generateContexts]);
 
   const isEmpty = !data || data.length === 0;
 

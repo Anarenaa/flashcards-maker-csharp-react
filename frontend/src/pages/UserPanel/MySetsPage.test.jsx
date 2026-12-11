@@ -12,7 +12,8 @@ vi.mock("../../components/Layouts/SetsPageLayout", () => ({
   ),
 }));
 vi.mock("../../features/sets/SetForm", () => ({
-  default: ({ isOpen }) => isOpen ? <div data-testid="set-form">SetForm Mock</div> : null,
+  default: ({ isOpen }) =>
+    isOpen ? <div data-testid="set-form">SetForm Mock</div> : null,
 }));
 
 it("renders SetsPageLayout with endpoint='/my-sets' and isMine=true", () => {

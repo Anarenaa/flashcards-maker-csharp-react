@@ -8,25 +8,20 @@ const audioCache = new Map(); // word_lang -> object URL
 const pendingRequests = new Map(); // word_lang -> in-flight promise, dedupes rapid double clicks
 
 export default function PronounceButton({ word, lang, size = 18 }) {
-  // null = still checking, true/false = resolved
-  const [isSupported, setIsSupported] = useState(null);
+  const [browserVoiceSupported, setBrowserVoiceSupported] = useState(null);
+  const isSupported = lang ? browserVoiceSupported : false;
   const cacheKey = `${word}_${lang || "default"}`;
 
   useEffect(() => {
+    if (!lang) return;
     let cancelled = false;
-
-    if (!lang) {
-      // No target language to match against — always use the backend fallback.
-      setIsSupported(false);
-      return;
-    }
 
     loadVoices().then((voices) => {
       if (cancelled) return;
       const supported = voices.some((voice) =>
         voice.lang.toLowerCase().includes(lang.toLowerCase()),
       );
-      setIsSupported(supported);
+      setBrowserVoiceSupported(supported);
     });
 
     return () => {
@@ -54,11 +49,7 @@ export default function PronounceButton({ word, lang, size = 18 }) {
     let requestPromise = pendingRequests.get(cacheKey);
     if (!requestPromise) {
       requestPromise = api
-        .post(
-          "/tts",
-          { text: word, language: lang },
-          { responseType: "blob" },
-        )
+        .post("/tts", { text: word, language: lang }, { responseType: "blob" })
         .then((response) => {
           const audioUrl = URL.createObjectURL(response.data);
           audioCache.set(cacheKey, audioUrl);
@@ -75,7 +66,7 @@ export default function PronounceButton({ word, lang, size = 18 }) {
 
   const handleSpeak = async (e) => {
     e.stopPropagation();
-    
+
     try {
       if (isSupported) {
         speakViaBrowser();

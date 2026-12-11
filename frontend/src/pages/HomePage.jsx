@@ -1,6 +1,11 @@
-import React, { useEffect, useRef } from 'react';
-import { Link } from 'react-router';
-import './HomePage.scss';
+import { useEffect, useRef } from "react";
+import { Link } from "react-router";
+import "./HomePage.scss";
+
+const DECORATIVE_SQUARES = Array.from(
+  { length: 15 },
+  (_, n) => `square-${n + 1}`,
+);
 
 export default function HomePage() {
   const containerRef = useRef(null);
@@ -10,15 +15,15 @@ export default function HomePage() {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
+            entry.target.classList.add("visible");
           }
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.15 },
     );
 
     if (containerRef.current) {
-      const cards = containerRef.current.querySelectorAll('.feature-card');
+      const cards = containerRef.current.querySelectorAll(".feature-card");
       cards.forEach((card) => observer.observe(card));
     }
 
@@ -27,28 +32,27 @@ export default function HomePage() {
 
   return (
     <div ref={containerRef} className="homepage-wrapper">
-
       <div className="squares-wrapper">
-        {Array.from({ length: 15 }).map((_, i) => (
-          <div key={i} className="square"></div>
+        {DECORATIVE_SQUARES.map((squareId) => (
+          <div key={squareId} className="square"></div>
         ))}
       </div>
 
       <section className="hero-viewport">
         <nav className="top-right-nav">
-          <Link to="/register" className="btn">Реєстрація</Link>
-          <a href="/login" className="btn">Увійти</a>
+          <Link to="/register" className="btn">
+            Реєстрація
+          </Link>
+          <a href="/login" className="btn">
+            Увійти
+          </a>
         </nav>
 
         <div className="hero-content">
           <h1>Flashcards Maker</h1>
           <p>Твій ідеальний простір для навчання</p>
           <div className="scroll-down">
-            <a
-              href="#features"
-            >
-              Погортати вниз ↓
-            </a>
+            <a href="#features">Погортати вниз ↓</a>
           </div>
         </div>
       </section>
@@ -57,31 +61,36 @@ export default function HomePage() {
         <div className="feature-card">
           <div className="feature-info">
             <h2>Глибоке занурення</h2>
-            <p>Опановуй нові знання без обмежень. Створюй унікальні тематичні сети карток вручну або генеруй їх за лічені секунди за допомогою ШІ — просто за описом теми чи завантаженим фото. Досліджуй чужі сети, додавай найкращі з них у власні колекції та закріплюй матеріал у зручному тренажері практики. Фокусуйся на головному — твоєму результаті навчання.</p>
+            <p>
+              Опановуй нові знання без обмежень. Створюй унікальні тематичні
+              сети карток вручну або генеруй їх за лічені секунди за допомогою
+              ШІ — просто за описом теми чи завантаженим фото. Досліджуй чужі
+              сети, додавай найкращі з них у власні колекції та закріплюй
+              матеріал у зручному тренажері практики. Фокусуйся на головному —
+              твоєму результаті навчання.
+            </p>
           </div>
           <div className="feature-img-wrapper">
-            <img 
-              src="/images/HomePage/girl-tablet.png" 
-              alt="Навчання"
-            />
+            <img src="/images/HomePage/girl-tablet.png" alt="Навчання" />
           </div>
         </div>
 
         <div className="feature-card">
           <div className="feature-info">
             <h2>Завжди під рукою</h2>
-            <p>Твої знання завжди у твоїй кишені. Вчися в метро, у черзі чи на прогулянці — додаток ідеально працює на смартфонах, планшетах та на інших пристроях за допомогою нашої адаптації.</p>
+            <p>
+              Твої знання завжди у твоїй кишені. Вчися в метро, у черзі чи на
+              прогулянці — додаток ідеально працює на смартфонах, планшетах та
+              на інших пристроях за допомогою нашої адаптації.
+            </p>
           </div>
           <div className="feature-img-wrapper">
-            <img 
-              src="/images/HomePage/girl-phone.png" 
-              alt="Мобільність"
-            />
+            <img src="/images/HomePage/girl-phone.png" alt="Мобільність" />
           </div>
         </div>
       </section>
 
-      <footer className='footer'>
+      <footer className="footer">
         <p>&copy; 2026 Flashcards Maker. Створено для твого успіху.</p>
       </footer>
     </div>

@@ -1,6 +1,10 @@
 import "./ConfirmModal.scss";
 
-export default function ConfirmModal({ text = "Ви точно бажаєте видалити цей елемент?", onConfirm, onCancel }) {
+export default function ConfirmModal({
+  text = "Ви точно бажаєте видалити цей елемент?",
+  onConfirm,
+  onCancel,
+}) {
   return (
     <div className="modal-backdrop position-top">
       <div className="confirm-modal">

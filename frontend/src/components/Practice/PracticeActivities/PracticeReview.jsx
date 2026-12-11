@@ -1,4 +1,3 @@
-import React from "react";
 import "./PracticeReview.scss";
 import PronounceButton from "../../Shared/PronounceButton";
 

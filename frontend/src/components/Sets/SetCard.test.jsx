@@ -103,9 +103,7 @@ it("should render public set of another user with author info, progress, instead
   expect(container.querySelector(".set-card__title").textContent).toContain(
     "Чужий публічний сет",
   );
-  expect(container.querySelector(".author-name").textContent).toContain(
-    "ivan",
-  );
+  expect(container.querySelector(".author-name").textContent).toContain("ivan");
   expect(container.textContent).toContain("20%");
   expect(container.querySelector(".progress-fill").style.width).toBe("20%");
 

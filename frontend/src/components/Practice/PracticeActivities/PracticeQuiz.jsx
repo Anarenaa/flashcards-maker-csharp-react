@@ -1,15 +1,11 @@
-import React from "react";
 import PronounceButton from "../../Shared/PronounceButton";
 import "./PracticeQuiz.scss";
 
-// навіщо тут flashErrors?
 export default function PracticeQuiz({
   card,
-  flashcards,
-  shuffle,
   flashErrors,
   onAnswer,
-  isReversed
+  isReversed,
 }) {
   const correct = card.definition;
 
@@ -29,7 +25,7 @@ export default function PracticeQuiz({
             const status = flashErrors[idx];
             return (
               <button
-                key={idx}
+                key={`${card.id}-${opt}-${idx}`}
                 className={`btn-practice-outline quiz-btn ${
                   status === "correct"
                     ? "quiz-correct"

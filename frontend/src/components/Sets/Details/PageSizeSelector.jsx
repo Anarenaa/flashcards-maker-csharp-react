@@ -5,13 +5,17 @@ export default function PageSizeSelector({ pagination, options, onChange }) {
     <div className="page-size-selector">
       <span className="page-size-selector__label">Показувати:</span>
 
-      <select 
-        className="page-size-selector__mobile sort-select" 
-        value={pagination.pageSize} 
-        onChange={(e) => onChange(e.target.value === "all" ? "all" : Number(e.target.value))}
+      <select
+        className="page-size-selector__mobile sort-select"
+        value={pagination.pageSize}
+        onChange={(e) =>
+          onChange(e.target.value === "all" ? "all" : Number(e.target.value))
+        }
       >
         {options.map((opt) => (
-          <option key={opt} value={opt}>{opt === "all" ? "Усі" : opt}</option>
+          <option key={opt} value={opt}>
+            {opt === "all" ? "Усі" : opt}
+          </option>
         ))}
       </select>
       <div className="page-size-selector__desktop">
@@ -26,7 +30,7 @@ export default function PageSizeSelector({ pagination, options, onChange }) {
           </button>
         ))}
       </div>
-      
+
       <div className="pagination-counter">
         {`${pagination.startItem}–${pagination.endItem} з ${pagination.totalItems}`}
       </div>

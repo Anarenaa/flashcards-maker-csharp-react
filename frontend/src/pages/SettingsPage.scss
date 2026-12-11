@@ -51,7 +51,7 @@
   .title {
     color: var(--error-text);
   }
-  .setting-row{
+  .setting-row {
     @media (max-width: 513px) {
       flex-direction: column;
       align-items: start;

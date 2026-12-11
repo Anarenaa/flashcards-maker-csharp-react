@@ -1,5 +1,4 @@
-import React from "react";
-import './GoogleLoginButton.scss';
+import "./GoogleLoginButton.scss";
 
 export default function GoogleLoginButton({ returnUrl }) {
   const apiBaseUrl = import.meta.env.VITE_API_URL;

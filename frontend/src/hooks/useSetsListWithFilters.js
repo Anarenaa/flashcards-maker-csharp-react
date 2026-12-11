@@ -13,9 +13,7 @@ export function useSetsListWithFilters(endpoint, isInfinity = false) {
     progress: "",
   });
 
-  // searchText, який реально пішов у запит. Оновлюється тільки
-  // при submit чи очищенні — на відміну від filters.searchText,
-  // що міняється на кожен keystroke. Це і використовується в queryKey.
+  // Committed search text used in queryKey; updated only on submit or clear.
   const [appliedSearchText, setAppliedSearchText] = useState("");
 
   const [page, setPage] = useState(1);
@@ -24,10 +22,6 @@ export function useSetsListWithFilters(endpoint, isInfinity = false) {
   const categories = useCategories();
   const types = useSetTypes();
 
-  // Ключ запиту: усі фільтри, КРІМ searchText, беруться напряму з filters
-  // (вони й так змінюються "миттєво" — select одразу тригерить запит).
-  // searchText свідомо береться з appliedSearchText, а не з filters,
-  // щоб keystroke НЕ впливав на queryKey і НЕ тригерив автофетч.
   const queryFilters = { ...filters, searchText: appliedSearchText };
 
   const { data, isLoading, isFetching, isError } = useQuery({
@@ -47,9 +41,6 @@ export function useSetsListWithFilters(endpoint, isInfinity = false) {
           },
         })
         .then((res) => res.data),
-    // Поки вантажиться нова сторінка/фільтр, не показуємо порожній
-    // стан — лишаємо попередні дані на екрані. Це заміна ручного
-    // "не блимати" підходу.
     placeholderData: keepPreviousData,
     staleTime: isInfinity ? Infinity : undefined,
   });
@@ -65,14 +56,6 @@ export function useSetsListWithFilters(endpoint, isInfinity = false) {
     hasNext: data?.hasNextPage ?? false,
   };
 
-  // patch без searchText (селекти/таби) -> одразу оновлює filters,
-  // і оскільки ці поля напряму йдуть у queryFilters — запит летить
-  // автоматично через зміну queryKey. Це замінює колишній
-  // "reload: true за замовчуванням".
-  //
-  // patch з searchText і reload:false (keystroke) -> оновлює тільки
-  // filters (те, що бачить юзер в інпуті), НЕ чіпає appliedSearchText,
-  // тому queryKey не змінюється і запит не летить.
   const updateFilters = useCallback((patch, opts = {}) => {
     setFilters((prev) => ({ ...prev, ...patch }));
 
@@ -84,18 +67,15 @@ export function useSetsListWithFilters(endpoint, isInfinity = false) {
   const handleSubmit = useCallback(
     (e) => {
       e.preventDefault();
-      setAppliedSearchText(filters.searchText); // ось тут пошук реально "застосовується"
+      setAppliedSearchText(filters.searchText);
       setPage(1);
     },
-    [filters.searchText]
+    [filters.searchText],
   );
 
   const clearSearch = useCallback(() => {
     setFilters((prev) => ({ ...prev, searchText: "" }));
 
-    // Запит летить, тільки якщо до цього був реально застосований
-    // непорожній пошук — той самий фікс, що й раніше, тільки без
-    // useRef: appliedSearchText вже є станом, порівнюємо напряму.
     if (appliedSearchText !== "") {
       setAppliedSearchText("");
       setPage(1);
@@ -110,17 +90,17 @@ export function useSetsListWithFilters(endpoint, isInfinity = false) {
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, [page]);
-  
+
   const handlePageChange = useCallback(
     (direction) => {
-      document.activeElement?.blur(); //зняли фокус з кнопки (- конфлікт скрола і рендера)
+      document.activeElement?.blur();
       setPage((prevPage) => {
         if (direction === "prev" && pagination.hasPrev) return prevPage - 1;
         if (direction === "next" && pagination.hasNext) return prevPage + 1;
         return prevPage;
       });
     },
-    [pagination.hasPrev, pagination.hasNext]
+    [pagination.hasPrev, pagination.hasNext],
   );
 
   return {

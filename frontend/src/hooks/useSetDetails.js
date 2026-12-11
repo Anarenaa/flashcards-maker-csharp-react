@@ -19,7 +19,9 @@ export function useSetDetails(endpoint, setId, initialPage, initialPageSize) {
     isLoading: isCardsLoading,
     isFetching,
     pagination,
-  } = useFlashcards(setId, page, pageSize, setInfo?.flashcardsCount, { keepPrevious: true });
+  } = useFlashcards(setId, page, pageSize, setInfo?.flashcardsCount, {
+    keepPrevious: true,
+  });
 
   const changePageSize = useCallback((value) => {
     setPageSize(value);

@@ -20,9 +20,13 @@ const mockSetsResponse = (overrides = {}) => ({
 
 function setupDefaultHandlers(endpoint = "/sets") {
   server.use(
-    http.get("*/api/categories", () => HttpResponse.json([{ id: 1, name: "Household" }])),
-    http.get("*/api/sets/types", () => HttpResponse.json([{ id: 0, name: "Words" }])),
-    http.get(`*/api${endpoint}`, () => HttpResponse.json(mockSetsResponse()))
+    http.get("*/api/categories", () =>
+      HttpResponse.json([{ id: 1, name: "Household" }]),
+    ),
+    http.get("*/api/sets/types", () =>
+      HttpResponse.json([{ id: 0, name: "Words" }]),
+    ),
+    http.get(`*/api${endpoint}`, () => HttpResponse.json(mockSetsResponse())),
   );
 }
 
@@ -31,7 +35,11 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
 
   it("loads and displays the list of sets", async () => {
     renderWithProviders(
-      <SetsPageLayout endpoint="/sets" isMine={false} loadingText="Loading sets..." />
+      <SetsPageLayout
+        endpoint="/sets"
+        isMine={false}
+        loadingText="Loading sets..."
+      />,
     );
 
     expect(screen.getByText("Loading sets...")).toBeInTheDocument();
@@ -48,11 +56,15 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
         const url = new URL(request.url);
         if (url.searchParams.get("searchText")) searchRequests += 1;
         return HttpResponse.json(mockSetsResponse());
-      })
+      }),
     );
 
     renderWithProviders(
-      <SetsPageLayout endpoint="/sets" isMine={false} loadingText="Loading sets..." />
+      <SetsPageLayout
+        endpoint="/sets"
+        isMine={false}
+        loadingText="Loading sets..."
+      />,
     );
     await waitFor(() => screen.getByText("German A1"));
 
@@ -71,11 +83,15 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
         const searchText = url.searchParams.get("searchText");
         if (searchText) capturedSearchTexts.push(searchText);
         return HttpResponse.json(mockSetsResponse());
-      })
+      }),
     );
 
     renderWithProviders(
-      <SetsPageLayout endpoint="/sets" isMine={false} loadingText="Loading sets..." />
+      <SetsPageLayout
+        endpoint="/sets"
+        isMine={false}
+        loadingText="Loading sets..."
+      />,
     );
     await waitFor(() => screen.getByText("German A1"));
 
@@ -96,11 +112,15 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
         const progress = url.searchParams.get("progress");
         if (progress) progressRequests.push(progress);
         return HttpResponse.json(mockSetsResponse());
-      })
+      }),
     );
 
     renderWithProviders(
-      <SetsPageLayout endpoint="/sets" isMine={false} loadingText="Loading sets..." />
+      <SetsPageLayout
+        endpoint="/sets"
+        isMine={false}
+        loadingText="Loading sets..."
+      />,
     );
     await waitFor(() => screen.getByText("German A1"));
 
@@ -111,11 +131,18 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
 
   it("shows an empty-state message when the list is empty", async () => {
     server.use(
-      http.get("*/api/sets", () => HttpResponse.json(mockSetsResponse({ items: [], totalItems: 0 })))
+      http.get("*/api/sets", () =>
+        HttpResponse.json(mockSetsResponse({ items: [], totalItems: 0 })),
+      ),
     );
 
     renderWithProviders(
-      <SetsPageLayout endpoint="/sets" isMine={false} loadingText="Loading sets..." emptyText="Nothing found" />
+      <SetsPageLayout
+        endpoint="/sets"
+        isMine={false}
+        loadingText="Loading sets..."
+        emptyText="Nothing found"
+      />,
     );
 
     await waitFor(() => {
@@ -126,12 +153,18 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
   it("shows the pagination footer only when totalItems > pageSize", async () => {
     server.use(
       http.get("*/api/sets", () =>
-        HttpResponse.json(mockSetsResponse({ totalItems: 100, hasNextPage: true }))
-      )
+        HttpResponse.json(
+          mockSetsResponse({ totalItems: 100, hasNextPage: true }),
+        ),
+      ),
     );
 
     renderWithProviders(
-      <SetsPageLayout endpoint="/sets" isMine={false} loadingText="Loading sets..." />
+      <SetsPageLayout
+        endpoint="/sets"
+        isMine={false}
+        loadingText="Loading sets..."
+      />,
     );
 
     await waitFor(() => {
@@ -146,8 +179,8 @@ describe("SetsPageLayout — My sets (isMine=true)", () => {
   it("new user with no filters and no sets sees only the '+' card, no empty message", async () => {
     server.use(
       http.get("*/api/my-sets", () =>
-        HttpResponse.json(mockSetsResponse({ items: [], totalItems: 0 }))
-      )
+        HttpResponse.json(mockSetsResponse({ items: [], totalItems: 0 })),
+      ),
     );
 
     renderWithProviders(
@@ -157,7 +190,7 @@ describe("SetsPageLayout — My sets (isMine=true)", () => {
         loadingText="Loading your sets..."
         emptyText="Nothing found"
         extraCard={<div data-testid="add-card">+</div>}
-      />
+      />,
     );
 
     await waitFor(() => {
@@ -172,9 +205,9 @@ describe("SetsPageLayout — My sets (isMine=true)", () => {
         const url = new URL(request.url);
         const hasSearch = !!url.searchParams.get("searchText");
         return HttpResponse.json(
-          mockSetsResponse(hasSearch ? { items: [], totalItems: 0 } : {})
+          mockSetsResponse(hasSearch ? { items: [], totalItems: 0 } : {}),
         );
-      })
+      }),
     );
 
     renderWithProviders(
@@ -184,7 +217,7 @@ describe("SetsPageLayout — My sets (isMine=true)", () => {
         loadingText="Loading your sets..."
         emptyText="Nothing found"
         extraCard={<div data-testid="add-card">+</div>}
-      />
+      />,
     );
 
     await waitFor(() => screen.getByText("German A1"));
@@ -206,7 +239,7 @@ describe("SetsPageLayout — My sets (isMine=true)", () => {
         isMine={true}
         loadingText="Loading your sets..."
         extraCard={<div data-testid="add-card">+</div>}
-      />
+      />,
     );
     await waitFor(() => screen.getByText("German A1"));
     expect(screen.getByTestId("add-card")).toBeInTheDocument();

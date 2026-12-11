@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import PracticeReview from "./PracticeActivities/PracticeReview";
 import PracticeQuiz from "./PracticeActivities/PracticeQuiz";
@@ -13,12 +13,6 @@ const INSTRUCTIONS = {
   4: "Напишіть відповідь",
 };
 
-/**
- * Renders the UI for the current task based on its type.
- * Local UI state for each activity (flip, checked answer, input)
- * resides here and resets when the task changes; this is distinct from
- * session progress, which is why it is separated from usePracticeSession.
- */
 export default function TaskRenderer({
   task,
   currentIndex,
@@ -30,17 +24,19 @@ export default function TaskRenderer({
   goToPrev,
   isReversed,
 }) {
+  const [prevTask, setPrevTask] = useState(task);
   const [isFlipped, setIsFlipped] = useState(false);
   const [flashErrors, setFlashErrors] = useState({});
   const [writingInput, setWritingInput] = useState("");
   const [writingChecked, setWritingChecked] = useState(false);
 
-  useEffect(() => {
+  if (task !== prevTask) {
+    setPrevTask(task);
     setIsFlipped(false);
     setFlashErrors({});
     setWritingInput("");
     setWritingChecked(false);
-  }, [task]);
+  }
 
   return (
     <>

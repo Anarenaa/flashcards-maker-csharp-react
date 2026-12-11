@@ -31,7 +31,7 @@ it("should fetch set info and handle pagination changes correctly", async () => 
     }),
   );
 
-  useFlashcards.mockImplementation(( page, pageSize) => {
+  useFlashcards.mockImplementation((page, pageSize) => {
     return {
       cards: [{ id: 1, term: "Apple", definition: "Яблуко" }],
       isLoading: false,

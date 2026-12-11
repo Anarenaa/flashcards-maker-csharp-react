@@ -21,8 +21,7 @@ function CardsGrid({
   pagination,
   onPageChange,
 }) {
-
-  const queryClient= useQueryClient();
+  const queryClient = useQueryClient();
 
   const deleteMutation = useMutation({
     mutationFn: (cardId) => api.delete(`/sets/${setId}/flashcards/${cardId}`),
@@ -33,7 +32,7 @@ function CardsGrid({
         onPageChange(page - 1);
       }
 
-      setTimeout(()=>{
+      setTimeout(() => {
         toast.success("Картку успішно видалено");
       }, 200);
     },
@@ -53,21 +52,22 @@ function CardsGrid({
   return (
     <div className="cards-grid">
       {isEmpty ? (
-          <div className="grid-status-message empty-state">
-            <Sparkles className="empty-icon" size={40} />
-            <p>{emptyText}</p>
-          </div>
+        <div className="grid-status-message empty-state">
+          <Sparkles className="empty-icon" size={40} />
+          <p>{emptyText}</p>
+        </div>
       ) : (
         cards?.map((card) => (
-        <CardTile
-          key={card.id}
-          card={card}
-          setId={setId}
-          isMine={isMine}
-          isLanguageType={isLanguageType}
-          onDelete={(cardId) => deleteMutation.mutate(cardId)}
-        />)
-      ))}
+          <CardTile
+            key={card.id}
+            card={card}
+            setId={setId}
+            isMine={isMine}
+            isLanguageType={isLanguageType}
+            onDelete={(cardId) => deleteMutation.mutate(cardId)}
+          />
+        ))
+      )}
     </div>
   );
 }

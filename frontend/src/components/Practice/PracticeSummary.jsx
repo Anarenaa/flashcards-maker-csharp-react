@@ -1,4 +1,3 @@
-import React from "react";
 import "./PracticeSummary.scss";
 
 export default function PracticeSummary({
@@ -6,7 +5,6 @@ export default function PracticeSummary({
   canRetry,
   onRetry,
   onRestart,
-  onExit,
   onNextSession,
   isLastMode,
   isLastPage,
@@ -27,10 +25,7 @@ export default function PracticeSummary({
         <button onClick={onRestart} className="gradient-button">
           Пройти спочатку
         </button>
-        <button
-          onClick={onNextSession}
-          className="gradient-button"
-        >
+        <button onClick={onNextSession} className="gradient-button">
           {isFinalMixedRound
             ? "Повернутись до сету"
             : isLastMode && isLastPage

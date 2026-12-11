@@ -20,9 +20,9 @@
       opacity 0.3s ease,
       transform 0.3s ease;
 
-      @media (max-width: 768px) {
-        align-self: self-start;
-      }
+    @media (max-width: 768px) {
+      align-self: self-start;
+    }
 
     @media (hover: hover) and (pointer: fine) {
       &:hover {

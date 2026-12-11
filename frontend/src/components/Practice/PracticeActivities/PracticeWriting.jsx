@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { KeyboardIcon } from "lucide-react";
 import Keyboard from "react-simple-keyboard";
 import "react-simple-keyboard/build/css/index.css";
@@ -60,7 +60,11 @@ export default function PracticeWriting({
 
   return (
     <div className="flashcard-static card-face-static">
-      <div className={`term-text ${card.definition.length > 50 ? "long-text" : ""}`}>{card.definition}</div>
+      <div
+        className={`term-text ${card.definition.length > 50 ? "long-text" : ""}`}
+      >
+        {card.definition}
+      </div>
 
       <div className="input-zone">
         <div className="input-field">
@@ -94,9 +98,9 @@ export default function PracticeWriting({
           </button>
         </div>
         {isChecked && !isCorrect && (
-        <div className="input-feedback">
-          Правильно: <span className="correct-val">{correctTerm}</span>
-        </div>
+          <div className="input-feedback">
+            Правильно: <span className="correct-val">{correctTerm}</span>
+          </div>
         )}
       </div>
 
@@ -114,10 +118,7 @@ export default function PracticeWriting({
         </div>
       )}
 
-      <button
-        className="primary-button btn-check"
-        onClick={onCheck}
-      >
+      <button className="primary-button btn-check" onClick={onCheck}>
         Перевірити
       </button>
     </div>

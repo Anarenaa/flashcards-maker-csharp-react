@@ -6,7 +6,6 @@ export default function ActionsDropdown({ onEdit, onDelete }) {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
 
-  // Закриваємо меню при кліку за його межами
   useEffect(() => {
     function handleClickOutside(event) {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -19,8 +18,8 @@ export default function ActionsDropdown({ onEdit, onDelete }) {
 
   return (
     <div className="actions-dropdown" ref={menuRef}>
-      <button 
-        className="actions-trigger-btn icon" 
+      <button
+        className="actions-trigger-btn icon"
         onClick={() => setIsOpen((prev) => !prev)}
       >
         <MoreVertical size={18} />
@@ -28,15 +27,21 @@ export default function ActionsDropdown({ onEdit, onDelete }) {
 
       {isOpen && (
         <div className="actions-menu">
-          <button 
-            className="action-item" 
-            onClick={() => { setIsOpen(false); onEdit(); }}
+          <button
+            className="action-item"
+            onClick={() => {
+              setIsOpen(false);
+              onEdit();
+            }}
           >
             <Edit size={14} /> Редагувати
           </button>
-          <button 
-            className="action-item delete" 
-            onClick={() => { setIsOpen(false); onDelete(); }}
+          <button
+            className="action-item delete"
+            onClick={() => {
+              setIsOpen(false);
+              onDelete();
+            }}
           >
             <Trash2 size={14} /> Видалити
           </button>

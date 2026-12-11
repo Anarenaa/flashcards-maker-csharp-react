@@ -213,7 +213,6 @@ it("should not render add button and action buttons when isSetMine is false", as
 });
 
 it("should open confirmation modal and delete context successfully", async () => {
-  let deleteCalled = false;
   server.use(
     http.get("*/api/sets/10/flashcards/5/contexts", () => {
       return HttpResponse.json(
@@ -229,7 +228,6 @@ it("should open confirmation modal and delete context successfully", async () =>
       );
     }),
     http.delete("*/api/sets/10/flashcards/5/contexts/1", () => {
-      deleteCalled = true;
       return new HttpResponse(null, { status: 204 });
     }),
   );

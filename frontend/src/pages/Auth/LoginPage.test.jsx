@@ -59,7 +59,6 @@ describe("Form and local validation", () => {
       expect(errorMessages[0].textContent).toContain("ім'я");
       expect(errorMessages[1].textContent).toContain("пароль");
     });
-    
   });
 });
 
@@ -126,7 +125,9 @@ describe("API interaction (MSW)", () => {
 
     await waitFor(() => {
       const errorText = container.querySelector(".text-danger");
-      expect(errorText.textContent).toContain("Користувача з таким логіном або email не знайдено");
+      expect(errorText.textContent).toContain(
+        "Користувача з таким логіном або email не знайдено",
+      );
     });
   });
 

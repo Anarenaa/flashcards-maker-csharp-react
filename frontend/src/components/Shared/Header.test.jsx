@@ -63,20 +63,18 @@ describe("Base Interaction and API (Logout/Routing)", () => {
       }),
     );
 
-    const fakeLocation = { href: "http://localhost:5173" };
+    const fakeLocation = { href: "http://localhost:5173", assign: vi.fn() };
     vi.stubGlobal("location", fakeLocation);
 
     const logoutForm = container.querySelector(".header__logout-form");
 
-    // Trigger submit and wait for the async execution
     fireEvent.submit(logoutForm);
 
     await waitFor(() => {
       expect(apiCalled).toBe(true);
-      expect(fakeLocation.href).toBe("/");
+      expect(fakeLocation.assign).toHaveBeenCalledWith("/");
     });
 
-    // Clean up global mock after the test
     vi.unstubAllGlobals();
   });
 });
@@ -100,7 +98,6 @@ describe("User Role Navigation and Profile", () => {
 
     expect(linksText).toContain("Головна");
     expect(linksText).toContain("Мої сети");
-    expect(linksText).toContain("Мої колекції");
     expect(linksText).toContain("Профіль");
     expect(linksText).toContain("Налаштування");
 

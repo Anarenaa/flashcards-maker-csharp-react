@@ -1,8 +1,8 @@
 .definition-input-container {
   position: relative;
 }
-#definition-input{
-    padding-right: 50px;
+#definition-input {
+  padding-right: 50px;
 }
 .definition-hint-button {
   position: absolute;
@@ -12,7 +12,7 @@
   padding: 0.35rem 0.5rem;
   border-radius: 50%;
 
-  &:disabled{
+  &:disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }

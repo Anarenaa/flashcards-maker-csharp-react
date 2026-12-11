@@ -1,7 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router";
+import { useForm, useWatch } from "react-hook-form";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toFormData } from "axios";
@@ -43,7 +42,12 @@ const setAiSchema = z.object({
     .nullable(),
 });
 
-export default function SetForm({ isOpen, onClose, initialData, isTheOnlyUserMode }) {
+export default function SetForm({
+  isOpen,
+  onClose,
+  initialData,
+  isTheOnlyUserMode,
+}) {
   const [isAiEnabled, setIsAiEnabled] = useState(false);
   const queryClient = useQueryClient();
   const types = useSetTypes().slice().reverse();
@@ -58,8 +62,8 @@ export default function SetForm({ isOpen, onClose, initialData, isTheOnlyUserMod
 
   const {
     register,
+    control,
     handleSubmit,
-    watch,
     setValue,
     setError,
     reset,
@@ -88,7 +92,7 @@ export default function SetForm({ isOpen, onClose, initialData, isTheOnlyUserMod
         },
   });
 
-  const currentSetType = watch("type");
+  const currentSetType = useWatch({ control, name: "type" });
 
   const createSetMutation = useMutation({
     mutationFn: ({ formData, isGenerated }) =>
@@ -127,7 +131,7 @@ export default function SetForm({ isOpen, onClose, initialData, isTheOnlyUserMod
       setValue("type", data.setInfo.type);
       setValue("toLang", data.setInfo.toLang);
       setValue("fromLang", data.setInfo.fromLang);
-      
+
       setValue("name", data.setInfo.name);
       setValue("description", data.setInfo.description);
       setValue("isPublic", data.setInfo.isPublic);
@@ -322,7 +326,10 @@ export default function SetForm({ isOpen, onClose, initialData, isTheOnlyUserMod
           {!isAiEnabled && generatedCards && generatedCards.length > 0 && (
             <div className="generated-cards">
               {generatedCards.map((card, i) => (
-                <div key={i} className="generated-card">
+                <div
+                  key={`${card.term}-${card.definition}-${i}`}
+                  className="generated-card"
+                >
                   <div className="generated-card__content">
                     <span className="generated-card__term">{card.term} </span>
                     <span className="generated-card__description">

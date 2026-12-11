@@ -1,9 +1,9 @@
 import { Loader2, Lightbulb } from "lucide-react";
 import { ModalWrapper } from "../../components/Shared/ModalWrapper.jsx";
 import z from "zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { handleServerErrors } from "../../utils/formHandlers.js";
 import api from "../../services/api.jsx";
 import "./FlashcardForm.scss";
@@ -29,8 +29,8 @@ export default function FlashcardForm({
 
   const {
     register,
+    control,
     handleSubmit,
-    watch,
     setValue,
     setError,
     reset,
@@ -47,7 +47,7 @@ export default function FlashcardForm({
           definition: "",
         },
   });
-  const termValue = watch("term");
+  const termValue = useWatch({ control, name: "term" });
 
   const createMutation = useMutation({
     mutationFn: (formData) =>
@@ -56,7 +56,7 @@ export default function FlashcardForm({
       queryClient.invalidateQueries(["setCards", setId]);
       reset();
       onClose();
-      
+
       const lastPage = Math.ceil(((totalItems ?? 0) + 1) / pageSize);
       handlePageChange(lastPage);
     },

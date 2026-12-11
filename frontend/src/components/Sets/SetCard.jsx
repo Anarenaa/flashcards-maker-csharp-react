@@ -34,23 +34,26 @@ export default function SetCard({ set, isMine, withTop = true }) {
     <>
       <div className="set-card-wrapper">
         {withTop && isMine ? (
-            <span
-              className={`privacy-status ${set.isPublic ? "public" : "private"} ${withTop ? "overtop" : ""} `}
-            >
-              {set.isPublic ? "🌐 Публічний" : "🔒 Приватний"}
-            </span>
-          ) : withTop ? (
-            <NavLink to={`/users/${set.userId}`} className={`author-wrapper ${withTop ? "overtop" : ""}`}>
-              <div className="author-avatar-mini">
-                {set.avatarUrl ? (
-                  <img src={set.avatarUrl} alt={set.userName} />
-                ) : (
-                  <DefaultProfileImage />
-                )}
-              </div>
-              <span className="author-name">{set.userName}</span>
-            </NavLink>
-          ) : null}
+          <span
+            className={`privacy-status ${set.isPublic ? "public" : "private"} ${withTop ? "overtop" : ""} `}
+          >
+            {set.isPublic ? "🌐 Публічний" : "🔒 Приватний"}
+          </span>
+        ) : withTop ? (
+          <NavLink
+            to={`/users/${set.userId}`}
+            className={`author-wrapper ${withTop ? "overtop" : ""}`}
+          >
+            <div className="author-avatar-mini">
+              {set.avatarUrl ? (
+                <img src={set.avatarUrl} alt={set.userName} />
+              ) : (
+                <DefaultProfileImage />
+              )}
+            </div>
+            <span className="author-name">{set.userName}</span>
+          </NavLink>
+        ) : null}
         {isMine && (
           <div className={`set-card-actions ${withTop ? "overtop" : ""} `}>
             <ActionsDropdown
@@ -65,13 +68,15 @@ export default function SetCard({ set, isMine, withTop = true }) {
           to={`${baseLink}?page=1&pageSize=10`}
           state={{ from: location.pathname }}
         >
-          
-          <h3 className="set-card__title" style={!withTop ? {paddingRight: "1rem"} : {}}>
+          <h3
+            className="set-card__title"
+            style={!withTop ? { paddingRight: "1rem" } : {}}
+          >
             {set.name}
             {set.isGenerated && <span>{"\u2728"}</span>}
           </h3>
-          <div class="description-wrapper">
-            <p class="set-card__description">{set.description}</p>
+          <div className="description-wrapper">
+            <p className="set-card__description">{set.description}</p>
           </div>
 
           <div className="progress">

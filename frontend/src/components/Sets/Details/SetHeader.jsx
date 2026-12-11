@@ -1,9 +1,7 @@
-import { NavLink } from "react-router";
 import { Play, ChevronLeft, X } from "lucide-react";
 import { formatLocalDate } from "../../../utils/formatLocalDate";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../../../services/api";
-import toast from "react-hot-toast";
 import "./SetHeader.scss";
 
 export default function SetHeader({

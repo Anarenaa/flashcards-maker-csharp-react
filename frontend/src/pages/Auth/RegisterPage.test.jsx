@@ -16,14 +16,16 @@ describe("Form and local validation", () => {
     const rendered = render(
       <BrowserRouter>
         <RegisterPage />
-      </BrowserRouter>
+      </BrowserRouter>,
     );
     container = rendered.container;
 
     usernameInput = container.querySelector('input[name="userName"]');
     emailInput = container.querySelector('input[name="email"]');
     passwordInput = container.querySelector('input[name="password"]');
-    confirmPasswordInput = container.querySelector('input[name="confirmPassword"]');
+    confirmPasswordInput = container.querySelector(
+      'input[name="confirmPassword"]',
+    );
 
     submitButton = container.querySelector('button[type="submit"]');
   });
@@ -42,7 +44,9 @@ describe("Form and local validation", () => {
     fireEvent.change(usernameInput, { target: { value: "ananas" } });
     fireEvent.change(emailInput, { target: { value: "ananas@gmail.com" } });
     fireEvent.change(passwordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, { target: { value: "Password123!" } });
+    fireEvent.change(confirmPasswordInput, {
+      target: { value: "Password123!" },
+    });
 
     expect(usernameInput.value).toBe("ananas");
     expect(emailInput.value).toBe("ananas@gmail.com");
@@ -56,8 +60,8 @@ describe("Form and local validation", () => {
     await waitFor(() => {
       const errorMessages = container.querySelectorAll(".text-danger");
       expect(errorMessages.length).toBeGreaterThanOrEqual(4);
-      
-      const errorTexts = Array.from(errorMessages).map(el => el.textContent);
+
+      const errorTexts = Array.from(errorMessages).map((el) => el.textContent);
       expect(errorTexts).toContain("Введіть ім'я користувача");
       expect(errorTexts).toContain("Введіть email");
       expect(errorTexts).toContain("Введіть пароль");
@@ -68,17 +72,21 @@ describe("Form and local validation", () => {
   it("should display error message when user name contains invalid characters", async () => {
     fireEvent.change(usernameInput, { target: { value: "ананас" } });
     fireEvent.change(emailInput, { target: { value: "ananas@gmail.com" } });
-    
+
     fireEvent.change(passwordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, { target: { value: "Password123!" } });
+    fireEvent.change(confirmPasswordInput, {
+      target: { value: "Password123!" },
+    });
 
     fireEvent.click(submitButton);
 
     await waitFor(() => {
       const errorMessages = container.querySelectorAll(".text-danger");
-      const errorTexts = Array.from(errorMessages).map(el => el.textContent);
-      
-      expect(errorTexts).toContain("Ім'я користувача може містити лише латинські літери, цифри, крапки та підкреслення");
+      const errorTexts = Array.from(errorMessages).map((el) => el.textContent);
+
+      expect(errorTexts).toContain(
+        "Ім'я користувача може містити лише латинські літери, цифри, крапки та підкреслення",
+      );
     });
   });
 
@@ -86,13 +94,15 @@ describe("Form and local validation", () => {
     fireEvent.change(usernameInput, { target: { value: "ananas" } });
     fireEvent.change(emailInput, { target: { value: "invalid-email-format" } });
     fireEvent.change(passwordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, { target: { value: "Password123!" } });
+    fireEvent.change(confirmPasswordInput, {
+      target: { value: "Password123!" },
+    });
 
     fireEvent.click(submitButton);
 
     await waitFor(() => {
       const errorMessages = container.querySelectorAll(".text-danger");
-      const errorTexts = Array.from(errorMessages).map(el => el.textContent);
+      const errorTexts = Array.from(errorMessages).map((el) => el.textContent);
       expect(errorTexts).toContain("Невірний формат email");
     });
   });
@@ -101,20 +111,22 @@ describe("Form and local validation", () => {
     fireEvent.change(usernameInput, { target: { value: "ananas" } });
     fireEvent.change(emailInput, { target: { value: "ananas@gmail.com" } });
     fireEvent.change(passwordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, { target: { value: "Different123!" } });
+    fireEvent.change(confirmPasswordInput, {
+      target: { value: "Different123!" },
+    });
 
     fireEvent.click(submitButton);
 
     await waitFor(() => {
       const errorMessages = container.querySelectorAll(".text-danger");
-      const errorTexts = Array.from(errorMessages).map(el => el.textContent);
+      const errorTexts = Array.from(errorMessages).map((el) => el.textContent);
       expect(errorTexts).toContain("Паролі не збігаються");
     });
   });
   it("should display error message when password consists only of spaces", async () => {
     fireEvent.change(usernameInput, { target: { value: "ananas" } });
     fireEvent.change(emailInput, { target: { value: "ananas@gmail.com" } });
-    
+
     fireEvent.change(passwordInput, { target: { value: "      " } });
     fireEvent.change(confirmPasswordInput, { target: { value: "      " } });
 
@@ -122,8 +134,8 @@ describe("Form and local validation", () => {
 
     await waitFor(() => {
       const errorMessages = container.querySelectorAll(".text-danger");
-      const errorTexts = Array.from(errorMessages).map(el => el.textContent);
-      
+      const errorTexts = Array.from(errorMessages).map((el) => el.textContent);
+
       expect(errorTexts).toContain("Пароль не може складатися лише з пробілів");
     });
   });
@@ -141,13 +153,15 @@ describe("API interaction (MSW)", () => {
     const rendered = render(
       <BrowserRouter>
         <RegisterPage />
-      </BrowserRouter>
+      </BrowserRouter>,
     );
     container = rendered.container;
     usernameInput = container.querySelector('input[name="userName"]');
     emailInput = container.querySelector('input[name="email"]');
     passwordInput = container.querySelector('input[name="password"]');
-    confirmPasswordInput = container.querySelector('input[name="confirmPassword"]');
+    confirmPasswordInput = container.querySelector(
+      'input[name="confirmPassword"]',
+    );
     submitButton = container.querySelector('button[type="submit"]');
   });
 
@@ -155,46 +169,55 @@ describe("API interaction (MSW)", () => {
     server.use(
       http.post("*/api/auth/register", () => {
         return HttpResponse.json({ message: "Реєстрація та вхід успішні" });
-      })
+      }),
     );
 
-    const fakeLocation = { href: "http://localhost:5173/register" };
+    const fakeLocation = {
+      href: "http://localhost:5173/register",
+      assign: vi.fn(),
+    };
     vi.stubGlobal("location", fakeLocation);
 
     fireEvent.change(usernameInput, { target: { value: "ananas" } });
     fireEvent.change(emailInput, { target: { value: "ananas@gmail.com" } });
     fireEvent.change(passwordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, { target: { value: "Password123!" } });
-    
+    fireEvent.change(confirmPasswordInput, {
+      target: { value: "Password123!" },
+    });
+
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(fakeLocation.href).toBe("/main");
+      expect(fakeLocation.assign).toHaveBeenCalledWith("/main");
     });
     vi.unstubAllGlobals();
   });
-  
+
   it("should display error message when username already exists", async () => {
     server.use(
       http.post("*/api/auth/register", () => {
         return HttpResponse.json(
           {
-            UserName: ["Користувач з таким іменем вже існує"]
+            UserName: ["Користувач з таким іменем вже існує"],
           },
-          { status: 400 }
+          { status: 400 },
         );
-      })
+      }),
     );
 
     fireEvent.change(usernameInput, { target: { value: "existing_user" } });
     fireEvent.change(emailInput, { target: { value: "new_email@gmail.com" } });
     fireEvent.change(passwordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, { target: { value: "Password123!" } });
+    fireEvent.change(confirmPasswordInput, {
+      target: { value: "Password123!" },
+    });
     fireEvent.click(submitButton);
 
     await waitFor(() => {
       const errorText = container.querySelector(".text-danger");
-      expect(errorText.textContent).toContain("Користувач з таким іменем вже існує");
+      expect(errorText.textContent).toContain(
+        "Користувач з таким іменем вже існує",
+      );
     });
   });
 
@@ -203,22 +226,26 @@ describe("API interaction (MSW)", () => {
       http.post("*/api/auth/register", () => {
         return HttpResponse.json(
           {
-            Email: ["Користувач з таким email вже існує"]
+            Email: ["Користувач з таким email вже існує"],
           },
-          { status: 400 }
+          { status: 400 },
         );
-      })
+      }),
     );
 
     fireEvent.change(usernameInput, { target: { value: "ananas" } });
     fireEvent.change(emailInput, { target: { value: "existing@gmail.com" } });
     fireEvent.change(passwordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, { target: { value: "Password123!" } });
+    fireEvent.change(confirmPasswordInput, {
+      target: { value: "Password123!" },
+    });
     fireEvent.click(submitButton);
 
     await waitFor(() => {
       const errorText = container.querySelector(".text-danger");
-      expect(errorText.textContent).toContain("Користувач з таким email вже існує");
+      expect(errorText.textContent).toContain(
+        "Користувач з таким email вже існує",
+      );
     });
   });
 
@@ -227,19 +254,17 @@ describe("API interaction (MSW)", () => {
       http.post("*/api/auth/register", () => {
         return HttpResponse.json(
           {
-            "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
-            "title": "One or more validation errors occurred.",
-            "status": 400,
-            "errors": {
-                "Password": [
-                    "Пароль має містити хоча б одну цифру"
-                ]
+            type: "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+            title: "One or more validation errors occurred.",
+            status: 400,
+            errors: {
+              Password: ["Пароль має містити хоча б одну цифру"],
             },
-            "traceId": "00-0b12efe8722cacfb1680c98c179c18d2-9e6a79fbe45c77d4-00"
+            traceId: "00-0b12efe8722cacfb1680c98c179c18d2-9e6a79fbe45c77d4-00",
           },
-          { status: 400 }
+          { status: 400 },
         );
-      })
+      }),
     );
 
     fireEvent.change(usernameInput, { target: { value: "ananas" } });
@@ -250,7 +275,9 @@ describe("API interaction (MSW)", () => {
 
     await waitFor(() => {
       const errorText = container.querySelector(".text-danger");
-      expect(errorText.textContent).toContain("Пароль має містити хоча б одну цифру");
+      expect(errorText.textContent).toContain(
+        "Пароль має містити хоча б одну цифру",
+      );
     });
   });
 });

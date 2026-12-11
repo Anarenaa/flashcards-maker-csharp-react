@@ -2,7 +2,10 @@ body {
   display: block;
   margin: 0;
   color: var(--text-color);
-  font-family: system-ui, -apple-system, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
   overflow-x: hidden;
   scroll-behavior: smooth;
 }
@@ -15,7 +18,11 @@ body {
   justify-content: center;
   align-items: center;
   position: relative;
-  background: radial-gradient(circle at center, var(--accent-purple) 0%, var(--bg-color) 70%);
+  background: radial-gradient(
+    circle at center,
+    var(--accent-purple) 0%,
+    var(--bg-color) 70%
+  );
 }
 
 .top-right-nav {
@@ -36,12 +43,12 @@ body {
   font-size: 1em;
   transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
-  @media (hover: hover) and (pointer: fine){
+  @media (hover: hover) and (pointer: fine) {
     &:hover {
-        background-color: var(--accent-color);
-        transform: translateY(-0.2em);
-        color: white;
-        box-shadow: 0 0.7em 1.4em rgba(0, 0, 0, 0.4);
+      background-color: var(--accent-color);
+      transform: translateY(-0.2em);
+      color: white;
+      box-shadow: 0 0.7em 1.4em rgba(0, 0, 0, 0.4);
     }
   }
 }
@@ -69,7 +76,7 @@ body {
     padding: 1em 1.8em;
     background: var(--accent-color);
     color: white;
-    border: none; 
+    border: none;
     border-radius: 0.5em;
   }
 }
@@ -79,7 +86,6 @@ body {
   animation: bounce 2s infinite;
 }
 
-// КВАДРАТИ, ЩО ЛІТАЮТЬ
 .squares-wrapper {
   position: fixed;
   top: 0;
@@ -99,11 +105,14 @@ body {
   animation: waveMove 12s linear infinite;
   filter: blur(2px);
 
-  &:nth-child(odd) { background-color: var(--accent-color); }
-  &:nth-child(even) { background-color: var(--square-color-2); }
+  &:nth-child(odd) {
+    background-color: var(--accent-color);
+  }
+  &:nth-child(even) {
+    background-color: var(--square-color-2);
+  }
 }
 
-// SASS ЦИКЛ ДЛЯ АНІМАЦІЇ КВАДРАТІВ
 @for $i from 1 through 15 {
   .square:nth-child(#{$i}) {
     opacity: 0.15 + ($i % 4) * 0.1;
@@ -112,7 +121,6 @@ body {
   }
 }
 
-// КОНТЕНТНІ БЛОКИ (FEATURES)
 .features-container {
   position: relative;
   z-index: 60;
@@ -129,7 +137,7 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 3.75em;         // 60px 
+  gap: 3.75em; // 60px
   margin-bottom: 9.375em; // 150px
   opacity: 0;
   transform: translateY(3.125em); // 50px
@@ -140,15 +148,15 @@ body {
     transform: translateY(0);
   }
 
-  &:nth-child(even) { 
-    flex-direction: row-reverse; 
-    
-    @media(max-width: 768px){
-        flex-direction: column;
+  &:nth-child(even) {
+    flex-direction: row-reverse;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
     }
   }
 
-  @media(max-width: 768px){
+  @media (max-width: 768px) {
     flex-direction: column;
   }
 }
@@ -181,13 +189,12 @@ body {
     transition: 0.5s;
     border: 1px solid rgba(255, 255, 255, 0.05);
 
-    @media (hover: hover) and (pointer: fine){
-        &:hover {
-            transform: scale(1.05) rotate(1deg);
-            filter: drop-shadow(0 1.875em 3.75em rgba(107, 135, 137, 0.3));
-        }
+    @media (hover: hover) and (pointer: fine) {
+      &:hover {
+        transform: scale(1.05) rotate(1deg);
+        filter: drop-shadow(0 1.875em 3.75em rgba(107, 135, 137, 0.3));
+      }
     }
-    
   }
 }
 
@@ -195,21 +202,48 @@ body {
   position: relative;
   z-index: 60;
   text-align: center;
-  padding: 3.75em; // 60px 
+  padding: 3.75em; // 60px
   background: linear-gradient(to top, rgba(0, 0, 0, 0.4), transparent);
   opacity: 0.6;
 }
 
 @keyframes waveMove {
-  0% { left: -40vh; top: 80%; transform: rotate(0deg); }
-  25% { top: 30%; transform: rotate(10deg); }
-  50% { top: 60%; transform: rotate(-10deg); }
-  75% { top: 20%; transform: rotate(5deg); }
-  100% { left: 110vw; top: 70%; transform: rotate(0deg); }
+  0% {
+    left: -40vh;
+    top: 80%;
+    transform: rotate(0deg);
+  }
+  25% {
+    top: 30%;
+    transform: rotate(10deg);
+  }
+  50% {
+    top: 60%;
+    transform: rotate(-10deg);
+  }
+  75% {
+    top: 20%;
+    transform: rotate(5deg);
+  }
+  100% {
+    left: 110vw;
+    top: 70%;
+    transform: rotate(0deg);
+  }
 }
 
 @keyframes bounce {
-  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
-  40% { transform: translateY(-0.625em); }
-  60% { transform: translateY(-0.312em); }
+  0%,
+  20%,
+  50%,
+  80%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-0.625em);
+  }
+  60% {
+    transform: translateY(-0.312em);
+  }
 }

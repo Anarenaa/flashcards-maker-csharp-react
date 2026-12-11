@@ -35,9 +35,9 @@ export default function LoginPage() {
       const url = returnUrl
         ? `/auth/login?returnUrl=${encodeURIComponent(returnUrl)}`
         : "/auth/login";
-      const response = await api.post(url, data);
+      await api.post(url, data);
 
-      window.location.href = returnUrl ? returnUrl : "/main";
+      window.location.assign(returnUrl || "/main");
     } catch (err) {
       handleServerErrors(err, setError);
     }

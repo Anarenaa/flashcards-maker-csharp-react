@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { describe, it, expect, vi } from "vitest";
+import { it, expect, vi } from "vitest";
 import UserSetsPage from "./UserSetsPage";
 import { useSetsListWithoutFilters } from "../../../hooks/useSetsListWithoutFilters";
 
@@ -128,7 +128,6 @@ it("should call handlePageChange when pagination is used", () => {
   renderWithRouter();
 
   const buttons = screen.getAllByRole("button");
-  // Друга кнопка — це стрілочка вперед ("next")
   fireEvent.click(buttons[1]);
 
   expect(handlePageChangeMock).toHaveBeenCalledWith("next");

@@ -85,8 +85,8 @@ export default function MyProfilePage({ currentUser }) {
     if (data.avatar instanceof File) {
       formData.append("AvatarFile", data.avatar);
     }
-    if (isRemoveAvatar){
-      formData.append("RemoveAvatar", true );
+    if (isRemoveAvatar) {
+      formData.append("RemoveAvatar", true);
     }
     updateMutation.mutate(formData);
   };

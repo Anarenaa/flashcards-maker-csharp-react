@@ -264,15 +264,10 @@ describe("SetForm - AI Generation Mode", () => {
     );
     const fileCheckbox = checkboxes[0];
 
-    let sentAiPayload = null;
+    let sentBodyText = null;
     server.use(
       http.post("*/api/my-sets/generate", async ({ request }) => {
-        const formData = await request.formData();
-        sentAiPayload = {
-          prompt: formData.get("prompt"),
-          file: formData.get("file"),
-          cardsCount: formData.get("cardsCount"),
-        };
+        sentBodyText = await request.text();
 
         return HttpResponse.json({
           setInfo: {
@@ -302,10 +297,12 @@ describe("SetForm - AI Generation Mode", () => {
     fireEvent.click(generateButton);
 
     await waitFor(() => {
-      expect(sentAiPayload).not.toBeNull();
-      expect(sentAiPayload.prompt).toBe("Згенеруй з файлу");
-      expect(sentAiPayload.file).not.toBeNull();
-      expect(sentAiPayload.cardsCount).toBeNull();
+      expect(sentBodyText).not.toBeNull();
+      expect(sentBodyText).toContain('name="prompt"');
+      expect(sentBodyText).toContain("Згенеруй з файлу");
+      expect(sentBodyText).toContain('name="file"');
+      expect(sentBodyText).toContain("Content-Type: text/plain");
+      expect(sentBodyText).not.toContain('name="cardsCount"');
     });
   });
 });

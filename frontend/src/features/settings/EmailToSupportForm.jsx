@@ -35,7 +35,8 @@ export default function EmailToSupport({ isOpen, onClose }) {
   });
 
   const sendMutation = useMutation({
-    mutationFn: (dataForm) => api.post("/emails/to-support", dataForm, { timeout: REQUEST_TIMEOUT_MS }),
+    mutationFn: (dataForm) =>
+      api.post("/emails/to-support", dataForm, { timeout: REQUEST_TIMEOUT_MS }),
     onSuccess: () => {
       reset();
       onClose();

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router";
+import { NavLink, useLocation } from "react-router";
 import { Menu, X } from "lucide-react";
 import DefaultProfileImage from "../Profile/DefaultProfileImage";
 import api from "../../services/api";
@@ -10,32 +10,29 @@ export default function Header({ currentUser, isTheOnlyUserMode }) {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 0) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      setIsScrolled(window.scrollY > 0);
     };
 
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const [isHamburgerMenuActive, setIsHamburgerMenuActive] = useState(false);
-  const navigate = useNavigate();
   const location = useLocation();
+  const [prevPathname, setPrevPathname] = useState(location.pathname);
+  const [isHamburgerMenuActive, setIsHamburgerMenuActive] = useState(false);
 
-  useEffect(() => {
+  if (location.pathname !== prevPathname) {
+    setPrevPathname(location.pathname);
     setIsHamburgerMenuActive(false);
-  }, [location.pathname]);
+  }
 
   const handleLogout = async (e) => {
     e.preventDefault();
     try {
       await api.post("/auth/logout");
-      window.location.href = "/";
+      window.location.assign("/");
     } catch (err) {
-      console.error("Помилка при виході:", err);
+      console.error("Logout failed:", err);
     }
   };
 
@@ -96,7 +93,7 @@ export default function Header({ currentUser, isTheOnlyUserMode }) {
 
               <li className="header__nav-btn">
                 <NavLink to="/my-sets" className="header__link">
-                 {isTheOnlyUserMode ? "Сети" : "Мої сети"}  
+                  {isTheOnlyUserMode ? "Сети" : "Мої сети"}
                 </NavLink>
               </li>
               {/* <li className="header__nav-btn">

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import "./PracticeMatching.scss";
 
 export default function PracticeMatching({
@@ -7,28 +7,31 @@ export default function PracticeMatching({
   onComplete,
   onSaveStep,
 }) {
+  const [prevBatch, setPrevBatch] = useState(batch);
   const [sT, setST] = useState(null);
   const [sD, setSD] = useState(null);
   const [matches, setMatches] = useState(0);
   const [itemStatuses, setItemStatuses] = useState({});
   const [hiddenItems, setHiddenItems] = useState(new Set());
 
-  useEffect(() => {
+  if (batch !== prevBatch) {
+    setPrevBatch(batch);
     setST(null);
     setSD(null);
     setMatches(0);
     setItemStatuses({});
     setHiddenItems(new Set());
-  }, [batch]); // clean states after switching branch
+  }
 
-  const terms = useMemo(() =>
-    shuffle(batch.map((c) => ({ id: c.id, text: c.term, type: "t" }))),
-    [batch]
+  const terms = useMemo(
+    () => shuffle(batch.map((c) => ({ id: c.id, text: c.term, type: "t" }))),
+    [batch, shuffle],
   );
 
-  const defs = useMemo(() =>
-    shuffle(batch.map((d) => ({ id: d.id, text: d.definition, type: "d" }))),
-    [batch]
+  const defs = useMemo(
+    () =>
+      shuffle(batch.map((d) => ({ id: d.id, text: d.definition, type: "d" }))),
+    [batch, shuffle],
   );
 
   const handleItemClick = (item, elementKey) => {

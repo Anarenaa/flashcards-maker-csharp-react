@@ -15,21 +15,22 @@ const verifyEmailSchema = z.object({
 });
 
 export default function VerifyEmailPage() {
- 
   const {
     register,
     handleSubmit,
     setError,
-    formState: {errors, isSubmitting}
+    formState: { errors, isSubmitting },
   } = useForm({
-    resolver: zodResolver(verifyEmailSchema) // for parsing data between react hook form and zod
-  })
+    resolver: zodResolver(verifyEmailSchema), // for parsing data between react hook form and zod
+  });
 
   const onSubmit = async (data) => {
     try {
-      await api.post("/auth/verify-email", data, { timeout: REQUEST_TIMEOUT_MS });
+      await api.post("/auth/verify-email", data, {
+        timeout: REQUEST_TIMEOUT_MS,
+      });
 
-      window.location.href = "/email-sent";
+      window.location.assign("/email-sent");
     } catch (err) {
       handleServerErrors(err, setError);
     }
@@ -52,10 +53,12 @@ export default function VerifyEmailPage() {
               placeholder="example@mail.com"
               {...register("email")}
             />
-            { errors.email && <span className="text-danger">{errors.email.message}</span> }
+            {errors.email && (
+              <span className="text-danger">{errors.email.message}</span>
+            )}
           </div>
           <button type="submit" className="btn-auth" disabled={isSubmitting}>
-            {isSubmitting ? "Надсилається..." : "Надіслати код"} 
+            {isSubmitting ? "Надсилається..." : "Надіслати код"}
           </button>
         </form>
 

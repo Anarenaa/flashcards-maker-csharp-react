@@ -29,8 +29,7 @@ export default function SetsPageLayout({
   const hasActiveFilters = Object.values(filters).some((v) => v !== "");
   const isEmpty = !sets || sets.length === 0;
 
-  // Новий юзер на "Мої сети" без фільтрів і без сетів — не показуємо
-  // "не знайдено", лишаємо тільки кнопку "+"
+  // Hide empty message on "My Sets" when a new user has no sets and no active filters
   const shouldShowEmptyText = !(isMine && isEmpty && !hasActiveFilters);
 
   return (
@@ -48,8 +47,8 @@ export default function SetsPageLayout({
       <SetsGrid
         sets={sets}
         withTop={!isTheOnlyUserMode}
-        isLoading={isLoading} // грід ховається тільки коли даних взагалі нема
-        isFetching={isFetching} // новий проп — для легкого індикатора поверх
+        isLoading={isLoading}
+        isFetching={isFetching}
         isMine={isMine}
         loadingText={loadingText}
         emptyText={shouldShowEmptyText ? emptyText : null}

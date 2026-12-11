@@ -4,7 +4,9 @@ import ConfirmModal from "./ConfirmModal";
 it("should render confirmation text and action buttons", () => {
   render(<ConfirmModal onConfirm={() => {}} onCancel={() => {}} />);
 
-  expect(screen.getByText(/Ви точно бажаєте видалити цей елемент/i)).not.toBeNull();
+  expect(
+    screen.getByText(/Ви точно бажаєте видалити цей елемент/i),
+  ).not.toBeNull();
   expect(screen.getByText("Так")).not.toBeNull();
   expect(screen.getByText("Ні")).not.toBeNull();
 });

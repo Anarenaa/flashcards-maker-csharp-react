@@ -23,7 +23,13 @@ export default function MySetsPage({ isTheOnlyUserMode }) {
           </button>
         }
       />
-      {isFormOpen && <SetForm isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} isTheOnlyUserMode={isTheOnlyUserMode} />}
+      {isFormOpen && (
+        <SetForm
+          isOpen={isFormOpen}
+          onClose={() => setIsFormOpen(false)}
+          isTheOnlyUserMode={isTheOnlyUserMode}
+        />
+      )}
     </>
   );
 }

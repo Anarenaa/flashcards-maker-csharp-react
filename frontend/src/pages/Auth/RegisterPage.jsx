@@ -29,24 +29,22 @@ export default function RegisterPage() {
   const [searchParams] = useSearchParams();
   const returnUrl = searchParams.get("returnUrl") || "";
 
-  // React Hook Form
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
-    resolver: zodResolver(registerSchema), // for parsing data between react hook form and zod
+    resolver: zodResolver(registerSchema),
   });
 
   useGoogleAuthError(returnUrl, setError);
 
   const onSubmit = async (data) => {
     try {
-      // data — { userName, email, password, confirmPassword } with successfull validation
       await api.post("/auth/register", data);
 
-      window.location.href = "/main";
+      window.location.assign("/main");
     } catch (err) {
       handleServerErrors(err, setError);
     }

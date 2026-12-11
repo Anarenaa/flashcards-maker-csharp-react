@@ -49,7 +49,7 @@ export function useSetsListWithoutFilters(endpoint, pageSize = 20) {
         return prevPage;
       });
     },
-    [pagination.hasPrev, pagination.hasNext]
+    [pagination.hasPrev, pagination.hasNext],
   );
 
   return {

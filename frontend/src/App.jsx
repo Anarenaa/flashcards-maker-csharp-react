@@ -10,7 +10,6 @@ import RegisterPage from "./pages/Auth/RegisterPage";
 import LoginPage from "./pages/Auth/LoginPage";
 import MainPage from "./pages/UserPanel/MainPage";
 import MySetsPage from "./pages/UserPanel/MySetsPage";
-import MyCollectionsPage from "./pages/UserPanel/MyCollectionsPage";
 import MyProfilePage from "./pages/UserPanel/MyProfilePage";
 import SettingsPage from "./pages/SettingsPage";
 import VerifyEmailPage from "./pages/Auth/ResetPassword/VerifyEmailPage";
@@ -27,7 +26,7 @@ function App() {
   const [isAuth, setIsAuth] = useState(null);
   const [isTheOnlyUserMode, setIsTheOnlyUserMode] = useState(() => {
     const saved = localStorage.getItem("isTheOnlyUserMode");
-     if (saved === null) {
+    if (saved === null) {
       localStorage.setItem("isTheOnlyUserMode", "false");
       return false;
     }
@@ -53,17 +52,16 @@ function App() {
         const res = await api.get("/auth/me", { skipErrorToast: true });
         setIsAuth(res.data);
 
-        // redirect authenticated users from the root path to /main so the browser URL matches the page
         if (window.location.pathname === "/") {
           navigate("/main", { replace: true });
         }
-      } catch (error) {
+      } catch {
         setIsAuth(false);
       }
     };
 
     checkUser();
-  }, []);
+  }, [navigate]);
 
   if (isAuth === null || (isAuth === true && isUserLoading)) {
     return (
@@ -92,7 +90,10 @@ function App() {
           }
         >
           <Route path="main" element={<MainPage />} />
-          <Route path="my-sets" element={<MySetsPage isTheOnlyUserMode={isTheOnlyUserMode} />} />
+          <Route
+            path="my-sets"
+            element={<MySetsPage isTheOnlyUserMode={isTheOnlyUserMode} />}
+          />
           {
             //<Route path="my-collections" element={<MyCollectionsPage />} />
           }
@@ -102,7 +103,13 @@ function App() {
           />
           <Route
             path="settings"
-            element={<SettingsPage isPublic={user?.isPublic} isTheOnlyUserMode={isTheOnlyUserMode} onToggleTheOnlyUserMode={handleToggleTheOnlyUserMode} />}
+            element={
+              <SettingsPage
+                isPublic={user?.isPublic}
+                isTheOnlyUserMode={isTheOnlyUserMode}
+                onToggleTheOnlyUserMode={handleToggleTheOnlyUserMode}
+              />
+            }
           />
         </Route>
 

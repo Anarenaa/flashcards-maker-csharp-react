@@ -197,7 +197,7 @@ textarea.error-input {
   font-size: 0.95rem;
   white-space: nowrap;
 
-  &:disabled{
+  &:disabled {
     opacity: 0.7;
     cursor: not-allowed;
   }

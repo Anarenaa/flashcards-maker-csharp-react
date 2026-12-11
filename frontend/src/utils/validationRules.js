@@ -11,7 +11,7 @@ export const userNameRule = z
   .min(1, "Введіть ім'я користувача")
   .regex(
     /^[a-zA-Z0-9._]+$/,
-    "Ім'я користувача може містити лише латинські літери, цифри, крапки та підкреслення"
+    "Ім'я користувача може містити лише латинські літери, цифри, крапки та підкреслення",
   );
 
 export const emailRule = z
@@ -36,7 +36,7 @@ export const confirmPasswordRule = z
     message: "Підтвердіть пароль",
   });
 
-export const withConfirmPassword = (schema) => 
+export const withConfirmPassword = (schema) =>
   schema.refine((data) => data.password === data.confirmPassword, {
     message: "Паролі не збігаються",
     path: ["confirmPassword"],

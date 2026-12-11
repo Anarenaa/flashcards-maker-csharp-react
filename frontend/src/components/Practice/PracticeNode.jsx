@@ -1,5 +1,5 @@
-import { useNavigate } from 'react-router';
-import './PracticeNode.scss';
+import { useNavigate } from "react-router";
+import "./PracticeNode.scss";
 
 export default function PracticeNode({
   modeId,

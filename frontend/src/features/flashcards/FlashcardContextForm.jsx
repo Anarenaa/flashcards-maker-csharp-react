@@ -84,7 +84,12 @@ export default function FlashcardContextForm({
   };
 
   return (
-    <ModalWrapper isOpen={isOpen} onClose={onClose} showCloseButton={true} size="sm">
+    <ModalWrapper
+      isOpen={isOpen}
+      onClose={onClose}
+      showCloseButton={true}
+      size="sm"
+    >
       <div className="top-panel">
         <h2 className="title">
           {initialData ? "Редагувати" : "Додати контекст"}

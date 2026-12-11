@@ -8,7 +8,7 @@ export default function EmailSentPage() {
     <div className="auth-body">
       <div className="status-card">
         <div className="icon-box">
-          <SendIcon className="icon"/>
+          <SendIcon className="icon" />
         </div>
 
         <h2>Готово!</h2>

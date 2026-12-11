@@ -1,11 +1,13 @@
 import { render, fireEvent } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
+import { it, expect, vi } from "vitest";
 import PasswordField from "./PasswordField";
 
-const mockRegister = (name, handleChange = () => {}) => () => ({
-  name,
-  onChange: handleChange,
-});
+const mockRegister =
+  (name, handleChange = () => {}) =>
+  () => ({
+    name,
+    onChange: handleChange,
+  });
 
 it("should render input with correct placeholder, name, and class", () => {
   const { container } = render(
@@ -14,7 +16,7 @@ it("should render input with correct placeholder, name, and class", () => {
       name="password"
       inputClassName="custom-input-class"
       register={mockRegister("password")}
-    />
+    />,
   );
 
   const input = container.querySelector("input");
@@ -32,7 +34,7 @@ it("should toggle input type between 'password' and 'text' on icon click", () =>
       placeholder="Password"
       name="password"
       register={mockRegister("password")}
-    />
+    />,
   );
 
   const input = container.querySelector("input");
@@ -48,14 +50,14 @@ it("should toggle input type between 'password' and 'text' on icon click", () =>
 });
 
 it("should call onChange handler when typing", () => {
-  const handleChange = vi.fn(); 
+  const handleChange = vi.fn();
 
   const { container } = render(
     <PasswordField
       placeholder="Password"
       name="password"
       register={mockRegister("password", handleChange)}
-    />
+    />,
   );
 
   const input = container.querySelector("input");

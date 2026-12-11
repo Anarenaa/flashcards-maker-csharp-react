@@ -6,7 +6,7 @@ export default function PasswordField({
   placeholder,
   inputClassName,
   name,
-  register
+  register,
 }) {
   const [showPassword, setShowPassword] = useState(false);
 
@@ -15,9 +15,9 @@ export default function PasswordField({
       <input
         type={showPassword ? "text" : "password"}
         placeholder={placeholder}
-        className={inputClassName} 
+        className={inputClassName}
         // name, value and onChange into register
-        {...(register ? register(name) : {})} 
+        {...(register ? register(name) : {})}
       />
 
       <span

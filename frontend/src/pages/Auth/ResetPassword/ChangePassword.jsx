@@ -4,7 +4,6 @@ import { useForm } from "react-hook-form";
 import {
   confirmPasswordRule,
   passwordRule,
-  withConfirmPassword,
 } from "../../../utils/validationRules";
 import { NavLink, useSearchParams, Navigate } from "react-router";
 import { handleServerErrors } from "../../../utils/formHandlers";
@@ -28,19 +27,18 @@ export default function ChangePassword() {
   const email = searchParams.get("email") || "";
   const token = searchParams.get("token") || "";
 
-  if (!email || !token) {
-    return <Navigate to="/login" replace />;
-  }
-
-  // React Hook Form
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
-    resolver: zodResolver(changePasswordSchema), // for parsing data between react hook form and zod
+    resolver: zodResolver(changePasswordSchema),
   });
+
+  if (!email || !token) {
+    return <Navigate to="/login" replace />;
+  }
 
   const onSubmit = async (data) => {
     try {
@@ -53,7 +51,7 @@ export default function ChangePassword() {
 
       await api.post("/auth/change-password", requestBody);
 
-      window.location.href = "/login";
+      window.location.assign("/login");
     } catch (err) {
       handleServerErrors(err, setError);
     }

@@ -7,7 +7,13 @@ import FlashcardForm from "../../../features/flashcards/FlashcardForm";
 import ConfirmModal from "../../Shared/ConfirmModal";
 import "./CardTile.scss";
 
-export default function CardTile({ card, setId, isMine, isLanguageType, onDelete }) {
+export default function CardTile({
+  card,
+  setId,
+  isMine,
+  isLanguageType,
+  onDelete,
+}) {
   const [isContextModalOpen, setIsContextModalOpen] = useState(false);
   const [isFlashcardFormOpen, setIsFlashcardFormOpen] = useState(false);
   const [deletedCardId, setDeletedCardId] = useState(null);

@@ -10,7 +10,9 @@ describe("Form and local validation", () => {
   let newPasswordInput;
   let confirmPasswordInput;
 
-  const setUrlParams = (params = "?email=mika.akima.22@gmail.com&token=valid-token") => {
+  const setUrlParams = (
+    params = "?email=mika.akima.22@gmail.com&token=valid-token",
+  ) => {
     window.history.pushState({}, "Test page", `/change-password${params}`);
   };
 
@@ -19,7 +21,7 @@ describe("Form and local validation", () => {
     const rendered = render(
       <BrowserRouter>
         <ChangePassword />
-      </BrowserRouter>
+      </BrowserRouter>,
     );
     expect(rendered.container.querySelector("form")).not.toBeInTheDocument();
   });
@@ -30,16 +32,20 @@ describe("Form and local validation", () => {
       const rendered = render(
         <BrowserRouter>
           <ChangePassword />
-        </BrowserRouter>
+        </BrowserRouter>,
       );
       container = rendered.container;
       newPasswordInput = container.querySelector('input[name="newPassword"]');
-      confirmPasswordInput = container.querySelector('input[name="confirmPassword"]');
+      confirmPasswordInput = container.querySelector(
+        'input[name="confirmPassword"]',
+      );
     });
 
     it("should load with correct readonly email and empty password fields initially", () => {
       const emailInput = container.querySelector("input[readonly]");
-      const visibleErrors = Array.from(container.querySelectorAll(".text-danger")).filter(el => el.textContent !== "");
+      const visibleErrors = Array.from(
+        container.querySelectorAll(".text-danger"),
+      ).filter((el) => el.textContent !== "");
 
       expect(emailInput).not.toBeNull();
       expect(emailInput.value).toBe("mika.akima.22@gmail.com");
@@ -50,11 +56,15 @@ describe("Form and local validation", () => {
 
     it("should display error message when passwords do not match", async () => {
       fireEvent.change(newPasswordInput, { target: { value: "Password123!" } });
-      fireEvent.change(confirmPasswordInput, { target: { value: "Different123!" } });
+      fireEvent.change(confirmPasswordInput, {
+        target: { value: "Different123!" },
+      });
       fireEvent.click(container.querySelector('button[type="submit"]'));
 
       await waitFor(() => {
-        const errorMessages = Array.from(container.querySelectorAll(".text-danger")).filter(el => el.textContent !== "");
+        const errorMessages = Array.from(
+          container.querySelectorAll(".text-danger"),
+        ).filter((el) => el.textContent !== "");
         expect(errorMessages).toHaveLength(1);
         expect(confirmPasswordInput).toHaveClass("error-input");
         expect(errorMessages[0].textContent).toContain("не збігаються");
@@ -67,9 +77,13 @@ describe("Form and local validation", () => {
       fireEvent.click(container.querySelector('button[type="submit"]'));
 
       await waitFor(() => {
-        const errorMessages = Array.from(container.querySelectorAll(".text-danger")).filter(el => el.textContent !== "");
+        const errorMessages = Array.from(
+          container.querySelectorAll(".text-danger"),
+        ).filter((el) => el.textContent !== "");
         expect(errorMessages).not.toHaveLength(0);
-        expect(errorMessages[0].textContent).toContain("не може складатися лише з пробілів");
+        expect(errorMessages[0].textContent).toContain(
+          "не може складатися лише з пробілів",
+        );
       });
     });
   });
@@ -82,15 +96,21 @@ describe("API interaction (MSW)", () => {
   let submitButton;
 
   beforeEach(() => {
-    window.history.pushState({}, "Test page", "/change-password?email=mika.akima.22@gmail.com&token=valid-token");
+    window.history.pushState(
+      {},
+      "Test page",
+      "/change-password?email=mika.akima.22@gmail.com&token=valid-token",
+    );
     const rendered = render(
       <BrowserRouter>
         <ChangePassword />
-      </BrowserRouter>
+      </BrowserRouter>,
     );
     container = rendered.container;
     newPasswordInput = container.querySelector('input[name="newPassword"]');
-    confirmPasswordInput = container.querySelector('input[name="confirmPassword"]');
+    confirmPasswordInput = container.querySelector(
+      'input[name="confirmPassword"]',
+    );
     submitButton = container.querySelector('button[type="submit"]');
   });
 
@@ -99,18 +119,23 @@ describe("API interaction (MSW)", () => {
 
     server.use(
       http.post("*/api/auth/change-password", () => {
-        return HttpResponse.json({ global: ["Invalid token."] }, { status: 400 });
+        return HttpResponse.json(
+          { global: ["Invalid token."] },
+          { status: 400 },
+        );
       }),
     );
 
     fireEvent.change(newPasswordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, { target: { value: "Password123!" } });
+    fireEvent.change(confirmPasswordInput, {
+      target: { value: "Password123!" },
+    });
     fireEvent.click(submitButton);
 
     await waitFor(() => {
       expect(toastSpy).toHaveBeenCalledWith(
         "Invalid token.",
-        expect.objectContaining({ className: "toast-error" })
+        expect.objectContaining({ className: "toast-error" }),
       );
     });
   });
@@ -125,12 +150,18 @@ describe("API interaction (MSW)", () => {
       }),
     );
 
-    fireEvent.change(newPasswordInput, { target: { value: "OldPassword123!" } });
-    fireEvent.change(confirmPasswordInput, { target: { value: "OldPassword123!" } });
+    fireEvent.change(newPasswordInput, {
+      target: { value: "OldPassword123!" },
+    });
+    fireEvent.change(confirmPasswordInput, {
+      target: { value: "OldPassword123!" },
+    });
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      const passwordError = Array.from(container.querySelectorAll(".text-danger")).find(el => el.textContent !== "");
+      const passwordError = Array.from(
+        container.querySelectorAll(".text-danger"),
+      ).find((el) => el.textContent !== "");
       expect(passwordError.textContent).toContain("таким самим, як старий");
     });
   });

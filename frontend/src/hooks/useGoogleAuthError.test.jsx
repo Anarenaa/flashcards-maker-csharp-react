@@ -1,5 +1,5 @@
 import { render, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi } from "vitest";
+import { it, expect, vi } from "vitest";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router";
 import { useGoogleAuthError } from "./useGoogleAuthError";
 
