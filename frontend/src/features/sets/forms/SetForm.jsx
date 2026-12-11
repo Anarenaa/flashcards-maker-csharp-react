@@ -12,7 +12,7 @@ import { ArrowRight, Check, Plus, X } from "lucide-react";
 import Stepper from "../../../components/ui/Stepper";
 import ToggleSwitch from "../../../components/ui/ToggleSwitch";
 import api from "../../../api/client";
-import "./SetForm.scss";
+import styles from "./SetForm.module.scss";
 
 const setSchema = z.object({
   name: z
@@ -205,15 +205,15 @@ export default function SetForm({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} showCloseButton={true} size="sm">
-      <div className="set-form">
+      <div className={styles.setForm}>
         <div className="top-panel">
-          <h2 className="title">
+          <h2 className={styles.title}>
             {initialData ? "Редагування сету" : "Новий сет"}
           </h2>
           {!initialData && (
             <ToggleSwitch
               id="ai-checkbox-input"
-              className="ai-switch"
+              className={styles.aiSwitch}
               checked={isAiEnabled}
               onChange={(e) => setIsAiEnabled(e.target.checked)}
               label="ШІ"
@@ -225,11 +225,11 @@ export default function SetForm({
           {(!generatedCards || isAiEnabled) && (
             <div className="form-field">
               <label htmlFor="set-type-select">
-                Що вивчаємо <span className="require">*</span>
+                Що вивчаємо <span className={styles.require}>*</span>
               </label>
               <select
                 id="set-type-select"
-                className="sort-select"
+                className={styles.sortSelect}
                 {...register("type", { valueAsNumber: true })}
               >
                 {types.map((t) => (
@@ -242,16 +242,16 @@ export default function SetForm({
           )}
 
           {(!generatedCards || isAiEnabled) && (
-            <div className="languages">
+            <div className={styles.languages}>
               {Number(currentSetType) === 0 && (
                 <>
                   <div className="form-field">
                     <label htmlFor="from-lang-select">
-                      Мова термінів <span className="require">*</span>
+                      Мова термінів <span className={styles.require}>*</span>
                     </label>
                     <select
                       id="from-lang-select"
-                      className="sort-select"
+                      className={styles.sortSelect}
                       {...register("fromLang")}
                     >
                       {LANGUAGES.map((lang) => (
@@ -261,7 +261,7 @@ export default function SetForm({
                       ))}
                     </select>
                   </div>
-                  <ArrowRight size={20} className="arrow-icon" />
+                  <ArrowRight size={20} className={styles.arrowIcon} />
                 </>
               )}
               <div className="form-field">
@@ -269,11 +269,11 @@ export default function SetForm({
                   {Number(currentSetType) === 0
                     ? "Мова означень"
                     : "Мова сету "}
-                  <span className="require">*</span>
+                  <span className={styles.require}>*</span>
                 </label>
                 <select
                   id="to-lang-select"
-                  className="sort-select"
+                  className={styles.sortSelect}
                   {...register("toLang")}
                 >
                   {LANGUAGES.map((lang) => (
@@ -289,7 +289,7 @@ export default function SetForm({
           {!isAiEnabled && (
             <div className="form-field">
               <label htmlFor="set-name-input">
-                Назва сету <span className="require">*</span>
+                Назва сету <span className={styles.require}>*</span>
               </label>
               <input
                 type="text"
@@ -319,21 +319,23 @@ export default function SetForm({
           )}
 
           {!isAiEnabled && generatedCards && generatedCards.length > 0 && (
-            <div className="generated-cards">
+            <div className={styles.generatedCards}>
               {generatedCards.map((card, i) => (
                 <div
                   key={`${card.term}-${card.definition}-${i}`}
-                  className="generated-card"
+                  className={styles.generatedCard}
                 >
-                  <div className="generated-card__content">
-                    <span className="generated-card__term">{card.term} </span>
-                    <span className="generated-card__description">
+                  <div>
+                    <span className={styles.generatedCardTerm}>
+                      {card.term}{" "}
+                    </span>
+                    <span className={styles.generatedCardDescription}>
                       - {card.definition}
                     </span>
                   </div>
                   <button
                     type="button"
-                    className="generated-card__remove-btn"
+                    className={styles.generatedCardRemoveBtn}
                     onClick={() =>
                       setGeneratedCards((prev) =>
                         prev.filter((_, index) => index !== i),
@@ -350,7 +352,7 @@ export default function SetForm({
           {isAiEnabled && (
             <div className="form-field">
               <label htmlFor="set-promt-input">
-                Промт для генерації <span className="require">*</span>
+                Промт для генерації <span className={styles.require}>*</span>
               </label>
               <textarea
                 id="set-promt-input"
@@ -370,16 +372,16 @@ export default function SetForm({
           {!isAiEnabled && !isTheOnlyUserMode && (
             <ToggleSwitch
               id="is-public-checkbox-input"
-              className="is-public-switch"
+              className={styles.isPublicSwitch}
               registerProps={register("isPublic")}
               label="Публічний"
               labelPosition="left"
             />
           )}
           {isAiEnabled && (
-            <div className="ai-controls">
-              <div className="control-row">
-                <label className="custom-checkbox">
+            <div className={styles.aiControls}>
+              <div className={styles.controlRow}>
+                <label className={styles.customCheckbox}>
                   <input
                     type="checkbox"
                     checked={isFileActive}
@@ -392,11 +394,11 @@ export default function SetForm({
                       }
                     }}
                   />
-                  <Check className="checkmark" size={18} />
+                  <Check className={styles.checkmark} size={18} />
                 </label>
 
                 <label
-                  className={`file-btn ${!isFileActive ? "disabled" : ""}`}
+                  className={`${styles.fileBtn} ${!isFileActive ? styles.disabled : ""}`}
                 >
                   <Plus size={20} />
                   <input
@@ -415,14 +417,14 @@ export default function SetForm({
                       }
                     }}
                   />
-                  <span className={!isFileActive ? "disabled" : ""}>
-                    <span className="file-name">{fileName}</span>
+                  <span className={!isFileActive ? styles.disabled : ""}>
+                    <span className={styles.fileName}>{fileName}</span>
                   </span>
                 </label>
               </div>
 
-              <div className="control-row">
-                <label className="custom-checkbox">
+              <div className={styles.controlRow}>
+                <label className={styles.customCheckbox}>
                   <input
                     type="checkbox"
                     checked={isLimitActive}
@@ -432,10 +434,10 @@ export default function SetForm({
                       setValue("cardsCount", checked ? cardsCount : null);
                     }}
                   />
-                  <Check className="checkmark" size={18} />
+                  <Check className={styles.checkmark} size={18} />
                 </label>
 
-                <div className={!isLimitActive ? "disabled" : ""}>
+                <div className={!isLimitActive ? styles.disabled : ""}>
                   <Stepper
                     value={cardsCount}
                     onChange={(val) => {
@@ -462,7 +464,7 @@ export default function SetForm({
           {isAiEnabled && (
             <button
               type="submit"
-              className="gradient-button set-form-generate-button"
+              className={`gradient-button ${styles.generateButton}`}
               disabled={isPending}
             >
               {isPending ? "Генерація..." : "Згенерувати"}

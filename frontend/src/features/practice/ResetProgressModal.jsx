@@ -1,5 +1,5 @@
 import { Modal } from "../../components/ui/Modal";
-import "./ResetProgressModal.scss";
+import styles from "./ResetProgressModal.module.scss";
 
 export default function ResetProgressModal({
   isOpen,
@@ -15,7 +15,7 @@ export default function ResetProgressModal({
       isCentered={true}
     >
       <h3 className="title">Скидання прогресу</h3>
-      <p className="reset-progress-question">
+      <p className={styles.question}>
         Бажаєте скинути прогрес лише для даних карток чи для всього сету?
       </p>
 

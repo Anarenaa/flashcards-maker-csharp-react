@@ -1,0 +1,75 @@
+@use "../../../styles/breakpoints" as *;
+
+.matchingWrapper {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6rem;
+  margin-top: var(--space-10);
+
+  @include respond-max($bp-md) {
+    gap: var(--space-3);
+  }
+}
+
+.matchingColumn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.matchingItem {
+  background: var(--color-surface);
+  border: 2px solid var(--color-border-subtle);
+  color: var(--color-text);
+  padding: 1.125rem;
+  border-radius: var(--space-4);
+  cursor: pointer;
+  min-height: 70px;
+  line-height: 1.1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: var(--font-weight-semibold);
+  transition: all var(--transition-base);
+  user-select: none;
+
+  &.selected {
+    border-color: var(--color-accent);
+    background: color-mix(
+      in srgb,
+      color-mix(in srgb, var(--color-accent) 20%, var(--color-surface-hover)),
+      transparent 60%
+    );
+  }
+
+  &.correctFlash {
+    background: var(--color-success);
+    border-color: var(--color-success);
+  }
+
+  &.wrongFlash {
+    background: var(--color-danger) !important;
+    border-color: var(--color-danger) !important;
+    animation: shake 0.4s ease;
+  }
+
+  &.matchedHidden {
+    opacity: 0;
+    transform: scale(0.9);
+    pointer-events: none;
+    transition: var(--transition-slow);
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-5px);
+  }
+  75% {
+    transform: translateX(5px);
+  }
+}

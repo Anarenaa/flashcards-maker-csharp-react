@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { MoreVertical, Edit, Trash2 } from "lucide-react";
-import "./ActionsDropdown.scss";
+import styles from "./ActionsDropdown.module.scss";
 
 export default function ActionsDropdown({ onEdit, onDelete }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -17,18 +17,23 @@ export default function ActionsDropdown({ onEdit, onDelete }) {
   }, []);
 
   return (
-    <div className="actions-dropdown" ref={menuRef}>
+    <div className={styles.dropdown} ref={menuRef}>
       <button
-        className="actions-trigger-btn icon"
+        type="button"
+        aria-label="Дії"
+        aria-expanded={isOpen}
+        className={`${styles.triggerBtn} icon`}
         onClick={() => setIsOpen((prev) => !prev)}
       >
         <MoreVertical size={18} />
       </button>
 
       {isOpen && (
-        <div className="actions-menu">
+        <div className={styles.menu} role="menu">
           <button
-            className="action-item"
+            type="button"
+            role="menuitem"
+            className={styles.item}
             onClick={() => {
               setIsOpen(false);
               onEdit();
@@ -37,7 +42,9 @@ export default function ActionsDropdown({ onEdit, onDelete }) {
             <Edit size={14} /> Редагувати
           </button>
           <button
-            className="action-item delete"
+            type="button"
+            role="menuitem"
+            className={`${styles.item} ${styles.delete}`}
             onClick={() => {
               setIsOpen(false);
               onDelete();

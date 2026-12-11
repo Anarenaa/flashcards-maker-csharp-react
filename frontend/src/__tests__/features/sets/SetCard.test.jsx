@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { server } from "../../../setupTests";
 import SetCard from "../../../features/sets/SetCard";
+import styles from "../../../features/sets/SetCard.module.scss";
 
 const renderWithProviders = (ui) => {
   const queryClient = new QueryClient({
@@ -75,23 +76,25 @@ it("should render mine set correctly with privacy status, actions dropdown, prog
     <SetCard set={mockMineSet} isMine={true} />,
   );
 
-  expect(container.querySelector(".set-card__title").textContent).toContain(
+  expect(container.querySelector(`.${styles.title}`).textContent).toContain(
     "Мій тестовий сет",
   );
-  expect(container.querySelector(".set-card__description").textContent).toBe(
+  expect(container.querySelector(`.${styles.description}`).textContent).toBe(
     "Опис мого сету",
   );
-  expect(container.querySelector(".privacy-status").textContent).toContain(
-    "Публічний",
-  );
+  expect(
+    container.querySelector(`.${styles.privacyStatus}`).textContent,
+  ).toContain("Публічний");
   expect(container.textContent).toContain("50%");
-  expect(container.querySelector(".progress-fill").style.width).toBe("50%");
+  expect(container.querySelector(`.${styles.progressFill}`).style.width).toBe(
+    "50%",
+  );
 
   expect(
     container.querySelector('[data-testid="actions-dropdown"]'),
   ).not.toBeNull();
 
-  const link = container.querySelector("a.set-card");
+  const link = container.querySelector(`a.${styles.card}`);
   expect(link.getAttribute("href")).toBe("/my-sets/1?page=1&pageSize=10");
 });
 
@@ -100,18 +103,22 @@ it("should render public set of another user with author info, progress, instead
     <SetCard set={mockPublicSet} isMine={false} />,
   );
 
-  expect(container.querySelector(".set-card__title").textContent).toContain(
+  expect(container.querySelector(`.${styles.title}`).textContent).toContain(
     "Чужий публічний сет",
   );
-  expect(container.querySelector(".author-name").textContent).toContain("ivan");
+  expect(
+    container.querySelector(`.${styles.authorName}`).textContent,
+  ).toContain("ivan");
   expect(container.textContent).toContain("20%");
-  expect(container.querySelector(".progress-fill").style.width).toBe("20%");
+  expect(container.querySelector(`.${styles.progressFill}`).style.width).toBe(
+    "20%",
+  );
 
   expect(
     container.querySelector('[data-testid="actions-dropdown"]'),
   ).toBeNull();
 
-  const link = container.querySelector("a.set-card");
+  const link = container.querySelector(`a.${styles.card}`);
   expect(link.getAttribute("href")).toBe("/sets/2?page=1&pageSize=10");
 });
 
@@ -125,7 +132,7 @@ it("should render sparkle icon when set is generated", () => {
     <SetCard set={generatedSet} isMine={true} />,
   );
 
-  const titleElement = container.querySelector(".set-card__title");
+  const titleElement = container.querySelector(`.${styles.title}`);
   expect(titleElement.textContent).toContain("✨");
 });
 

@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../../setupTests";
 import SetHeader from "../../../../features/sets/details/SetHeader";
+import styles from "../../../../features/sets/details/SetHeader.module.scss";
 
 const renderWithProviders = (ui) => {
   const queryClient = new QueryClient({
@@ -41,12 +42,12 @@ it("should render set info, categories, and action buttons correctly", () => {
 
   // Check title and description
   expect(container.querySelector("h1").textContent).toBe("Test Set");
-  expect(container.querySelector(".set-header__description").textContent).toBe(
+  expect(container.querySelector(`.${styles.description}`).textContent).toBe(
     "Test Description",
   );
 
   // Check category tag rendering
-  expect(container.querySelector(".set-header__tag").textContent).toContain(
+  expect(container.querySelector(`.${styles.tag}`).textContent).toContain(
     "React",
   );
 
@@ -86,7 +87,7 @@ it("should disable practice button when flashcardsCount is 0", () => {
     />,
   );
 
-  const practiceBtn = container.querySelector(".btn-practice");
+  const practiceBtn = container.querySelector(`.${styles.btnPractice}`);
   expect(practiceBtn).toBeDisabled();
 });
 
@@ -165,7 +166,7 @@ it("should send remove category request when clicking category remove button", a
     />,
   );
 
-  const removeCategoryBtn = container.querySelector(".set-header__tag button");
+  const removeCategoryBtn = container.querySelector(`.${styles.tag} button`);
   fireEvent.click(removeCategoryBtn);
 
   await waitFor(() => {

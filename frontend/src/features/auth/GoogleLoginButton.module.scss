@@ -1,0 +1,29 @@
+@use "../../styles/breakpoints" as *;
+
+.googleBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  background: #ffffff;
+  color: var(--color-text-inverse) !important;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  font-weight: var(--font-weight-bold);
+  font-size: 0.9rem;
+  transition: var(--transition-base);
+  margin-bottom: 0.625rem;
+
+  @include hover-pointer {
+    &:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+  }
+
+  img {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+}

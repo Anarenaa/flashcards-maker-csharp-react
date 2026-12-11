@@ -1,0 +1,16 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+  opacity: 0.7;
+
+  &.fullHeight {
+    height: 100vh;
+  }
+}
+
+.text {
+  color: var(--color-text);
+}

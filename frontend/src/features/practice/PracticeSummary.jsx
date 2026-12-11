@@ -1,4 +1,4 @@
-import "./PracticeSummary.scss";
+import styles from "./PracticeSummary.module.scss";
 
 export default function PracticeSummary({
   wrongCount,
@@ -11,14 +11,17 @@ export default function PracticeSummary({
   isFinalMixedRound,
 }) {
   return (
-    <div className="summary-card">
-      <div className="summary-icon">🎉</div>
+    <div className={styles.summaryCard}>
+      <div className={styles.summaryIcon}>🎉</div>
       <h2>Завершено!</h2>
-      {canRetry && <p className="summary-desc">Помилок: {wrongCount}</p>}
+      {canRetry && <p className={styles.summaryDesc}>Помилок: {wrongCount}</p>}
 
-      <div className="summary-actions">
+      <div className={styles.summaryActions}>
         {canRetry && (
-          <button onClick={onRetry} className="gradient-button btn-retry">
+          <button
+            onClick={onRetry}
+            className={`gradient-button ${styles.btnRetry}`}
+          >
             Виправити помилки
           </button>
         )}

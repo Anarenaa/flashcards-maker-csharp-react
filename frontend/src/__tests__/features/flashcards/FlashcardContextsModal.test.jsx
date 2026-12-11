@@ -1,4 +1,4 @@
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { render, fireEvent, waitFor, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { http, HttpResponse } from "msw";
@@ -98,7 +98,7 @@ it("should render fetched contexts list with translation correctly and allow ope
     expect(container.querySelector("hr")).not.toBeNull();
   });
 
-  const addButton = container.querySelector(".add-new-button");
+  const addButton = screen.getByRole("button", { name: "Додати контекст" });
   fireEvent.click(addButton);
 
   await waitFor(() => {
@@ -207,7 +207,7 @@ it("should not render add button and action buttons when isSetMine is false", as
     expect(container.textContent).toContain("Other user context.");
   });
 
-  expect(container.querySelector(".add-new-button")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Додати контекст" })).toBeNull();
   expect(container.querySelector('[aria-label="Редагувати"]')).toBeNull();
   expect(container.querySelector('[aria-label="Видалити"]')).toBeNull();
 });

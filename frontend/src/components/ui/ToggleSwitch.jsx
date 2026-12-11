@@ -1,4 +1,4 @@
-import "./ToggleSwitch.scss";
+import styles from "./ToggleSwitch.module.scss";
 
 export default function ToggleSwitch({
   id,
@@ -10,9 +10,9 @@ export default function ToggleSwitch({
   className = "",
 }) {
   return (
-    <label className={`toggle-switch ${className}`} htmlFor={id}>
+    <label className={`${styles.toggleSwitch} ${className}`} htmlFor={id}>
       {label && labelPosition === "left" && (
-        <span className="toggle-label">{label}</span>
+        <span className={styles.label}>{label}</span>
       )}
       <input
         type="checkbox"
@@ -21,9 +21,9 @@ export default function ToggleSwitch({
         onChange={onChange}
         {...registerProps}
       />
-      <span className="toggle-slider"></span>
+      <span className={styles.slider}></span>
       {label && labelPosition === "right" && (
-        <span className="toggle-label">{label}</span>
+        <span className={styles.label}>{label}</span>
       )}
     </label>
   );

@@ -1,0 +1,190 @@
+@use "../../../styles/breakpoints" as *;
+
+.mapPageEmpty {
+  text-align: center;
+  max-width: 350px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-12) auto;
+}
+
+.mapPageContainer {
+  max-width: 1100px;
+  width: 100%;
+  margin: var(--space-6) auto;
+  padding: 0 1.2rem;
+  text-align: center;
+  animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.mapTopBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-10);
+  gap: var(--space-4);
+
+  @media (max-width: 678px) {
+    flex-direction: column;
+    align-items: flex-start;
+    row-gap: var(--space-6);
+  }
+
+  .backLink {
+    color: var(--color-text);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    opacity: 0.7;
+    font-size: var(--font-size-md);
+    transition:
+      opacity var(--transition-base),
+      transform var(--transition-base);
+
+    @include hover-pointer {
+      &:hover {
+        opacity: 1;
+        transform: translateX(-5px);
+      }
+    }
+  }
+}
+
+.mapTopActions {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+
+  @media (max-width: 678px) {
+    width: 100%;
+    flex-direction: row-reverse;
+
+    .reverseLabel {
+      display: none;
+    }
+  }
+}
+
+.btnTop {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-weight: var(--font-weight-semibold);
+  font-size: var(--font-size-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  transition: var(--transition-base);
+}
+
+.btnTopReverse {
+  @include hover-pointer {
+    &:hover {
+      background-color: var(--color-accent);
+    }
+  }
+}
+
+.btnTopReverseActive {
+  opacity: 1;
+  background-color: var(--color-accent);
+}
+
+.btnTopReset {
+  flex-grow: 1;
+  justify-content: center;
+
+  @include hover-pointer {
+    &:hover {
+      background-color: var(--color-danger-soft);
+      border-color: var(--color-danger);
+    }
+  }
+}
+
+.resetIconBg {
+  width: 26px;
+  height: 26px;
+  background: var(--color-danger);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text);
+  flex-shrink: 0;
+}
+
+.reverseIconBg {
+  width: 26px;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-accent);
+  border-radius: 50%;
+  color: var(--color-text);
+  flex-shrink: 0;
+}
+
+.progressHeader {
+  h2 {
+    margin: 0 auto;
+    max-width: 80%;
+    font-size: 1.75rem;
+    line-height: 2.75rem;
+
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+
+    @media (max-width: 868px) {
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+    }
+  }
+
+  .flashcardsCount {
+    font-size: 1.1rem;
+    opacity: 0.8;
+    margin-top: var(--space-2);
+  }
+
+  .percentage {
+    font-size: 6rem;
+    font-weight: 900;
+    color: var(--color-text);
+    line-height: 1;
+    margin: var(--space-4) 0;
+  }
+}
+
+.progressSubtitle {
+  opacity: 0.5;
+}
+
+.roadmap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 2.75rem;
+  flex-wrap: wrap;
+
+  @media (max-width: 868px) {
+    gap: var(--space-4);
+  }
+}

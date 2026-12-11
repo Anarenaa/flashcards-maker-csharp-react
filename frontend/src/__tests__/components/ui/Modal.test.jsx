@@ -1,4 +1,4 @@
-import { render, fireEvent } from "@testing-library/react";
+import { render, fireEvent, screen } from "@testing-library/react";
 import { Modal } from "../../../components/ui/Modal";
 
 it("should not render anything when isOpen is false", () => {
@@ -11,9 +11,9 @@ it("should not render anything when isOpen is false", () => {
   expect(container.firstChild).toBeNull();
 });
 
-it("should render content, correct size class, and close button when isOpen is true", () => {
+it("should render content, correct size, and close button when isOpen is true", () => {
   const handleClose = vi.fn();
-  const { container } = render(
+  render(
     <Modal
       isOpen={true}
       onClose={handleClose}
@@ -25,13 +25,11 @@ it("should render content, correct size class, and close button when isOpen is t
     </Modal>,
   );
 
-  expect(container.textContent).toContain("Modal Content");
-  expect(container.querySelector(".modal-content--sm")).not.toBeNull();
-  expect(container.querySelector(".centered")).not.toBeNull();
+  const dialog = screen.getByRole("dialog");
+  expect(dialog).toHaveTextContent("Modal Content");
+  expect(dialog).toHaveAttribute("data-size", "sm");
 
-  const closeBtn = container.querySelector(".close-btn");
-  expect(closeBtn).not.toBeNull();
-
+  const closeBtn = screen.getByRole("button", { name: "Закрити" });
   fireEvent.click(closeBtn);
   expect(handleClose).toHaveBeenCalledTimes(1);
 });

@@ -1,0 +1,23 @@
+$bp-xs: 425px;
+$bp-sm: 600px;
+$bp-md: 768px;
+$bp-nav: 950px;
+$bp-lg: 1024px;
+
+@mixin respond-max($breakpoint) {
+  @media (max-width: $breakpoint) {
+    @content;
+  }
+}
+
+@mixin respond-min($breakpoint) {
+  @media (min-width: $breakpoint) {
+    @content;
+  }
+}
+
+@mixin hover-pointer {
+  @media (hover: hover) and (pointer: fine) {
+    @content;
+  }
+}

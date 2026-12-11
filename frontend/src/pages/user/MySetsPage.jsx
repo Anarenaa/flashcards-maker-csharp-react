@@ -1,6 +1,6 @@
 import { useState } from "react";
 import SetsPageLayout from "../../components/layouts/SetsPageLayout";
-import "./MySetsPage.scss";
+import styles from "./MySetsPage.module.scss";
 import SetForm from "../../features/sets/forms/SetForm";
 
 export default function MySetsPage({ isTheOnlyUserMode }) {
@@ -15,7 +15,7 @@ export default function MySetsPage({ isTheOnlyUserMode }) {
         loadingText="Завантажуємо твої сети..."
         extraCard={
           <button
-            className="set-card add-new-card"
+            className={styles.addNewCard}
             onClick={() => setIsFormOpen(true)}
           >
             <span>+</span>

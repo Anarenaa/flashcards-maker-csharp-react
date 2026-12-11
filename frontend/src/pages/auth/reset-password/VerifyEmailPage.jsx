@@ -5,8 +5,8 @@ import { handleServerErrors } from "../../../utils/formHandlers";
 import { emailRule } from "../../../utils/validationRules";
 import { NavLink } from "react-router";
 import api from "../../../api/client";
-import "../AuthShared.scss";
-import "./VerifyEmailPage.scss";
+import authStyles from "../AuthShared.module.scss";
+import styles from "./VerifyEmailPage.module.scss";
 
 const REQUEST_TIMEOUT_MS = 2000;
 
@@ -37,10 +37,10 @@ export default function VerifyEmailPage() {
   };
 
   return (
-    <div className="auth-body">
-      <div className="auth-card">
-        <h2 className="title">Забули пароль?</h2>
-        <p>
+    <div className={authStyles.authBody}>
+      <div className={authStyles.authCard}>
+        <h2 className={authStyles.title}>Забули пароль?</h2>
+        <p className={styles.description}>
           Введіть ваш Email, і ми надішлемо вам посилання для відновлення
           доступу.
         </p>
@@ -57,12 +57,16 @@ export default function VerifyEmailPage() {
               <span className="text-danger">{errors.email.message}</span>
             )}
           </div>
-          <button type="submit" className="btn-auth" disabled={isSubmitting}>
+          <button
+            type="submit"
+            className={authStyles.btnAuth}
+            disabled={isSubmitting}
+          >
             {isSubmitting ? "Надсилається..." : "Надіслати код"}
           </button>
         </form>
 
-        <NavLink to="/login" className="back-link">
+        <NavLink to="/login" className={authStyles.backLink}>
           ← Назад до входу
         </NavLink>
       </div>

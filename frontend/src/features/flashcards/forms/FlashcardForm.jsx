@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { handleServerErrors } from "../../../utils/formHandlers.js";
 import api from "../../../api/client.js";
-import "./FlashcardForm.scss";
+import styles from "./FlashcardForm.module.scss";
 
 const flashcardSchema = z.object({
   term: z.string().min(1, "Введіть термін").max(100, "Забагато символів"),
@@ -103,7 +103,7 @@ export default function FlashcardForm({
   return (
     <Modal isOpen={isOpen} onClose={onClose} showCloseButton={true} size="sm">
       <div className="top-panel">
-        <h2 className="title">
+        <h2 className={styles.title}>
           {initialData ? "Редагування картки" : "Нова картка"}
         </h2>
       </div>
@@ -124,7 +124,7 @@ export default function FlashcardForm({
         </div>
         <div className="form-field">
           <label htmlFor="definition-input">Визначення</label>
-          <div className="definition-input-container">
+          <div className={styles.definitionContainer}>
             <textarea
               id="definition-input"
               tabIndex={2}
@@ -133,7 +133,7 @@ export default function FlashcardForm({
             />
             <button
               type="button"
-              className="definition-hint-button icon"
+              className={`${styles.hintButton} icon`}
               title="Підказка"
               tabIndex={3}
               onClick={() => hintMutation.mutate(termValue)}

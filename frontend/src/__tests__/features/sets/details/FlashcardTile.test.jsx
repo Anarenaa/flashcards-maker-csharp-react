@@ -1,6 +1,7 @@
 import { render, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import FlashcardTile from "../../../../features/sets/details/FlashcardTile";
+import styles from "../../../../features/sets/details/FlashcardTile.module.scss";
 
 const renderWithProviders = (ui) => {
   const queryClient = new QueryClient({
@@ -86,7 +87,7 @@ it("should show context button when isLanguageType is true", () => {
     />,
   );
 
-  expect(container.querySelector(".card-tile__context")).not.toBeNull();
+  expect(container.querySelector(`.${styles.context}`)).not.toBeNull();
 });
 
 it("should open context modal when clicking context button", () => {
@@ -101,7 +102,7 @@ it("should open context modal when clicking context button", () => {
 
   expect(container.querySelector('[data-testid="context-modal"]')).toBeNull();
 
-  fireEvent.click(container.querySelector(".card-tile__context"));
+  fireEvent.click(container.querySelector(`.${styles.context}`));
 
   expect(
     container.querySelector('[data-testid="context-modal"]'),

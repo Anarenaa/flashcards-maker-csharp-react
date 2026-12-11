@@ -1,5 +1,6 @@
 import { render, screen, fireEvent } from "@testing-library/react";
 import SetsFilterPanel from "../../../features/sets/SetsFilterPanel";
+import styles from "../../../features/sets/SetsFilterPanel.module.scss";
 
 vi.mock("../../../constants/languages", () => ({
   LANGUAGES: [{ code: "de", name: "Німецька" }],
@@ -60,7 +61,9 @@ it("clearing the field to empty calls onClearSearch instead of onChange", () => 
 
 it("shows the clear ('X') icon only when searchText is not empty", () => {
   const { rerender } = render(<SetsFilterPanel {...defaultProps} />);
-  expect(document.querySelectorAll(".search-clear-icon")).toHaveLength(0);
+  expect(document.querySelectorAll(`.${styles.searchClearIcon}`)).toHaveLength(
+    0,
+  );
 
   rerender(
     <SetsFilterPanel
@@ -68,7 +71,9 @@ it("shows the clear ('X') icon only when searchText is not empty", () => {
       filters={{ ...defaultProps.filters, searchText: "щось" }}
     />,
   );
-  expect(document.querySelectorAll(".search-clear-icon")).toHaveLength(1);
+  expect(document.querySelectorAll(`.${styles.searchClearIcon}`)).toHaveLength(
+    1,
+  );
 });
 
 it("changing the category select calls onChange without reload: false (i.e. reloads immediately)", () => {

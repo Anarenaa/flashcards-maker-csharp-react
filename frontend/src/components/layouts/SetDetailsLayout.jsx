@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import Loader from "../ui/Loader";
 import FlashcardForm from "../../features/flashcards/forms/FlashcardForm";
 import AddCategoryForm from "../../features/sets/forms/AddCategoryForm";
-import "./SetDetailsLayout.scss";
+import styles from "./SetDetailsLayout.module.scss";
 
 export default function SetDetailsLayout({
   endpoint,
@@ -49,7 +49,7 @@ export default function SetDetailsLayout({
 
   return (
     <>
-      <div className="set-details-page">
+      <div className={styles.page}>
         <SetHeader
           setInfo={setInfo}
           onBack={onBack}

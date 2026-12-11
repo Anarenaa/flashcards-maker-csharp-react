@@ -4,7 +4,7 @@ import { useSetsListWithoutFilters } from "../../../hooks/useSetsListWithoutFilt
 import Loader from "../../../components/ui/Loader";
 import SetsGrid from "../../../features/sets/SetsGrid";
 import PaginationFooter from "../../../features/sets/PaginationFooter";
-import "./UserSetsPage.scss";
+import styles from "./UserSetsPage.module.scss";
 
 export default function UserProfilePage() {
   const { id } = useParams();
@@ -21,7 +21,7 @@ export default function UserProfilePage() {
 
   if (isError) {
     return (
-      <div className="user-profile-page error-state">
+      <div className={styles.errorState}>
         <p>Не вдалося завантажити сети користувача.</p>
         <button
           className="primary-button"
@@ -34,26 +34,26 @@ export default function UserProfilePage() {
   }
 
   return (
-    <div className="user-sets-page">
-      <div className="top-panel">
-        <NavLink to={`/users/${id}`} className="back-link">
+    <div className={styles.userSetsPage}>
+      <div className={`top-panel ${styles.topPanel}`}>
+        <NavLink to={`/users/${id}`} className={styles.backLink}>
           <ChevronLeft size={18} />
           Повернутись
         </NavLink>
-        <p className="title">
+        <p className={styles.title}>
           Всі публічні сети{" "}
           {sets.length !== 0 ? (
-            <span className="accent-name">@{userName}</span>
+            <span className={styles.accentName}>@{userName}</span>
           ) : (
             "користувача"
           )}
         </p>
-        <div className="top-pagination-counter">
+        <div className={styles.topPaginationCounter}>
           {`${pagination.startItem}–${pagination.endItem} з ${pagination.totalItems}`}
         </div>
       </div>
 
-      <main className="user-sets">
+      <main className={styles.userSets}>
         <SetsGrid
           sets={sets}
           withTop={false}

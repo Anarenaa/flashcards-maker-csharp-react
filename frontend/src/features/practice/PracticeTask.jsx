@@ -4,7 +4,7 @@ import PracticeReview from "./activities/PracticeReview";
 import PracticeQuiz from "./activities/PracticeQuiz";
 import PracticeMatching from "./activities/PracticeMatching";
 import PracticeWriting from "./activities/PracticeWriting";
-import "./PracticeTask.scss";
+import styles from "./PracticeTask.module.scss";
 
 const INSTRUCTIONS = {
   1: "Переверніть картку",
@@ -40,10 +40,12 @@ export default function PracticeTask({
 
   return (
     <>
-      <div className="instruction-text">{INSTRUCTIONS[task.assignedMode]}</div>
+      <div className={styles.instructionText}>
+        {INSTRUCTIONS[task.assignedMode]}
+      </div>
 
       {task.assignedMode === 1 && (
-        <div className="review-container">
+        <div className={styles.reviewContainer}>
           <PracticeReview
             card={task.card}
             isFlipped={isFlipped}
@@ -52,9 +54,9 @@ export default function PracticeTask({
             }}
             isReversed={isReversed}
           />
-          <div className="nav-zone">
+          <div className={styles.navZone}>
             <button
-              className={`btn-nav-arrow btn-nav-arrow--left ${currentIndex === 0 ? "transparent" : ""}`}
+              className={`${styles.btnNavArrow} ${currentIndex === 0 ? styles.transparent : ""}`}
               onClick={() => {
                 setIsFlipped(false);
                 setTimeout(goToPrev, 200); // wait for the flip-back CSS transition to finish
@@ -63,7 +65,7 @@ export default function PracticeTask({
               <ArrowLeft />
             </button>
             <button
-              className="btn-nav-arrow btn-nav-arrow--right"
+              className={styles.btnNavArrow}
               onClick={() => {
                 setIsFlipped(false);
                 saveStep(task.card.id, true, 1);

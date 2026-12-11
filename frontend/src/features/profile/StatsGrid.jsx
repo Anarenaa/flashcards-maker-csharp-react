@@ -1,29 +1,29 @@
-import "./StatsGrid.scss";
+import styles from "./StatsGrid.module.scss";
 
 export default function StatsGrid({ user, columnCount = 2 }) {
   return (
     <div
-      className="stats-grid"
+      className={styles.grid}
       style={{ gridTemplateColumns: `repeat(${columnCount}, 1fr)` }}
     >
-      <div className="stat-card">
-        <span className="label">Кількість сетів</span>
-        <div className="stat-number">{user?.setsCount}</div>
+      <div className={styles.card}>
+        <span className={styles.label}>Кількість сетів</span>
+        <div className={styles.number}>{user?.setsCount}</div>
       </div>
 
-      <div className="stat-card">
-        <span className="label">Кількість карток</span>
-        <div className="stat-number">{user?.flashcardsCount}</div>
+      <div className={styles.card}>
+        <span className={styles.label}>Кількість карток</span>
+        <div className={styles.number}>{user?.flashcardsCount}</div>
       </div>
 
-      <div className="stat-card">
-        <span className="label">Вивчено cетів</span>
-        <div className="stat-number">{user?.completedSets}</div>
+      <div className={styles.card}>
+        <span className={styles.label}>Вивчено cетів</span>
+        <div className={styles.number}>{user?.completedSets}</div>
       </div>
 
-      <div className="stat-card">
-        <span className="label">Вивчено карток</span>
-        <div className="stat-number">{user?.masteredCards}</div>
+      <div className={styles.card}>
+        <span className={styles.label}>Вивчено карток</span>
+        <div className={styles.number}>{user?.masteredCards}</div>
       </div>
     </div>
   );

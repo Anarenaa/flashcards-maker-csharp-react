@@ -14,7 +14,8 @@ import { handleServerErrors } from "../../utils/formHandlers";
 import GoogleLoginButton from "../../features/auth/GoogleLoginButton";
 import PasswordField from "../../features/auth/PasswordField";
 import api from "../../api/client";
-import "./RegisterPage.scss";
+import authStyles from "./AuthShared.module.scss";
+import styles from "./RegisterPage.module.scss";
 
 const registerSchema = withConfirmPassword(
   z.object({
@@ -51,9 +52,9 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="auth-body">
-      <div className="auth-card">
-        <h2 className="title">Реєстрація</h2>
+    <div className={authStyles.authBody}>
+      <div className={authStyles.authCard}>
+        <h2 className={authStyles.title}>Реєстрація</h2>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="form-field">
@@ -80,7 +81,7 @@ export default function RegisterPage() {
             )}
           </div>
 
-          <hr />
+          <hr className={styles.divider} />
 
           <div className="form-field">
             <PasswordField
@@ -108,16 +109,20 @@ export default function RegisterPage() {
             )}
           </div>
 
-          <button type="submit" className="btn-auth" disabled={isSubmitting}>
+          <button
+            type="submit"
+            className={authStyles.btnAuth}
+            disabled={isSubmitting}
+          >
             {isSubmitting ? "Реєстрація..." : "Зареєструватися"}
           </button>
         </form>
 
-        <div className="separator">або</div>
+        <div className={authStyles.separator}>або</div>
 
         <GoogleLoginButton />
 
-        <div className="auth-footer">
+        <div className={authStyles.authFooter}>
           Вже маєте акаунт? <Link to="/login">Увійти</Link>
         </div>
       </div>

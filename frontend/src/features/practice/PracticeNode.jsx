@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router";
-import "./PracticeNode.scss";
+import styles from "./PracticeNode.module.scss";
 
 export default function PracticeNode({
   modeId,
@@ -29,19 +29,24 @@ export default function PracticeNode({
   };
 
   return (
-    <div className="node">
+    <div className={styles.node}>
       {unlocked ? (
-        <button onClick={handleNodeClick} className="circle unlocked">
+        <button
+          onClick={handleNodeClick}
+          className={`${styles.circle} ${styles.unlocked}`}
+        >
           {getModeName(modeId)}
         </button>
       ) : (
-        <div className="circle locked">
+        <div className={`${styles.circle} ${styles.locked}`}>
           {getModeName(modeId)}
-          <div className="locked-label">🔒 Заблоковано</div>
+          <div className={styles.lockedLabel}>🔒 Заблоковано</div>
         </div>
       )}
       {!isLast && (
-        <div className={`line ${nextWillBeUnlocked ? "active" : ""}`}></div>
+        <div
+          className={`${styles.line} ${nextWillBeUnlocked ? styles.active : ""}`}
+        ></div>
       )}
     </div>
   );

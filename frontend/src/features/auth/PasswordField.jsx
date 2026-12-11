@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import "./PasswordField.scss";
+import styles from "./PasswordField.module.scss";
 
 export default function PasswordField({
   placeholder,
@@ -11,7 +11,7 @@ export default function PasswordField({
   const [showPassword, setShowPassword] = useState(false);
 
   return (
-    <div className="password-container">
+    <div className={styles.container}>
       <input
         type={showPassword ? "text" : "password"}
         placeholder={placeholder}
@@ -21,7 +21,9 @@ export default function PasswordField({
       />
 
       <span
-        className="toggle-password"
+        className={styles.toggleBtn}
+        role="button"
+        aria-label={showPassword ? "Приховати пароль" : "Показати пароль"}
         onClick={() => setShowPassword(!showPassword)}
       >
         {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}

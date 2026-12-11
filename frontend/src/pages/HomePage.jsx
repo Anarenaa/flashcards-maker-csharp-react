@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
-import "./HomePage.scss";
+import styles from "./HomePage.module.scss";
 
 const DECORATIVE_SQUARES = Array.from(
   { length: 15 },
@@ -15,7 +15,7 @@ export default function HomePage() {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add("visible");
+            entry.target.classList.add(styles.visible);
           }
         });
       },
@@ -23,7 +23,9 @@ export default function HomePage() {
     );
 
     if (containerRef.current) {
-      const cards = containerRef.current.querySelectorAll(".feature-card");
+      const cards = containerRef.current.querySelectorAll(
+        `.${styles.featureCard}`,
+      );
       cards.forEach((card) => observer.observe(card));
     }
 
@@ -31,35 +33,35 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div ref={containerRef} className="homepage-wrapper">
-      <div className="squares-wrapper">
+    <div ref={containerRef} className={styles.homepageWrapper}>
+      <div className={styles.squaresWrapper}>
         {DECORATIVE_SQUARES.map((squareId) => (
-          <div key={squareId} className="square"></div>
+          <div key={squareId} className={styles.square}></div>
         ))}
       </div>
 
-      <section className="hero-viewport">
-        <nav className="top-right-nav">
-          <Link to="/register" className="btn">
+      <section className={styles.heroViewport}>
+        <nav className={styles.topRightNav}>
+          <Link to="/register" className={styles.btn}>
             Реєстрація
           </Link>
-          <a href="/login" className="btn">
+          <a href="/login" className={styles.btn}>
             Увійти
           </a>
         </nav>
 
-        <div className="hero-content">
+        <div className={styles.heroContent}>
           <h1>Flashcards Maker</h1>
           <p>Твій ідеальний простір для навчання</p>
-          <div className="scroll-down">
+          <div className={styles.scrollDown}>
             <a href="#features">Погортати вниз ↓</a>
           </div>
         </div>
       </section>
 
-      <section id="features" className="features-container">
-        <div className="feature-card">
-          <div className="feature-info">
+      <section id="features" className={styles.featuresContainer}>
+        <div className={styles.featureCard}>
+          <div className={styles.featureInfo}>
             <h2>Глибоке занурення</h2>
             <p>
               Опановуй нові знання без обмежень. Створюй унікальні тематичні
@@ -70,13 +72,13 @@ export default function HomePage() {
               твоєму результаті навчання.
             </p>
           </div>
-          <div className="feature-img-wrapper">
+          <div className={styles.featureImgWrapper}>
             <img src="/images/HomePage/girl-tablet.png" alt="Навчання" />
           </div>
         </div>
 
-        <div className="feature-card">
-          <div className="feature-info">
+        <div className={styles.featureCard}>
+          <div className={styles.featureInfo}>
             <h2>Завжди під рукою</h2>
             <p>
               Твої знання завжди у твоїй кишені. Вчися в метро, у черзі чи на
@@ -84,13 +86,13 @@ export default function HomePage() {
               на інших пристроях за допомогою нашої адаптації.
             </p>
           </div>
-          <div className="feature-img-wrapper">
+          <div className={styles.featureImgWrapper}>
             <img src="/images/HomePage/girl-phone.png" alt="Мобільність" />
           </div>
         </div>
       </section>
 
-      <footer className="footer">
+      <footer className={styles.footer}>
         <p>&copy; 2026 Flashcards Maker. Створено для твого успіху.</p>
       </footer>
     </div>

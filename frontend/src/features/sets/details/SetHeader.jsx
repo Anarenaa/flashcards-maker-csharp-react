@@ -2,7 +2,7 @@ import { Play, ChevronLeft, X } from "lucide-react";
 import { formatLocalDate } from "../../../utils/formatLocalDate";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import api from "../../../api/client";
-import "./SetHeader.scss";
+import styles from "./SetHeader.module.scss";
 
 export default function SetHeader({
   setInfo,
@@ -26,28 +26,28 @@ export default function SetHeader({
   });
 
   return (
-    <header className="set-header">
-      <button type="button" className="set-header__back-link" onClick={onBack}>
+    <header className={styles.header}>
+      <button type="button" className={styles.backLink} onClick={onBack}>
         <ChevronLeft size={18} />
         {backLabel}
       </button>
 
-      <div className="set-header__row">
-        <div className="set-header__info">
+      <div className={styles.row}>
+        <div className={styles.info}>
           <h1>
             {setInfo.name}
             {setInfo.isGenerated && <span>{"\u2728"}</span>}
           </h1>
           {setInfo.description && (
-            <p className="set-header__description">{setInfo.description}</p>
+            <p className={styles.description}>{setInfo.description}</p>
           )}
 
-          <div className="set-header__meta">
-            <div className="set-header__tags">
+          <div className={styles.meta}>
+            <div className={styles.tags}>
               {setInfo.categories.map((tag) => (
                 <span
                   key={tag.id}
-                  className={`set-header__tag ${!isMine ? "extra-padding" : ""}`}
+                  className={`${styles.tag} ${!isMine ? styles.extraPadding : ""}`}
                 >
                   {tag.name}
                   {isMine && (
@@ -63,26 +63,26 @@ export default function SetHeader({
               ))}
             </div>
             {setInfo.lastUpdatedAt && (
-              <span className="set-header__updated">
+              <span className={styles.updated}>
                 Останнє оновлення: {formatLocalDate(setInfo.lastUpdatedAt)}
               </span>
             )}
           </div>
         </div>
 
-        <div className="set-header__actions">
+        <div className={styles.actions}>
           {isMine && (
             <>
               <button
                 type="button"
-                className="btn-secondary add-btn"
+                className={`btn-secondary ${styles.addBtn}`}
                 onClick={onAddCard}
               >
                 + Картка
               </button>
               <button
                 type="button"
-                className="btn-secondary add-btn"
+                className={`btn-secondary ${styles.addBtn}`}
                 onClick={onAddCategory}
               >
                 + Категорія
@@ -91,7 +91,7 @@ export default function SetHeader({
           )}
           <button
             type="button"
-            className="btn-secondary btn-practice"
+            className={`btn-secondary ${styles.btnPractice}`}
             onClick={onPractice}
             disabled={setInfo.flashcardsCount === 0}
           >

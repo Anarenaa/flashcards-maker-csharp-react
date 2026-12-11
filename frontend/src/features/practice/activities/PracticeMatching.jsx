@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import "./PracticeMatching.scss";
+import styles from "./PracticeMatching.module.scss";
 
 export default function PracticeMatching({
   batch,
@@ -83,8 +83,8 @@ export default function PracticeMatching({
   };
 
   return (
-    <div className="matching-wrapper">
-      <div className="matching-column">
+    <div className={styles.matchingWrapper}>
+      <div className={styles.matchingColumn}>
         {terms.map((t, idx) => {
           const key = `t_${idx}`;
           const isSelected = sT?.key === key;
@@ -94,7 +94,7 @@ export default function PracticeMatching({
           return (
             <div
               key={key}
-              className={`matching-item ${isSelected ? "selected" : ""} ${status === "correct" ? "correct-flash" : ""} ${status === "wrong" ? "wrong-flash" : ""} ${isHidden ? "matched-hidden" : ""}`}
+              className={`${styles.matchingItem} ${isSelected ? styles.selected : ""} ${status === "correct" ? styles.correctFlash : ""} ${status === "wrong" ? styles.wrongFlash : ""} ${isHidden ? styles.matchedHidden : ""}`}
               onClick={() => handleItemClick(t, key)}
             >
               {t.text}
@@ -102,7 +102,7 @@ export default function PracticeMatching({
           );
         })}
       </div>
-      <div className="matching-column">
+      <div className={styles.matchingColumn}>
         {defs.map((d, idx) => {
           const key = `d_${idx}`;
           const isSelected = sD?.key === key;
@@ -112,7 +112,7 @@ export default function PracticeMatching({
           return (
             <div
               key={key}
-              className={`matching-item ${isSelected ? "selected" : ""} ${status === "correct" ? "correct-flash" : ""} ${status === "wrong" ? "wrong-flash" : ""} ${isHidden ? "matched-hidden" : ""}`}
+              className={`${styles.matchingItem} ${isSelected ? styles.selected : ""} ${status === "correct" ? styles.correctFlash : ""} ${status === "wrong" ? styles.wrongFlash : ""} ${isHidden ? styles.matchedHidden : ""}`}
               onClick={() => handleItemClick(d, key)}
             >
               {d.text}

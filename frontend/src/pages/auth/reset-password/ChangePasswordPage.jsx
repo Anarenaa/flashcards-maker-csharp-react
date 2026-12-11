@@ -9,8 +9,7 @@ import { NavLink, useSearchParams, Navigate } from "react-router";
 import { handleServerErrors } from "../../../utils/formHandlers";
 import PasswordField from "../../../features/auth/PasswordField";
 import api from "../../../api/client";
-import "../AuthShared.scss";
-import "./ChangePasswordPage.scss";
+import authStyles from "../AuthShared.module.scss";
 
 const changePasswordSchema = z
   .object({
@@ -58,9 +57,9 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <div className="auth-body">
-      <div className="auth-card">
-        <h2 className="title">Новий пароль</h2>
+    <div className={authStyles.authBody}>
+      <div className={authStyles.authCard}>
+        <h2 className={authStyles.title}>Новий пароль</h2>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <input type="hidden" />
@@ -92,11 +91,15 @@ export default function ChangePasswordPage() {
               </span>
             )}
           </div>
-          <button type="submit" className="btn-auth" disabled={isSubmitting}>
+          <button
+            type="submit"
+            className={authStyles.btnAuth}
+            disabled={isSubmitting}
+          >
             {isSubmitting ? "Оновлення..." : "Оновити пароль"}
           </button>
         </form>
-        <NavLink to="/login" className="back-link">
+        <NavLink to="/login" className={authStyles.backLink}>
           ← Скасувати та повернутися
         </NavLink>
       </div>

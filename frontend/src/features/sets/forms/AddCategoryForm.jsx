@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Modal } from "../../../components/ui/Modal";
 import toast from "react-hot-toast";
 import api from "../../../api/client";
-import "./AddCategoryForm.scss";
+import styles from "./AddCategoryForm.module.scss";
 
 export default function AddCategoryForm({ isOpen, onClose, setId }) {
   const categories = useCategories();
@@ -38,10 +38,10 @@ export default function AddCategoryForm({ isOpen, onClose, setId }) {
       isCentered={true}
       size="sm"
     >
-      <form className="add-category-to-set-form" onSubmit={handleSubmit}>
+      <form className={styles.form} onSubmit={handleSubmit}>
         <select
           name="category"
-          className="sort-select"
+          className={styles.sortSelect}
           value={selectedCategoryId}
           onChange={(e) => setSelectedCategoryId(e.target.value)}
         >

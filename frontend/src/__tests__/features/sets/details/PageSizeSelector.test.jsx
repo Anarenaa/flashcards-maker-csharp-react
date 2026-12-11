@@ -1,5 +1,6 @@
 import { render, fireEvent } from "@testing-library/react";
 import PageSizeSelector from "../../../../features/sets/details/PageSizeSelector";
+import styles from "../../../../features/sets/details/PageSizeSelector.module.scss";
 
 it("should render select options, desktop buttons, and pagination counter correctly", () => {
   const pagination = {
@@ -23,13 +24,13 @@ it("should render select options, desktop buttons, and pagination counter correc
   expect(select.value).toBe("10");
 
   // Check desktop buttons (button with number 10 should be active)
-  const buttons = container.querySelectorAll(".page-size-selector__option");
+  const buttons = container.querySelectorAll(`.${styles.option}`);
   expect(buttons.length).toBe(3);
-  expect(buttons[0].classList.contains("active")).toBe(true);
-  expect(buttons[1].classList.contains("active")).toBe(false);
+  expect(buttons[0].classList.contains(styles.active)).toBe(true);
+  expect(buttons[1].classList.contains(styles.active)).toBe(false);
 
   // Check pagination counter
-  const counter = container.querySelector(".pagination-counter");
+  const counter = container.querySelector(`.${styles.counter}`);
   expect(counter.textContent).toBe("1–10 з 50");
 });
 
@@ -99,7 +100,7 @@ it("should call onChange with option value when clicking desktop button", () => 
     />,
   );
 
-  const buttons = container.querySelectorAll(".page-size-selector__option");
+  const buttons = container.querySelectorAll(`.${styles.option}`);
   fireEvent.click(buttons[1]); // Click on the "20" option
 
   expect(handleChange).toHaveBeenCalledWith(20);

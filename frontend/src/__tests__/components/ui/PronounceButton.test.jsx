@@ -1,4 +1,4 @@
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { render, fireEvent, waitFor, screen } from "@testing-library/react";
 import api from "../../../api/client";
 import PronounceButton from "../../../components/ui/PronounceButton";
 
@@ -28,18 +28,21 @@ afterEach(() => {
 });
 
 it("should render pronunciation button with Volume icon", () => {
-  const { container } = render(<PronounceButton word="hello" lang="en" />);
-  expect(container.querySelector(".speak-btn")).not.toBeNull();
+  render(<PronounceButton word="hello" lang="en" />);
+  expect(
+    screen.getByRole("button", { name: "Прослухати вимову" }),
+  ).toBeInTheDocument();
 });
 
 it("should use browser speech synthesis when language is supported", async () => {
-  const { container } = render(<PronounceButton word="hello" lang="en" />);
+  render(<PronounceButton word="hello" lang="en" />);
+  const btn = screen.getByRole("button", { name: "Прослухати вимову" });
 
   await waitFor(() => {
-    expect(container.querySelector(".speak-btn")).not.toHaveAttribute("title");
+    expect(btn).not.toHaveAttribute("title");
   });
 
-  fireEvent.click(container.querySelector(".speak-btn"));
+  fireEvent.click(btn);
 
   expect(window.speechSynthesis.speak).toHaveBeenCalled();
 });
@@ -49,13 +52,14 @@ it("should fallback to backend TTS when language is not supported", async () => 
     data: new Blob(["mock-audio"], { type: "audio/mpeg" }),
   });
 
-  const { container } = render(<PronounceButton word="привіт" lang="uk" />);
+  render(<PronounceButton word="привіт" lang="uk" />);
+  const btn = screen.getByRole("button", { name: "Прослухати вимову" });
 
   await waitFor(() => {
-    expect(container.querySelector(".speak-btn")).toHaveAttribute("title");
+    expect(btn).toHaveAttribute("title");
   });
 
-  fireEvent.click(container.querySelector(".speak-btn"));
+  fireEvent.click(btn);
 
   await waitFor(() => {
     expect(postSpy).toHaveBeenCalledWith(

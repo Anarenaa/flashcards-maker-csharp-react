@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 import FlashcardTile from "./FlashcardTile";
 import Loader from "../../../components/ui/Loader";
 import api from "../../../api/client";
-import "./FlashcardsGrid.scss";
+import styles from "./FlashcardsGrid.module.scss";
 
 function FlashcardsGrid({
   cards,
@@ -40,8 +40,8 @@ function FlashcardsGrid({
 
   if (isLoading && flashcardsCount > 0) {
     return (
-      <div className="cards-grid">
-        <div className="grid-status-message">
+      <div className={styles.cardsGrid}>
+        <div className={styles.statusMessage}>
           <Loader loadingText={loadingText} />
         </div>
       </div>
@@ -50,10 +50,10 @@ function FlashcardsGrid({
 
   const isEmpty = flashcardsCount === 0 || !cards || cards.length === 0;
   return (
-    <div className="cards-grid">
+    <div className={styles.cardsGrid}>
       {isEmpty ? (
-        <div className="grid-status-message empty-state">
-          <Sparkles className="empty-icon" size={40} />
+        <div className={`${styles.statusMessage} ${styles.emptyState}`}>
+          <Sparkles className={styles.emptyIcon} size={40} />
           <p>{emptyText}</p>
         </div>
       ) : (

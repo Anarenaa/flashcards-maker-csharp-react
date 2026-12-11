@@ -15,9 +15,9 @@ describe("ResetProgressModal", () => {
     expect(container.querySelector(".title").textContent).toBe(
       "Скидання прогресу",
     );
-    expect(
-      container.querySelector(".reset-progress-question").textContent,
-    ).toBe("Бажаєте скинути прогрес лише для даних карток чи для всього сету?");
+    expect(container.querySelector("p").textContent).toBe(
+      "Бажаєте скинути прогрес лише для даних карток чи для всього сету?",
+    );
 
     const buttons = container.querySelectorAll("button");
 

@@ -2,7 +2,9 @@ import { StrictMode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
-import "./index.css";
+import "./styles/tokens.css";
+import "./styles/reset.css";
+import "./styles/base.css";
 import App from "./App.jsx";
 
 const queryClient = new QueryClient({

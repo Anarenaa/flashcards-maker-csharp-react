@@ -6,7 +6,7 @@ import api from "../../../api/client";
 import StatsGrid from "../../../features/profile/StatsGrid";
 import DefaultAvatar from "../../../features/profile/DefaultAvatar";
 import Loader from "../../../components/ui/Loader";
-import "./UserProfilePage.scss";
+import styles from "./UserProfilePage.module.scss";
 
 export default function UserProfilePage() {
   const { id } = useParams();
@@ -27,7 +27,7 @@ export default function UserProfilePage() {
 
   if (isError) {
     return (
-      <div className="user-profile-page error-state">
+      <div className={`${styles.userProfilePage} ${styles.errorState}`}>
         <p>Не вдалося завантажити сторінку користувача.</p>
         <button className="primary-button" onClick={() => navigate("/main")}>
           Повернутися назад
@@ -37,55 +37,61 @@ export default function UserProfilePage() {
   }
 
   return (
-    <div className={`${user?.isPublic ? "center-container" : ""}`}>
-      <div className="user-profile-page">
-        <NavLink to="/main" className="back-link">
+    <div className={user?.isPublic ? styles.centerContainer : ""}>
+      <div className={styles.userProfilePage}>
+        <NavLink to="/main" className={styles.backLink}>
           <ChevronLeft size={18} />
           На головну
         </NavLink>
 
         {user?.isPublic && (
-          <div className="profile-header">
-            <div className="avatar-section">
-              <div className="profile-avatar">
+          <div className={styles.profileHeader}>
+            <div className={styles.avatarSection}>
+              <div className={styles.profileAvatar}>
                 {user?.avatarUrl ? (
                   <img src={user?.avatarUrl} id="avatarPreview" alt="Avatar" />
                 ) : (
-                  <div className="avatar-placeholder">
+                  <div className={styles.avatarPlaceholder}>
                     <DefaultAvatar />
                   </div>
                 )}
               </div>
             </div>
 
-            <table className="profile-info-table">
-              <tbody className="profile-main-info">
+            <table className={styles.profileInfoTable}>
+              <tbody className={styles.profileMainInfo}>
                 <tr>
-                  <td className="label">Нікнейм:</td>
+                  <td className={styles.label}>Нікнейм:</td>
                   <td>
-                    <span id="userNameText" className="profile-user-name">
+                    <span id="userNameText" className={styles.profileUserName}>
                       {user?.userName}
                     </span>
                   </td>
                 </tr>
                 <tr>
-                  <td className="label">Email:</td>
+                  <td className={styles.label}>Email:</td>
                   <td>
-                    <span className="info-value info-value--email">
+                    <span
+                      className={`${styles.infoValue} ${styles.infoValueEmail}`}
+                    >
                       {user?.email}
                     </span>
                   </td>
                 </tr>
                 <tr>
-                  <td className="label">Реєстрація:</td>
+                  <td className={styles.label}>Реєстрація:</td>
                   <td>
-                    <span className="info-value info-value--date">
+                    <span
+                      className={`${styles.infoValue} ${styles.infoValueDate}`}
+                    >
                       {formatLocalDate(user?.createdAt, {
                         withTime: false,
                       })}
                     </span>
                     {user?.lastActivity && (
-                      <span className="info-value info-value--date">
+                      <span
+                        className={`${styles.infoValue} ${styles.infoValueDate}`}
+                      >
                         {" "}
                         (остання активність{" "}
                         {formatLocalDate(user?.lastActivity, {
@@ -102,22 +108,22 @@ export default function UserProfilePage() {
         )}
 
         {!user?.isPublic && (
-          <div className="private-placeholder">
+          <div className={styles.privatePlaceholder}>
             <Lock size={28} />
             <p>Цей профіль є приватним. Інформація про користувача схована.</p>
           </div>
         )}
 
         {user?.setsCount !== 0 && user?.publicSetsCount > 0 ? (
-          <NavLink to={`sets`} className="to-sets-link">
-            <p className="to-sets-link__label">
+          <NavLink to={`sets`} className={styles.toSetsLink}>
+            <p className={styles.toSetsLinkLabel}>
               Всі публічні сети цього користувача{" "}
               <span>{user?.publicSetsCount}</span>
             </p>
             <ArrowRight size={26} className="icon" />
           </NavLink>
         ) : user?.publicSetsCount === 0 && user?.setsCount ? (
-          <p className=" to-sets-link to-sets-link__label">
+          <p className={`${styles.toSetsLink} ${styles.toSetsLinkLabel}`}>
             Всі сети цього користувача є приватними
           </p>
         ) : null}

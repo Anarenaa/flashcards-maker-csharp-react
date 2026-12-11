@@ -1,11 +1,10 @@
 import { Minus, Plus } from "lucide-react";
-import "./Stepper.scss";
+import styles from "./Stepper.module.scss";
 
 export default function Stepper({ value, onChange, min = 1, max = 100 }) {
   const handleInputChange = (e) => {
     const val = parseInt(e.target.value, 10);
 
-    // allow writing
     if (isNaN(val)) {
       onChange("");
       return;
@@ -17,11 +16,12 @@ export default function Stepper({ value, onChange, min = 1, max = 100 }) {
   };
 
   return (
-    <div className="stepper">
+    <div className={styles.stepper}>
       <button
         type="button"
+        aria-label="Зменшити"
         onClick={() => value > min && onChange(Number(value) - 1)}
-        className="decrement-btn"
+        className={styles.decrementBtn}
       >
         <Minus size={22} className="icon" />
       </button>
@@ -33,8 +33,9 @@ export default function Stepper({ value, onChange, min = 1, max = 100 }) {
       />
       <button
         type="button"
+        aria-label="Збільшити"
         onClick={() => value < max && onChange(Number(value) + 1)}
-        className="increment-btn"
+        className={styles.incrementBtn}
       >
         <Plus size={22} className="icon" />
       </button>

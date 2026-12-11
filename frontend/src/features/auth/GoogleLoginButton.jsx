@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "../../api/client";
-import "./GoogleLoginButton.scss";
+import styles from "./GoogleLoginButton.module.scss";
 
 export default function GoogleLoginButton({ returnUrl }) {
   const googleUrl = `${API_BASE_URL}/auth/google-login${
@@ -7,7 +7,7 @@ export default function GoogleLoginButton({ returnUrl }) {
   }`;
 
   return (
-    <a href={googleUrl} className="btn-auth-google">
+    <a href={googleUrl} className={styles.googleBtn}>
       <img
         src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg"
         width="18"

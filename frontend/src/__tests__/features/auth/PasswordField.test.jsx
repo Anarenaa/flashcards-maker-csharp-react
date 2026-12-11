@@ -1,4 +1,4 @@
-import { render, fireEvent } from "@testing-library/react";
+import { render, fireEvent, screen } from "@testing-library/react";
 import { it, expect, vi } from "vitest";
 import PasswordField from "../../../features/auth/PasswordField";
 
@@ -38,7 +38,7 @@ it("should toggle input type between 'password' and 'text' on icon click", () =>
   );
 
   const input = container.querySelector("input");
-  const toggleButton = container.querySelector(".toggle-password");
+  const toggleButton = screen.getByRole("button", { name: "Показати пароль" });
 
   expect(input.getAttribute("type")).toBe("password");
 

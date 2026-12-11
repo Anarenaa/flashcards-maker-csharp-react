@@ -1,4 +1,4 @@
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { render, fireEvent, waitFor, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { http, HttpResponse } from "msw";
@@ -31,7 +31,7 @@ describe("FlashcardContextForm - Create Mode", () => {
       <FlashcardContextForm isOpen={true} onClose={() => {}} card={mockCard} />,
     );
 
-    expect(container.querySelector("h2.title").textContent).toBe(
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
       "Додати контекст",
     );
 
@@ -134,7 +134,9 @@ describe("FlashcardContextForm - Edit Mode", () => {
       />,
     );
 
-    expect(container.querySelector("h2.title").textContent).toBe("Редагувати");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
+      "Редагувати",
+    );
 
     const sentenceInput = container.querySelector(
       'input[id="context-sentence"]',

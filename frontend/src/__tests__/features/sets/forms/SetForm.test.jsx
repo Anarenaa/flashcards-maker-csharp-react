@@ -4,6 +4,7 @@ import { http, HttpResponse } from "msw";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { server } from "../../../../setupTests";
 import SetForm from "../../../../features/sets/forms/SetForm";
+import styles from "../../../../features/sets/forms/SetForm.module.scss";
 
 const renderWithProviders = (ui) => {
   const queryClient = new QueryClient({
@@ -135,7 +136,7 @@ describe("SetForm - AI Generation Mode", () => {
       container.querySelector('textarea[id="set-promt-input"]'),
     ).not.toBeNull();
     expect(
-      container.querySelector("button.set-form-generate-button").textContent,
+      container.querySelector(`button.${styles.generateButton}`).textContent,
     ).toContain("Згенерувати");
   });
 
@@ -151,7 +152,7 @@ describe("SetForm - AI Generation Mode", () => {
       'textarea[id="set-promt-input"]',
     );
     const generateButton = container.querySelector(
-      "button.set-form-generate-button",
+      `button.${styles.generateButton}`,
     );
 
     server.use(
@@ -176,7 +177,9 @@ describe("SetForm - AI Generation Mode", () => {
     fireEvent.click(generateButton);
 
     await waitFor(() => {
-      expect(container.querySelector(".generated-cards")).not.toBeNull();
+      expect(
+        container.querySelector(`.${styles.generatedCards}`),
+      ).not.toBeNull();
 
       const nameInputAfter = container.querySelector(
         'input[id="set-name-input"]',
@@ -197,11 +200,11 @@ describe("SetForm - AI Generation Mode", () => {
       'textarea[id="set-promt-input"]',
     );
     const generateButton = container.querySelector(
-      "button.set-form-generate-button",
+      `button.${styles.generateButton}`,
     );
 
     const checkboxes = container.querySelectorAll(
-      '.ai-controls input[type="checkbox"]',
+      `.${styles.aiControls} input[type="checkbox"]`,
     );
     const limitCheckbox = checkboxes[1];
 
@@ -256,11 +259,11 @@ describe("SetForm - AI Generation Mode", () => {
       'textarea[id="set-promt-input"]',
     );
     const generateButton = container.querySelector(
-      "button.set-form-generate-button",
+      `button.${styles.generateButton}`,
     );
 
     const checkboxes = container.querySelectorAll(
-      '.ai-controls input[type="checkbox"]',
+      `.${styles.aiControls} input[type="checkbox"]`,
     );
     const fileCheckbox = checkboxes[0];
 

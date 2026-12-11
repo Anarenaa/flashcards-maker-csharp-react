@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 import { LANGUAGES } from "../../constants/languages";
-import "./SetsFilterPanel.scss";
+import styles from "./SetsFilterPanel.module.scss";
 
 const TABS = [
   { value: "", label: "Усі сети" },
@@ -20,11 +20,11 @@ export default function SetsFilterPanel({
 }) {
   return (
     <>
-      <div className="tabs">
+      <div className={styles.tabs}>
         {TABS.map(({ value, label }) => (
           <button
             key={value}
-            className={`tab-item ${filters.progress === value ? "active" : ""}`}
+            className={`${styles.tabItem} ${filters.progress === value ? styles.active : ""}`}
             onClick={() => onChange({ progress: value })}
           >
             {label}
@@ -32,10 +32,10 @@ export default function SetsFilterPanel({
         ))}
       </div>
 
-      <div className="search-container">
-        <form onSubmit={onSubmit} className="search-bar-form">
-          <div className="search-row-top">
-            <div className="search-input-container">
+      <div className={styles.searchContainer}>
+        <form onSubmit={onSubmit} className={styles.searchBarForm}>
+          <div className={styles.searchRowTop}>
+            <div className={styles.searchInputContainer}>
               <input
                 type="text"
                 placeholder="Шукати сети..."
@@ -52,7 +52,7 @@ export default function SetsFilterPanel({
               {filters.searchText && (
                 <button
                   type="button"
-                  className="search-clear-icon"
+                  className={styles.searchClearIcon}
                   onClick={onClearSearch}
                 >
                   <X size={20} />
@@ -60,18 +60,18 @@ export default function SetsFilterPanel({
               )}
             </div>
 
-            <div className="top-pagination-counter">
+            <div className={styles.topPaginationCounter}>
               {`${pagination.startItem}–${pagination.endItem} з ${pagination.totalItems}`}
             </div>
 
-            <button type="submit" className="btn-search">
+            <button type="submit" className={styles.btnSearch}>
               Шукати
             </button>
           </div>
 
-          <div className="search-row-bottom">
+          <div className={styles.searchRowBottom}>
             <select
-              className="sort-select"
+              className={styles.sortSelect}
               value={filters.categoryId}
               onChange={(e) => onChange({ categoryId: e.target.value })}
             >
@@ -84,7 +84,7 @@ export default function SetsFilterPanel({
             </select>
 
             <select
-              className="sort-select"
+              className={styles.sortSelect}
               value={filters.setType}
               onChange={(e) => onChange({ setType: e.target.value })}
             >
@@ -97,7 +97,7 @@ export default function SetsFilterPanel({
             </select>
 
             <select
-              className="sort-select"
+              className={styles.sortSelect}
               value={filters.fromLangCode}
               onChange={(e) => onChange({ fromLangCode: e.target.value })}
             >

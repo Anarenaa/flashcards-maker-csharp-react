@@ -8,7 +8,8 @@ import { handleServerErrors } from "../../utils/formHandlers";
 import GoogleLoginButton from "../../features/auth/GoogleLoginButton";
 import PasswordField from "../../features/auth/PasswordField";
 import api from "../../api/client";
-import "./LoginPage.scss";
+import authStyles from "./AuthShared.module.scss";
+import styles from "./LoginPage.module.scss";
 
 const loginSchema = z.object({
   userNameOrEmail: userNameOrEmailRule,
@@ -44,9 +45,9 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="auth-body">
-      <div className="auth-card">
-        <h2 className="title">Вхід</h2>
+    <div className={authStyles.authBody}>
+      <div className={authStyles.authCard}>
+        <h2 className={authStyles.title}>Вхід</h2>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="form-field">
@@ -74,21 +75,25 @@ export default function LoginPage() {
             {errors.password && (
               <span className="text-danger">{errors.password.message}</span>
             )}
-            <Link to="/verify-email" className="link-reser-password">
+            <Link to="/verify-email" className={styles.linkResetPassword}>
               Забули пароль?
             </Link>
           </div>
 
-          <button type="submit" className="btn-auth" disabled={isSubmitting}>
+          <button
+            type="submit"
+            className={authStyles.btnAuth}
+            disabled={isSubmitting}
+          >
             {isSubmitting ? "Вхід..." : "Увійти"}
           </button>
         </form>
 
-        <div className="separator">або</div>
+        <div className={authStyles.separator}>або</div>
 
         <GoogleLoginButton />
 
-        <div className="auth-footer">
+        <div className={authStyles.authFooter}>
           Ще не маєте акаунта? <Link to="/register">Зареєструватися</Link>
         </div>
       </div>

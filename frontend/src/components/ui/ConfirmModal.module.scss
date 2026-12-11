@@ -1,0 +1,50 @@
+@use "../../styles/breakpoints" as *;
+
+.backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--color-bg-backdrop);
+  display: flex;
+  justify-content: center;
+  align-items: start;
+  z-index: var(--z-modal);
+}
+
+.modal {
+  margin: var(--space-4) auto;
+  background-color: var(--color-text);
+  color: #000000;
+  border-radius: var(--radius-sm);
+  max-width: 450px;
+  padding: var(--space-6) var(--space-8);
+  font-weight: var(--font-weight-medium);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+
+  button {
+    border: 1px solid var(--color-bg);
+    padding: var(--space-1) var(--space-4);
+    border-radius: var(--space-1);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-medium);
+    transition:
+      background-color var(--transition-base),
+      color var(--transition-base);
+
+    @include hover-pointer {
+      &:hover {
+        color: var(--color-bg);
+        background-color: transparent;
+      }
+    }
+  }
+}

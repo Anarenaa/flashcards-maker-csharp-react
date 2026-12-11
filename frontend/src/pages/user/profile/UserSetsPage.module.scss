@@ -1,0 +1,72 @@
+@use "../../../styles/breakpoints" as *;
+
+.errorState {
+  max-width: 450px;
+  margin: var(--space-8) auto;
+  padding: var(--space-2);
+  width: 100%;
+  text-align: center;
+
+  p {
+    font-weight: var(--font-weight-medium);
+    font-size: var(--font-size-lg);
+    margin-bottom: var(--space-4);
+  }
+}
+
+.userSetsPage {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 4rem var(--space-4) var(--space-4);
+
+  .topPanel {
+    @include respond-max($bp-md) {
+      flex-direction: column;
+      gap: var(--space-6);
+    }
+  }
+
+  .backLink {
+    color: var(--color-text);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    opacity: 0.7;
+    font-size: var(--font-size-md);
+    transition:
+      opacity var(--transition-base),
+      transform var(--transition-base);
+
+    @include respond-max($bp-md) {
+      align-self: self-start;
+    }
+
+    @include hover-pointer {
+      &:hover {
+        opacity: 1;
+        transform: translateX(-5px);
+      }
+    }
+  }
+
+  .topPaginationCounter {
+    order: 0;
+
+    @include respond-max($bp-md) {
+      width: 100%;
+    }
+  }
+
+  .userSets {
+    margin-top: var(--space-10);
+  }
+
+  .accentName {
+    color: var(--color-accent);
+  }
+
+  .title {
+    font-size: 1.8rem;
+    text-align: center;
+  }
+}

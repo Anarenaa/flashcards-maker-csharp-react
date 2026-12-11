@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import "./Modal.scss";
+import styles from "./Modal.module.scss";
 
 export const Modal = ({
   isOpen,
@@ -7,17 +7,25 @@ export const Modal = ({
   children,
   showCloseButton,
   isCentered = false,
-  size = "md", // "sm" | "md" | "lg"
+  size = "md",
 }) => {
   if (!isOpen) return null;
 
   return (
-    <div className="modal-backdrop">
+    <div className={styles.backdrop}>
       <div
-        className={`modal-content modal-content--${size} ${isCentered ? "centered" : ""}`}
+        role="dialog"
+        aria-modal="true"
+        data-size={size}
+        className={`${styles.content} ${styles[size] || styles.md} ${isCentered ? styles.centered : ""}`}
       >
         {showCloseButton && (
-          <button className="close-btn" onClick={onClose}>
+          <button
+            type="button"
+            aria-label="Закрити"
+            className={styles.closeBtn}
+            onClick={onClose}
+          >
             <X size={20} />
           </button>
         )}

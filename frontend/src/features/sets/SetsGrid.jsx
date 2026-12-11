@@ -2,7 +2,7 @@ import React from "react";
 import { FolderSearch } from "lucide-react";
 import SetCard from "./SetCard";
 import Loader from "../../components/ui/Loader";
-import "./SetsGrid.scss";
+import styles from "./SetsGrid.module.scss";
 
 function SetsGrid({
   sets,
@@ -16,8 +16,8 @@ function SetsGrid({
 }) {
   if (isLoading) {
     return (
-      <div className="sets-grid">
-        <div className="grid-status-message">
+      <div className={styles.setsGrid}>
+        <div className={styles.statusMessage}>
           <Loader loadingText={loadingText} />
         </div>
       </div>
@@ -27,12 +27,12 @@ function SetsGrid({
   const isEmpty = !sets || sets.length === 0;
 
   return (
-    <div className={`sets-grid ${isFetching ? "sets-grid--fetching" : ""}`}>
+    <div className={`${styles.setsGrid} ${isFetching ? styles.fetching : ""}`}>
       {extraCard}
       {isEmpty
         ? emptyText && (
-            <div className="grid-status-message empty-state">
-              <FolderSearch className="empty-icon" size={48} />
+            <div className={`${styles.statusMessage} ${styles.emptyState}`}>
+              <FolderSearch className={styles.emptyIcon} size={48} />
               <p>{emptyText}</p>
             </div>
           )

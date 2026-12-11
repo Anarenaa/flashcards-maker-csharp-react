@@ -12,7 +12,7 @@ import { useUrlPagination } from "../../../hooks/useUrlPagination";
 import PracticeSummary from "../../../features/practice/PracticeSummary";
 import PracticeTask from "../../../features/practice/PracticeTask";
 import Loader from "../../../components/ui/Loader";
-import "./PracticeTestPage.scss";
+import styles from "./PracticeTestPage.module.scss";
 import { useHandleBackLink } from "../../../hooks/useHandleBackLink";
 
 export default function PracticeTestPage() {
@@ -109,14 +109,14 @@ export default function PracticeTestPage() {
 
   if (isCardsError) {
     return (
-      <div className="practice-loader error-container">
+      <div className={`${styles.practiceLoader} error-container`}>
         <AlertCircle size={32} />
         <p>Не вдалося завантажити картки для практики.</p>
         <div>
           <button onClick={() => refetchCards()} className="btn-nav-arrow">
             Спробувати знову
           </button>
-          <button onClick={exitPractice} className="btn-exit-top">
+          <button onClick={exitPractice} className={styles.btnExitTop}>
             До мапи
           </button>
         </div>
@@ -126,14 +126,14 @@ export default function PracticeTestPage() {
 
   if (session.isError) {
     return (
-      <div className="practice-loader error-container">
+      <div className={`${styles.practiceLoader} error-container`}>
         <AlertCircle size={32} />
         <p>Не вдалося завантажити сесію практики. Спробуйте ще раз.</p>
         <div>
           <button onClick={session.retryStartSession} className="btn-nav-arrow">
             Повторити
           </button>
-          <button onClick={exitPractice} className="btn-exit-top">
+          <button onClick={exitPractice} className={styles.btnExitTop}>
             До мапи
           </button>
         </div>
@@ -142,22 +142,22 @@ export default function PracticeTestPage() {
   }
 
   return (
-    <div className="practice-page">
-      <div className="exit-container">
-        <button onClick={exitPractice} className="btn-exit-top">
+    <div className={styles.practicePage}>
+      <div className={styles.exitContainer}>
+        <button onClick={exitPractice} className={styles.btnExitTop}>
           <ArrowLeft size={20} /> До мапи
         </button>
       </div>
       {session.isFinished ? (
         session.saveError ? (
-          <div className="practice-loader error-container">
+          <div className={`${styles.practiceLoader} error-container`}>
             <AlertCircle size={32} />
             <p>Не вдалося зберегти результати практики.</p>
             <div>
               <button onClick={session.retrySave} className="btn-nav-arrow">
                 Спробувати зберегти знову
               </button>
-              <button onClick={exitPractice} className="btn-exit-top">
+              <button onClick={exitPractice} className={styles.btnExitTop}>
                 До мапи
               </button>
             </div>
@@ -178,15 +178,15 @@ export default function PracticeTestPage() {
       ) : session.currentTask ? (
         <>
           <div className="top-panel">
-            <div className="progress-container">
+            <div className={styles.progressContainer}>
               <div
-                className="p-bar-fill"
+                className={styles.pBarFill}
                 style={{
                   width: `${((session.currentIndex + 1) / session.totalTasks) * 100}%`,
                 }}
               />
             </div>
-            <div className="card-counter">
+            <div className={styles.cardCounter}>
               {session.currentIndex + 1} / {session.totalTasks}
             </div>
           </div>
@@ -204,7 +204,7 @@ export default function PracticeTestPage() {
           />
         </>
       ) : (
-        <div className="practice-loader">
+        <div className={styles.practiceLoader}>
           Немає карток для проходження. Спробуйте ще раз або додайте нові
           картки.
         </div>

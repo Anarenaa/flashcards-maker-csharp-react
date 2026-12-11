@@ -9,7 +9,7 @@ import { userNameRule } from "../../utils/validationRules";
 import DefaultAvatar from "../../features/profile/DefaultAvatar";
 import toast from "react-hot-toast";
 import api from "../../api/client";
-import "./MyProfilePage.scss";
+import styles from "./MyProfilePage.module.scss";
 import StatsGrid from "../../features/profile/StatsGrid";
 
 const userSchema = z.object({
@@ -93,26 +93,32 @@ export default function MyProfilePage({ currentUser }) {
 
   return (
     <>
-      <div className="profile-container">
-        <form id="profileForm" onSubmit={handleSubmit(onSubmit)}>
-          <div className="profile-header">
-            <div className="avatar-section">
+      <div className={styles.profileContainer}>
+        <form
+          id="profileForm"
+          className={styles.profileForm}
+          onSubmit={handleSubmit(onSubmit)}
+        >
+          <div className={styles.profileHeader}>
+            <div className={styles.avatarSection}>
               <div
-                className="avatar-wrapper"
+                className={styles.avatarWrapper}
                 onClick={() =>
                   document.getElementById("avatarFileInput").click()
                 }
               >
-                <div className="profile-avatar">
+                <div className={styles.profileAvatar}>
                   {avatarPreview ? (
                     <img src={avatarPreview} id="avatarPreview" alt="Avatar" />
                   ) : (
-                    <div className="avatar-placeholder">
+                    <div className={styles.avatarPlaceholder}>
                       <DefaultAvatar />
                     </div>
                   )}
                 </div>
-                <div className="avatar-overlay avatar-overlay--desktop">
+                <div
+                  className={`${styles.avatarOverlay} ${styles.avatarOverlayDesktop}`}
+                >
                   Змінити
                 </div>
               </div>
@@ -126,7 +132,7 @@ export default function MyProfilePage({ currentUser }) {
               />
               <button
                 type="button"
-                className="avatar-overlay avatar-overlay--mobile"
+                className={`${styles.avatarOverlay} ${styles.avatarOverlayMobile}`}
                 onClick={() =>
                   document.getElementById("avatarFileInput").click()
                 }
@@ -137,7 +143,7 @@ export default function MyProfilePage({ currentUser }) {
               {avatarPreview && (
                 <button
                   type="button"
-                  className="avatar-remove-btn"
+                  className={styles.avatarRemoveBtn}
                   onClick={handleRemoveAvatar}
                   title="Видалити зображення"
                 >
@@ -146,29 +152,29 @@ export default function MyProfilePage({ currentUser }) {
               )}
             </div>
 
-            <table className="profile-info-table">
-              <tbody className="profile-main-info">
+            <table className={styles.profileInfoTable}>
+              <tbody className={styles.profileMainInfo}>
                 <tr>
-                  <td className="label">Нікнейм:</td>
+                  <td className={styles.label}>Нікнейм:</td>
                   <td>
                     {!isEditingName ? (
                       <span
                         id="userNameText"
-                        className="info-value-clickable"
+                        className={styles.infoValueClickable}
                         onClick={enableNameEdit}
                         title="Змінити"
                       >
                         {currentUser?.userName}
                       </span>
                     ) : (
-                      <div className="inline-input-container">
+                      <div className={styles.inlineInputContainer}>
                         <input
                           type="text"
                           id="userNameInput"
                           className={
                             errors.userName
-                              ? "inline-input error-input"
-                              : "inline-input"
+                              ? `${styles.inlineInput} error-input`
+                              : styles.inlineInput
                           }
                           value={userName}
                           {...register("userName", {
@@ -177,15 +183,7 @@ export default function MyProfilePage({ currentUser }) {
                           autoFocus
                         />
                         {errors.userName && (
-                          <span
-                            className="error-message"
-                            style={{
-                              color: "#ff8080",
-                              display: "block",
-                              fontSize: "0.8rem",
-                              marginTop: "5px",
-                            }}
-                          >
+                          <span className={styles.errorMessage}>
                             {errors.userName.message}
                           </span>
                         )}
@@ -194,17 +192,21 @@ export default function MyProfilePage({ currentUser }) {
                   </td>
                 </tr>
                 <tr>
-                  <td className="label">Email:</td>
+                  <td className={styles.label}>Email:</td>
                   <td>
-                    <span className="info-value info-value--email">
+                    <span
+                      className={`${styles.infoValue} ${styles.infoValueEmail}`}
+                    >
                       {currentUser?.email}
                     </span>
                   </td>
                 </tr>
                 <tr>
-                  <td className="label">Реєстрація:</td>
+                  <td className={styles.label}>Реєстрація:</td>
                   <td>
-                    <span className="info-value info-value--date">
+                    <span
+                      className={`${styles.infoValue} ${styles.infoValueDate}`}
+                    >
                       {formatLocalDate(currentUser?.createdAt, {
                         withTime: false,
                       })}
@@ -219,7 +221,7 @@ export default function MyProfilePage({ currentUser }) {
             <button
               type="submit"
               id="saveChangesBtn"
-              className="profile-save-btn"
+              className={styles.profileSaveBtn}
               disabled={isSubmitting}
             >
               {updateMutation.isPending ? "Збереження..." : "Зберегти зміни"}

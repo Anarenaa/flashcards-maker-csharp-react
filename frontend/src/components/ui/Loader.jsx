@@ -1,5 +1,5 @@
 import { Loader2 } from "lucide-react";
-import "./Loader.scss";
+import styles from "./Loader.module.scss";
 
 export default function Loader({
   loadingText = "Завантаження...",
@@ -7,9 +7,12 @@ export default function Loader({
   fullHeight = false,
 }) {
   return (
-    <div className={`loading-container ${fullHeight ? "full-height" : ""}`}>
+    <div
+      role="status"
+      className={`${styles.container} ${fullHeight ? styles.fullHeight : ""}`}
+    >
       <Loader2 className="spinner-icon" size={34 * scale} />
-      <p className="loading-text" style={{ fontSize: 1.1 * scale + "rem" }}>
+      <p className={styles.text} style={{ fontSize: 1.1 * scale + "rem" }}>
         {loadingText}
       </p>
     </div>

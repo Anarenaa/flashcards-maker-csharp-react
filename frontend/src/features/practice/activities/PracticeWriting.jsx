@@ -3,7 +3,7 @@ import { KeyboardIcon } from "lucide-react";
 import Keyboard from "react-simple-keyboard";
 import "react-simple-keyboard/build/css/index.css";
 import { useVirtualKeyboard } from "../../../hooks/useVirtualKeyboard";
-import "./PracticeWriting.scss";
+import styles from "./PracticeWriting.module.scss";
 
 export default function PracticeWriting({
   card,
@@ -59,21 +59,25 @@ export default function PracticeWriting({
   // ---------------------------------------------------------------------
 
   return (
-    <div className="flashcard-static card-face-static">
+    <div className={`${styles.flashcardStatic} ${styles.cardFaceStatic}`}>
       <div
-        className={`term-text ${card.definition.length > 50 ? "long-text" : ""}`}
+        className={`${styles.termText} ${card.definition.length > 50 ? styles.longText : ""}`}
       >
         {card.definition}
       </div>
 
-      <div className="input-zone">
-        <div className="input-field">
+      <div className={styles.inputZone}>
+        <div className={styles.inputField}>
           <input
             ref={inputRef}
             type="text"
             lang={keyboardLangName}
-            className={`text-input ${
-              isChecked ? (isCorrect ? "input-correct" : "input-wrong") : ""
+            className={`${styles.textInput} ${
+              isChecked
+                ? isCorrect
+                  ? styles.inputCorrect
+                  : styles.inputWrong
+                : ""
             }`}
             autoComplete="off"
             placeholder="Введіть відповідь..."
@@ -89,7 +93,7 @@ export default function PracticeWriting({
           />
           <button
             type="button"
-            className="keyboard-toggle-btn"
+            className={styles.keyboardToggleBtn}
             // not taking focus away from input
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => setShowKeyboard(!showKeyboard)}
@@ -98,14 +102,14 @@ export default function PracticeWriting({
           </button>
         </div>
         {isChecked && !isCorrect && (
-          <div className="input-feedback">
-            Правильно: <span className="correct-val">{correctTerm}</span>
+          <div className={styles.inputFeedback}>
+            Правильно: <span className={styles.correctVal}>{correctTerm}</span>
           </div>
         )}
       </div>
 
       {showKeyboard && layout && (
-        <div className="virtual-keyboard">
+        <div className={styles.virtualKeyboard}>
           <Keyboard
             keyboardRef={(r) => (keyboardRef.current = r)}
             layout={layout}
@@ -118,7 +122,7 @@ export default function PracticeWriting({
         </div>
       )}
 
-      <button className="primary-button btn-check" onClick={onCheck}>
+      <button className={`primary-button ${styles.btnCheck}`} onClick={onCheck}>
         Перевірити
       </button>
     </div>

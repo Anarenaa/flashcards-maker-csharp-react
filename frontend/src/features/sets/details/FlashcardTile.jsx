@@ -5,7 +5,7 @@ import PronounceButton from "../../../components/ui/PronounceButton";
 import ActionsDropdown from "../../../components/ui/ActionsDropdown";
 import FlashcardForm from "../../flashcards/forms/FlashcardForm";
 import ConfirmModal from "../../../components/ui/ConfirmModal";
-import "./FlashcardTile.scss";
+import styles from "./FlashcardTile.module.scss";
 
 export default function FlashcardTile({
   card,
@@ -20,9 +20,9 @@ export default function FlashcardTile({
 
   return (
     <>
-      <div className="card-tile-wrapper">
+      <div className={styles.wrapper}>
         {isMine && (
-          <div className="card-tile-actions">
+          <div className={styles.actions}>
             <ActionsDropdown
               onEdit={() => setIsFlashcardFormOpen(true)}
               onDelete={() => {
@@ -31,21 +31,21 @@ export default function FlashcardTile({
             />
           </div>
         )}
-        <div className="card-tile">
-          <div className="card-tile__term-row">
+        <div className={styles.tile}>
+          <div className={styles.termRow}>
             <h3>{card.term}</h3>
             <PronounceButton word={card.term} lang={card.fromLang} />
             {isLanguageType && (
               <button
                 type="button"
-                className="card-tile__context icon"
+                className={`${styles.context} icon`}
                 onClick={() => setIsContextModalOpen(true)}
               >
                 <BookOpen size={18} />
               </button>
             )}
           </div>
-          <hr className="card-tile__divider" />
+          <hr className={styles.divider} />
           <p>{card.definition}</p>
         </div>
       </div>

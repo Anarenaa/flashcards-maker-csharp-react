@@ -1,4 +1,4 @@
-import "./ConfirmModal.scss";
+import styles from "./ConfirmModal.module.scss";
 
 export default function ConfirmModal({
   text = "Ви точно бажаєте видалити цей елемент?",
@@ -6,12 +6,16 @@ export default function ConfirmModal({
   onCancel,
 }) {
   return (
-    <div className="modal-backdrop position-top">
-      <div className="confirm-modal">
+    <div className={styles.backdrop}>
+      <div className={styles.modal} role="alertdialog" aria-modal="true">
         <p>{text}</p>
-        <div className="confirm-actions">
-          <button onClick={onConfirm}>Так</button>
-          <button onClick={onCancel}>Ні</button>
+        <div className={styles.actions}>
+          <button type="button" onClick={onConfirm}>
+            Так
+          </button>
+          <button type="button" onClick={onCancel}>
+            Ні
+          </button>
         </div>
       </div>
     </div>

@@ -21,7 +21,7 @@ import PracticeNode from "../../../features/practice/PracticeNode";
 import ResetProgressModal from "../../../features/practice/ResetProgressModal";
 import api from "../../../api/client";
 import Loader from "../../../components/ui/Loader";
-import "./PracticeMapPage.scss";
+import styles from "./PracticeMapPage.module.scss";
 
 export default function PracticeMapPage() {
   const { id: setId } = useParams();
@@ -119,8 +119,8 @@ export default function PracticeMapPage() {
 
   if (flashcards.length === 0) {
     return (
-      <div className="map-page-empty">
-        <p className="title">На цій сторінці немає карток.</p>
+      <div className={styles.mapPageEmpty}>
+        <p className={styles.title}>На цій сторінці немає карток.</p>
         <button
           className="primary-button"
           onClick={() => navigate(`${endpoint}/${setId}`)}
@@ -157,31 +157,31 @@ export default function PracticeMapPage() {
   };
 
   return (
-    <div className="map-page-container">
-      <div className="map-top-bar">
-        <button onClick={handleBack} className="back-link">
+    <div className={styles.mapPageContainer}>
+      <div className={styles.mapTopBar}>
+        <button onClick={handleBack} className={styles.backLink}>
           <ArrowLeft />
           {backNav.text}
         </button>
 
-        <div className="map-top-actions">
+        <div className={styles.mapTopActions}>
           <button
             type="button"
             onClick={handleToggleReverse}
-            className={`btn-top btn-top--reverse ${isReversed ? "btn-top--reverse-active" : ""}`}
+            className={`${styles.btnTop} ${styles.btnTopReverse} ${isReversed ? styles.btnTopReverseActive : ""}`}
           >
-            <span className="reverse-label">Зворотний режим</span>
-            <div className="reverse-icon-bg">
+            <span className={styles.reverseLabel}>Зворотний режим</span>
+            <div className={styles.reverseIconBg}>
               <RefreshCcw size={16} />
             </div>
           </button>
 
           <button
             onClick={() => setIsModalOpen(true)}
-            className="btn-top--reset btn-top"
+            className={`${styles.btnTopReset} ${styles.btnTop}`}
           >
             <span>Скинути прогрес</span>
-            <div className="reset-icon-bg">
+            <div className={styles.resetIconBg}>
               <Trash size={16} />
             </div>
           </button>
@@ -196,16 +196,16 @@ export default function PracticeMapPage() {
         />
       )}
 
-      <div className="progress-header">
+      <div className={styles.progressHeader}>
         <h2>{setInfo.name}</h2>
-        <div className="flashcards-count">
+        <div className={styles.flashcardsCount}>
           {`(${pagination.startItem}–${pagination.endItem} з ${pagination.totalItems} карток)`}
         </div>
-        <div className="percentage">{Math.round(progress * 100)}%</div>
-        <p style={{ opacity: 0.5 }}>Рівень володіння набором</p>
+        <div className={styles.percentage}>{Math.round(progress * 100)}%</div>
+        <p className={styles.progressSubtitle}>Рівень володіння набором</p>
       </div>
 
-      <div className="roadmap">
+      <div className={styles.roadmap}>
         {PRACTICE_MODES.map((mode, i) => (
           <PracticeNode
             key={mode.id}

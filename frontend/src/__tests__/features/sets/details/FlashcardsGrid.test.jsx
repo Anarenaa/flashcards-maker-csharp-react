@@ -1,6 +1,7 @@
 import { render } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import FlashcardsGrid from "../../../../features/sets/details/FlashcardsGrid";
+import styles from "../../../../features/sets/details/FlashcardsGrid.module.scss";
 
 // Mock child components for isolation
 vi.mock("../../../../features/sets/details/FlashcardTile", () => ({
@@ -45,7 +46,7 @@ it("should show empty state message when cards list is empty", () => {
     />,
   );
 
-  expect(container.querySelector(".empty-state")).not.toBeNull();
+  expect(container.querySelector(`.${styles.emptyState}`)).not.toBeNull();
   expect(container.querySelector("p").textContent).toBe("Немає карток");
 });
 

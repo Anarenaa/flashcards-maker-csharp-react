@@ -1,5 +1,5 @@
 import PronounceButton from "../../../components/ui/PronounceButton";
-import "./PracticeQuiz.scss";
+import styles from "./PracticeQuiz.module.scss";
 
 export default function PracticeQuiz({
   card,
@@ -10,27 +10,27 @@ export default function PracticeQuiz({
   const correct = card.definition;
 
   return (
-    <div className="flashcard-static">
-      <div className="card-face-static">
-        <div className="term-container">
-          <div className="term-text">{card.term}</div>
+    <div className={styles.flashcardStatic}>
+      <div className={styles.cardFaceStatic}>
+        <div className={styles.termContainer}>
+          <div className={styles.termText}>{card.term}</div>
           <PronounceButton
             word={card.term}
             lang={isReversed ? card.toLang : card.fromLang}
             size={32}
           />
         </div>
-        <div className="quiz-options">
+        <div className={styles.quizOptions}>
           {card.options.map((opt, idx) => {
             const status = flashErrors[idx];
             return (
               <button
                 key={`${card.id}-${opt}-${idx}`}
-                className={`btn-practice-outline quiz-btn ${
+                className={`${styles.quizBtn} ${
                   status === "correct"
-                    ? "quiz-correct"
+                    ? styles.quizCorrect
                     : status === "wrong"
-                      ? "quiz-wrong"
+                      ? styles.quizWrong
                       : ""
                 }`}
                 onClick={() => onAnswer(opt === correct, idx)}

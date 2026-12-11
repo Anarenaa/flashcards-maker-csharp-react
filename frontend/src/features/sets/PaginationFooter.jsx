@@ -1,6 +1,6 @@
 import React from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import "./PaginationFooter.scss";
+import styles from "./PaginationFooter.module.scss";
 
 function PaginationFooter({ pagination, onPageChange }) {
   if (
@@ -10,21 +10,21 @@ function PaginationFooter({ pagination, onPageChange }) {
     return null;
 
   return (
-    <footer className="main-page-footer">
-      <div className="action-pagination">
+    <footer className={styles.footer}>
+      <div className={styles.pagination}>
         <button
-          className="pagination-button"
+          className={styles.button}
           type="button"
           disabled={!pagination.hasPrev}
           onClick={() => onPageChange("prev")}
         >
           <ChevronLeft size={24} />
         </button>
-        <span className="pagination-current-label">
+        <span className={styles.currentLabel}>
           Сторінка {pagination.currentPage}
         </span>
         <button
-          className="pagination-button"
+          className={styles.button}
           type="button"
           disabled={!pagination.hasNext}
           onClick={() => onPageChange("next")}

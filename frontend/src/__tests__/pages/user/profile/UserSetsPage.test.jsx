@@ -52,8 +52,7 @@ it("should render loader when loading sets", () => {
 
   renderWithRouter();
 
-  const loader = document.querySelector(".loading-container");
-  expect(loader).toBeInTheDocument();
+  expect(screen.getByRole("status")).toBeInTheDocument();
 });
 
 it("should render user sets list and username in title correctly", () => {

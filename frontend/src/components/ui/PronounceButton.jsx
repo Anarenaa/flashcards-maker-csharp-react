@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Volume2 } from "lucide-react";
 import { loadVoices } from "../../utils/loadVoices";
 import api from "../../api/client";
-import "./PronounceButton.scss";
+import styles from "./PronounceButton.module.scss";
 
 const audioCache = new Map(); // word_lang -> object URL
 const pendingRequests = new Map(); // word_lang -> in-flight promise, dedupes rapid double clicks
@@ -80,7 +80,8 @@ export default function PronounceButton({ word, lang, size = 18 }) {
 
   return (
     <button
-      className="speak-btn"
+      type="button"
+      className={styles.speakBtn}
       onClick={handleSpeak}
       aria-label="Прослухати вимову"
       title={

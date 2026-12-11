@@ -1,55 +1,48 @@
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { render, fireEvent, waitFor, screen } from "@testing-library/react";
 import { BrowserRouter } from "react-router";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../setupTests";
 import Header from "../../../components/layouts/Header";
-import { expect } from "vitest";
 
 describe("Base Interaction and API (Logout/Routing)", () => {
-  let container;
-  let headerElement;
-  let burgerButton;
-
   beforeEach(() => {
     const mockUser = { roles: ["User"], username: "Anastasiia" };
-    const rendered = render(
+    render(
       <BrowserRouter>
         <Header currentUser={mockUser} />
       </BrowserRouter>,
     );
-    container = rendered.container;
-    headerElement = container.querySelector(".header");
-    burgerButton = container.querySelector(".header__hamburger-menu");
   });
 
   it("should successfully render application title", () => {
-    const title = container.querySelector(".header__title");
-    expect(title).not.toBeNull();
-    expect(title.textContent).toBe("Flashcards Maker");
+    expect(
+      screen.getByRole("heading", { name: "Flashcards Maker" }),
+    ).toBeInTheDocument();
   });
 
-  it("should toggle active class on hamburger menu when clicked", () => {
-    expect(burgerButton).not.toHaveClass("active");
+  it("should toggle active state on hamburger menu when clicked", () => {
+    const burgerButton = screen.getByRole("button", { name: /меню/i });
+    expect(burgerButton).toHaveAttribute("aria-expanded", "false");
 
     fireEvent.click(burgerButton);
-    expect(burgerButton).toHaveClass("active");
+    expect(burgerButton).toHaveAttribute("aria-expanded", "true");
 
     fireEvent.click(burgerButton);
-    expect(burgerButton).not.toHaveClass("active");
+    expect(burgerButton).toHaveAttribute("aria-expanded", "false");
   });
 
   it("should automatically close the hamburger menu when a navigation link is clicked", async () => {
-    expect(headerElement).not.toHaveClass("header--open");
+    const headerElement = screen.getByRole("banner");
+    const burgerButton = screen.getByRole("button", { name: /меню/i });
+    expect(headerElement).toHaveAttribute("data-open", "false");
 
     fireEvent.click(burgerButton);
-    expect(headerElement).toHaveClass("header--open");
+    expect(headerElement).toHaveAttribute("data-open", "true");
 
-    const link = container.querySelector('.header__link[href="/my-sets"]');
-    expect(link).not.toBeNull();
-    fireEvent.click(link);
+    fireEvent.click(screen.getByRole("link", { name: "Мої сети" }));
 
     await waitFor(() => {
-      expect(headerElement).not.toHaveClass("header--open");
+      expect(headerElement).toHaveAttribute("data-open", "false");
     });
   });
 
@@ -66,9 +59,8 @@ describe("Base Interaction and API (Logout/Routing)", () => {
     const fakeLocation = { href: "http://localhost:5173", assign: vi.fn() };
     vi.stubGlobal("location", fakeLocation);
 
-    const logoutForm = container.querySelector(".header__logout-form");
-
-    fireEvent.submit(logoutForm);
+    const logoutButton = screen.getByRole("button", { name: "Вийти" });
+    fireEvent.submit(logoutButton.closest("form"));
 
     await waitFor(() => {
       expect(apiCalled).toBe(true);
@@ -87,27 +79,24 @@ describe("User Role Navigation and Profile", () => {
       avatarUrl: "https://example.com/avatar.jpg",
     };
 
-    const { container } = render(
+    render(
       <BrowserRouter>
         <Header currentUser={mockUser} />
       </BrowserRouter>,
     );
 
-    const links = container.querySelectorAll(".header__link");
-    const linksText = Array.from(links).map((link) => link.textContent.trim());
+    const linksText = screen
+      .getAllByRole("link")
+      .map((link) => link.textContent.trim());
 
     expect(linksText).toContain("Головна");
     expect(linksText).toContain("Мої сети");
     expect(linksText).toContain("Профіль");
     expect(linksText).toContain("Налаштування");
-
-    // Check if the admin links are not here
     expect(linksText).not.toContain("Скарги");
 
-    // Check avatar
-    const avatarImg = container.querySelector(".header__nav-avatar-mini img");
-    expect(avatarImg).not.toBeNull();
-    expect(avatarImg.getAttribute("src")).toBe(mockUser.avatarUrl);
+    const avatarImg = screen.getByAltText("Avatar");
+    expect(avatarImg).toHaveAttribute("src", mockUser.avatarUrl);
   });
 
   it("should fall back to default profile icon if avatarUrl is missing", () => {
@@ -119,11 +108,7 @@ describe("User Role Navigation and Profile", () => {
       </BrowserRouter>,
     );
 
-    const fallbackAvatar = container.querySelector(
-      ".header__nav-avatar-mini img",
-    );
+    const fallbackAvatar = container.querySelector("nav img");
     expect(fallbackAvatar).not.toBeNull();
   });
-
-  //Add admin panel testing
 });

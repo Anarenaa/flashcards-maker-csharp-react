@@ -6,7 +6,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Modal } from "../../../components/ui/Modal";
 import { handleServerErrors } from "../../../utils/formHandlers";
 import api from "../../../api/client";
-import "./FlashcardContextForm.scss";
+import styles from "./FlashcardContextForm.module.scss";
 
 const contextSchema = z.object({
   sentence: z
@@ -86,14 +86,11 @@ export default function FlashcardContextForm({
   return (
     <Modal isOpen={isOpen} onClose={onClose} showCloseButton={true} size="sm">
       <div className="top-panel">
-        <h2 className="title">
+        <h2 className={styles.title}>
           {initialData ? "Редагувати" : "Додати контекст"}
         </h2>
       </div>
-      <form
-        className="flashcard-context-form"
-        onSubmit={handleSubmit(onSubmit)}
-      >
+      <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
         <div className="form-field">
           <label htmlFor="context-sentence">Речення</label>
           <input

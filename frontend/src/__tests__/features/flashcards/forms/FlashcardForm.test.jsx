@@ -1,4 +1,4 @@
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { render, fireEvent, waitFor, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../../setupTests";
@@ -19,7 +19,9 @@ describe("FlashcardForm - Create Mode", () => {
       <FlashcardForm isOpen={true} onClose={() => {}} setId={1} />,
     );
 
-    expect(container.querySelector("h2.title").textContent).toBe("Нова картка");
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
+      "Нова картка",
+    );
     expect(container.querySelector('input[id="term-input"]').value).toBe("");
     expect(
       container.querySelector('textarea[id="definition-input"]').value,
@@ -85,7 +87,7 @@ describe("FlashcardForm - Create Mode", () => {
 
     const termInput = container.querySelector('input[id="term-input"]');
     const defInput = container.querySelector('textarea[id="definition-input"]');
-    const hintButton = container.querySelector(".definition-hint-button");
+    const hintButton = screen.getByTitle("Підказка");
 
     expect(hintButton).toBeDisabled();
 
@@ -129,7 +131,7 @@ describe("FlashcardForm - Edit Mode", () => {
       />,
     );
 
-    expect(container.querySelector("h2.title").textContent).toBe(
+    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
       "Редагування картки",
     );
 

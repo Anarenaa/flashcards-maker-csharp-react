@@ -9,7 +9,7 @@ import ActionsDropdown from "../../components/ui/ActionsDropdown";
 import SetForm from "./forms/SetForm";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 import api from "../../api/client";
-import "./SetCard.scss";
+import styles from "./SetCard.module.scss";
 
 export default function SetCard({ set, isMine, withTop = true }) {
   const baseLink = isMine ? `/my-sets/${set.id}` : `/sets/${set.id}`;
@@ -32,30 +32,30 @@ export default function SetCard({ set, isMine, withTop = true }) {
 
   return (
     <>
-      <div className="set-card-wrapper">
+      <div className={styles.wrapper}>
         {withTop && isMine ? (
           <span
-            className={`privacy-status ${set.isPublic ? "public" : "private"} ${withTop ? "overtop" : ""} `}
+            className={`${styles.privacyStatus} ${set.isPublic ? styles.public : styles.private} ${withTop ? styles.overtop : ""}`}
           >
             {set.isPublic ? "🌐 Публічний" : "🔒 Приватний"}
           </span>
         ) : withTop ? (
           <NavLink
             to={`/users/${set.userId}`}
-            className={`author-wrapper ${withTop ? "overtop" : ""}`}
+            className={`${styles.authorWrapper} ${withTop ? styles.overtop : ""}`}
           >
-            <div className="author-avatar-mini">
+            <div className={styles.authorAvatarMini}>
               {set.avatarUrl ? (
                 <img src={set.avatarUrl} alt={set.userName} />
               ) : (
                 <DefaultAvatar />
               )}
             </div>
-            <span className="author-name">{set.userName}</span>
+            <span className={styles.authorName}>{set.userName}</span>
           </NavLink>
         ) : null}
         {isMine && (
-          <div className={`set-card-actions ${withTop ? "overtop" : ""} `}>
+          <div className={`${styles.actions} ${withTop ? styles.overtop : ""}`}>
             <ActionsDropdown
               onEdit={() => setIsEditModalOpen(true)}
               onDelete={() => setDeletingSetId(set.id)}
@@ -64,39 +64,39 @@ export default function SetCard({ set, isMine, withTop = true }) {
           </div>
         )}
         <NavLink
-          className="set-card"
+          className={styles.card}
           to={`${baseLink}?page=1&pageSize=10`}
           state={{ from: location.pathname }}
         >
           <h3
-            className="set-card__title"
+            className={styles.title}
             style={!withTop ? { paddingRight: "1rem" } : {}}
           >
             {set.name}
             {set.isGenerated && <span>{"\u2728"}</span>}
           </h3>
-          <div className="description-wrapper">
-            <p className="set-card__description">{set.description}</p>
+          <div className={styles.descriptionWrapper}>
+            <p className={styles.description}>{set.description}</p>
           </div>
 
-          <div className="progress">
-            <div className="progress__label">
+          <div className={styles.progress}>
+            <div className={styles.progressLabel}>
               <span>Прогрес вивчення</span>
               <span>{set.progress}%</span>
             </div>
-            <div className="progress__track">
+            <div className={styles.progressTrack}>
               <div
-                className="progress-fill"
+                className={styles.progressFill}
                 style={{ width: `${set.progress}%` }}
               ></div>
             </div>
           </div>
 
-          <footer className="set-card__footer">
-            <span className="flashcards-count">
+          <footer className={styles.footer}>
+            <span className={styles.flashcardsCount}>
               {set.flashcardsCount} {getCardsCountLabel(set.flashcardsCount)}
             </span>
-            <span className="created-at">
+            <span className={styles.createdAt}>
               {formatLocalDate(set.createdAt, { withTime: false })}
             </span>
           </footer>

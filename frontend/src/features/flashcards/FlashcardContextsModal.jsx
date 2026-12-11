@@ -8,7 +8,7 @@ import PronounceButton from "../../components/ui/PronounceButton";
 import Loader from "../../components/ui/Loader";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 import api from "../../api/client";
-import "./FlashcardContextsModal.scss";
+import styles from "./FlashcardContextsModal.module.scss";
 
 export default function FlashcardContextsModal({
   isOpen,
@@ -92,9 +92,13 @@ export default function FlashcardContextsModal({
   return (
     <>
       <Modal isOpen={isOpen} onClose={onClose} showCloseButton={true}>
-        <div className="contexts-wrapper">
+        <div className={styles.wrapper}>
           {isSetMine && (
-            <button className="add-new-button" onClick={handleAddClick}>
+            <button
+              className={styles.addButton}
+              aria-label="Додати контекст"
+              onClick={handleAddClick}
+            >
               <Plus size={24} />
             </button>
           )}
@@ -104,10 +108,10 @@ export default function FlashcardContextsModal({
           ) : isEmpty ? (
             <p>Не вдалося знайти або згенерувати контексти. Додайте новий.</p>
           ) : (
-            <div className="contexts-scroll-container">
+            <div className={styles.scrollContainer}>
               {sortedData.map((context) => (
-                <div key={context.id} className="context-block">
-                  <div className="context-block-top-panel">
+                <div key={context.id} className={styles.contextBlock}>
+                  <div className={styles.topPanel}>
                     {/* we get html string in response from backend (only <strong> tag allowed) */}
                     <div
                       dangerouslySetInnerHTML={{ __html: context.sentence }}
@@ -131,7 +135,7 @@ export default function FlashcardContextsModal({
                     )}
                   </div>
                   {!context.isGenerated && isSetMine && (
-                    <div className="actions">
+                    <div className={styles.actions}>
                       <button
                         aria-label="Редагувати"
                         onClick={() => handleEditClick(context)}

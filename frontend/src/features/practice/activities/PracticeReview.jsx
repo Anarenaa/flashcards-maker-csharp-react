@@ -1,5 +1,5 @@
-import "./PracticeReview.scss";
 import PronounceButton from "../../../components/ui/PronounceButton";
+import styles from "./PracticeReview.module.scss";
 
 export default function PracticeReview({
   card,
@@ -9,12 +9,12 @@ export default function PracticeReview({
 }) {
   return (
     <div
-      className={`flashcard ${isFlipped ? "is-flipped" : ""}`}
+      className={`${styles.flashcard} ${isFlipped ? styles.isFlipped : ""}`}
       onClick={onFlip}
     >
-      <div className="card-face card-front">
-        <div className="term-container">
-          <div className="term-text">{card.term}</div>
+      <div className={styles.cardFace}>
+        <div className={styles.termContainer}>
+          <div className={styles.termText}>{card.term}</div>
           <PronounceButton
             word={card.term}
             lang={isReversed ? card.toLang : card.fromLang}
@@ -22,8 +22,8 @@ export default function PracticeReview({
           />
         </div>
       </div>
-      <div className="card-face card-back">
-        <div className="def-text">{card.definition}</div>
+      <div className={`${styles.cardFace} ${styles.cardBack}`}>
+        <div className={styles.defText}>{card.definition}</div>
       </div>
     </div>
   );

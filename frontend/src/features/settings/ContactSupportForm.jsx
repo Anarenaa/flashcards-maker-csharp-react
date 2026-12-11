@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Modal } from "../../components/ui/Modal";
 import { handleServerErrors } from "../../utils/formHandlers";
-import "./ContactSupportForm.scss";
+import styles from "./ContactSupportForm.module.scss";
 import { useMutation } from "@tanstack/react-query";
 import api from "../../api/client";
 import toast from "react-hot-toast";
@@ -63,10 +63,10 @@ export default function ContactSupportForm({ isOpen, onClose }) {
       size="sm"
     >
       <div className="top-panel">
-        <h2 className="title">Лист до тех. підтримки</h2>
+        <h2 className={styles.title}>Лист до тех. підтримки</h2>
       </div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="email-to-support-form">
+      <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
         <div className="form-field">
           <input
             type="text"

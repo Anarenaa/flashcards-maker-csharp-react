@@ -1,12 +1,12 @@
-import "./PageSizeSelector.scss";
+import styles from "./PageSizeSelector.module.scss";
 
 export default function PageSizeSelector({ pagination, options, onChange }) {
   return (
-    <div className="page-size-selector">
-      <span className="page-size-selector__label">Показувати:</span>
+    <div className={styles.selector}>
+      <span className={styles.label}>Показувати:</span>
 
       <select
-        className="page-size-selector__mobile sort-select"
+        className={`${styles.mobile} ${styles.sortSelect}`}
         value={pagination.pageSize}
         onChange={(e) =>
           onChange(e.target.value === "all" ? "all" : Number(e.target.value))
@@ -18,12 +18,12 @@ export default function PageSizeSelector({ pagination, options, onChange }) {
           </option>
         ))}
       </select>
-      <div className="page-size-selector__desktop">
+      <div className={styles.desktop}>
         {options.map((opt) => (
           <button
             key={opt}
             type="button"
-            className={`page-size-selector__option ${pagination.pageSize === opt ? "active" : ""}`}
+            className={`${styles.option} ${pagination.pageSize === opt ? styles.active : ""}`}
             onClick={() => onChange(opt)}
           >
             {opt === "all" ? "Усі" : opt}
@@ -31,7 +31,7 @@ export default function PageSizeSelector({ pagination, options, onChange }) {
         ))}
       </div>
 
-      <div className="pagination-counter">
+      <div className={styles.counter}>
         {`${pagination.startItem}–${pagination.endItem} з ${pagination.totalItems}`}
       </div>
     </div>

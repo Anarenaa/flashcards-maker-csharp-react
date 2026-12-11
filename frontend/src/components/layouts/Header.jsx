@@ -3,7 +3,7 @@ import { NavLink, useLocation } from "react-router";
 import { Menu, X } from "lucide-react";
 import DefaultAvatar from "../../features/profile/DefaultAvatar";
 import api from "../../api/client";
-import "./Header.scss";
+import styles from "./Header.module.scss";
 
 export default function Header({ currentUser, isTheOnlyUserMode }) {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -37,44 +37,51 @@ export default function Header({ currentUser, isTheOnlyUserMode }) {
   };
 
   function handleHamburgerMenuToggle() {
-    setIsHamburgerMenuActive(!isHamburgerMenuActive);
+    setIsHamburgerMenuActive((prev) => !prev);
   }
+
+  const getLinkClassName = ({ isActive }, extraClass = "") =>
+    `${styles.link} ${extraClass} ${isActive ? styles.active : ""}`.trim();
 
   return (
     <header
-      className={`header ${isHamburgerMenuActive ? "header--open" : ""} ${isScrolled ? "header--scrolled" : ""}`}
+      data-open={isHamburgerMenuActive ? "true" : "false"}
+      className={`${styles.header} ${isHamburgerMenuActive ? styles.open : ""} ${isScrolled ? styles.scrolled : ""}`}
     >
-      <div className="header__flex-container">
-        <h1 className="header__title">Flashcards Maker</h1>
+      <div className={styles.flexContainer}>
+        <h1 className={styles.title}>Flashcards Maker</h1>
         <button
-          className={`header__hamburger-menu ${isHamburgerMenuActive ? "active" : ""}`}
+          type="button"
+          aria-label={isHamburgerMenuActive ? "Закрити меню" : "Відкрити меню"}
+          aria-expanded={isHamburgerMenuActive}
+          className={styles.hamburgerMenu}
           onClick={handleHamburgerMenuToggle}
         >
           {isHamburgerMenuActive ? <X /> : <Menu />}
         </button>
       </div>
-      <div className="header__line"></div>
-      <nav className="header__nav">
-        <ul className="header__menu-list">
+      <div className={styles.line}></div>
+      <nav className={styles.nav}>
+        <ul className={styles.menuList}>
           {currentUser?.roles?.includes("Admin") && (
             <>
-              <li className="header__nav-btn">
-                <NavLink to="/admin/complaints" className="header__link">
+              <li className={styles.navBtn}>
+                <NavLink to="/admin/complaints" className={getLinkClassName}>
                   Скарги
                 </NavLink>
               </li>
-              <li className="header__nav-btn">
-                <NavLink to="/admin/users" className="header__link">
+              <li className={styles.navBtn}>
+                <NavLink to="/admin/users" className={getLinkClassName}>
                   Користувачі
                 </NavLink>
               </li>
-              <li className="header__nav-btn">
-                <NavLink to="/admin/categories" className="header__link">
+              <li className={styles.navBtn}>
+                <NavLink to="/admin/categories" className={getLinkClassName}>
                   Категорії
                 </NavLink>
               </li>
-              <li className="header__nav-btn">
-                <NavLink to="/admin/settings" className="header__link">
+              <li className={styles.navBtn}>
+                <NavLink to="/admin/settings" className={getLinkClassName}>
                   Налаштування
                 </NavLink>
               </li>
@@ -84,29 +91,26 @@ export default function Header({ currentUser, isTheOnlyUserMode }) {
           {currentUser?.roles?.includes("User") && (
             <>
               {!isTheOnlyUserMode && (
-                <li className="header__nav-btn">
-                  <NavLink to="/main" className="header__link">
+                <li className={styles.navBtn}>
+                  <NavLink to="/main" className={getLinkClassName}>
                     Головна
                   </NavLink>
                 </li>
               )}
 
-              <li className="header__nav-btn">
-                <NavLink to="/my-sets" className="header__link">
+              <li className={styles.navBtn}>
+                <NavLink to="/my-sets" className={getLinkClassName}>
                   {isTheOnlyUserMode ? "Сети" : "Мої сети"}
                 </NavLink>
               </li>
-              {/* <li className="header__nav-btn">
-                <NavLink to="/my-collections" className="header__link">
-                  Мої колекції
-                </NavLink>
-              </li> */}
-              <li className="header__nav-btn">
+              <li className={styles.navBtn}>
                 <NavLink
                   to="/my-profile"
-                  className="header__link header__link--profile"
+                  className={(navState) =>
+                    getLinkClassName(navState, styles.linkProfile)
+                  }
                 >
-                  <div className="header__nav-avatar-mini">
+                  <div className={styles.avatarMini}>
                     {currentUser?.avatarUrl ? (
                       <img src={currentUser?.avatarUrl} alt="Avatar" />
                     ) : (
@@ -116,8 +120,8 @@ export default function Header({ currentUser, isTheOnlyUserMode }) {
                   Профіль
                 </NavLink>
               </li>
-              <li className="header__nav-btn">
-                <NavLink to="/settings" className="header__link">
+              <li className={styles.navBtn}>
+                <NavLink to="/settings" className={getLinkClassName}>
                   Налаштування
                 </NavLink>
               </li>
@@ -126,7 +130,7 @@ export default function Header({ currentUser, isTheOnlyUserMode }) {
         </ul>
 
         {currentUser && (
-          <form className="header__logout-form" onSubmit={handleLogout}>
+          <form className={styles.logoutForm} onSubmit={handleLogout}>
             <button type="submit" className="danger-button">
               Вийти
             </button>

@@ -7,7 +7,7 @@ it("should render with basic props (id and checkbox)", () => {
   const checkbox = container.querySelector("#test-toggle");
   expect(checkbox).toBeInTheDocument();
   expect(checkbox).toHaveAttribute("type", "checkbox");
-  expect(container.querySelector(".toggle-slider")).toBeInTheDocument();
+  expect(container.querySelector("label")).toBeInTheDocument();
 });
 
 it("should correctly set the checked state", () => {
@@ -37,7 +37,6 @@ it("should render label on the left when labelPosition='left'", () => {
 
   const labelElement = screen.getByText("Test label");
   expect(labelElement).toBeInTheDocument();
-  expect(labelElement).toHaveClass("toggle-label");
 });
 
 it("should render label on the right by default", () => {
@@ -45,7 +44,6 @@ it("should render label on the right by default", () => {
 
   const labelElement = screen.getByText("Right label");
   expect(labelElement).toBeInTheDocument();
-  expect(labelElement).toHaveClass("toggle-label");
 });
 
 it("should apply a custom class to the wrapper", () => {
@@ -53,7 +51,7 @@ it("should apply a custom class to the wrapper", () => {
     <ToggleSwitch id="custom-class" className="my-custom-wrapper" />,
   );
 
-  const wrapper = container.querySelector(".toggle-switch");
+  const wrapper = container.querySelector("label");
   expect(wrapper).toHaveClass("my-custom-wrapper");
 });
 
