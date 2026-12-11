@@ -1,0 +1,225 @@
+@use "../../styles/breakpoints" as *;
+
+.profileContainer {
+  position: relative;
+  margin-top: var(--space-6);
+}
+
+.profileForm {
+  position: relative;
+  margin-bottom: var(--space-10);
+
+  .profileHeader {
+    display: flex;
+    align-items: center;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    padding: var(--space-10);
+    border-radius: var(--radius-xl);
+    position: relative;
+    gap: var(--space-10);
+
+    @include respond-max($bp-sm) {
+      flex-direction: column;
+    }
+  }
+
+  .profileSaveBtn {
+    position: absolute;
+    top: var(--space-8);
+    right: var(--space-8);
+    background: var(--color-text);
+    color: var(--color-text-inverse);
+    padding: var(--space-4) 1.8rem;
+    border-radius: var(--radius-md);
+    font-weight: var(--font-weight-bold);
+    box-shadow: 0 0.625rem 1.875rem color-mix(in srgb, #000000 50%, transparent);
+    z-index: var(--z-dropdown);
+    transition: var(--transition-base);
+
+    @include hover-pointer {
+      &:hover {
+        transform: scale(1.05);
+      }
+    }
+
+    @include respond-max($bp-sm) {
+      position: static;
+      width: 100%;
+      margin-top: var(--space-2);
+    }
+  }
+}
+
+.avatarSection {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+
+  .avatarWrapper {
+    position: relative;
+    cursor: pointer;
+    transition: var(--transition-base);
+
+    @include respond-max($bp-sm) {
+      pointer-events: none;
+      cursor: default;
+    }
+
+    &:hover .avatarOverlayDesktop {
+      opacity: 1;
+    }
+  }
+
+  .profileAvatar {
+    width: 9.375rem;
+    height: 9.375rem;
+    border-radius: 50%;
+    background: var(--color-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 2px solid var(--color-border);
+    color: var(--color-text-inverse);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .avatarOverlay {
+    text-transform: uppercase;
+    font-weight: var(--font-weight-bold);
+  }
+
+  .avatarOverlayDesktop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: color-mix(in srgb, #000000 50%, transparent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: var(--transition-base);
+    color: var(--color-text);
+    font-size: 0.8rem;
+
+    @include respond-max($bp-sm) {
+      display: none;
+    }
+  }
+
+  .avatarOverlayMobile {
+    color: var(--color-text);
+    font-size: var(--font-size-lg);
+
+    @include respond-min(601px) {
+      display: none;
+    }
+  }
+
+  .avatarRemoveBtn {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: var(--color-danger);
+    color: var(--color-text);
+    border-radius: 50%;
+    width: var(--space-8);
+    height: var(--space-8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0.125rem 0.3125rem
+      color-mix(in srgb, #000000 20%, transparent);
+    transition: 0.2s ease;
+    z-index: var(--z-raised);
+
+    @include hover-pointer {
+      &:hover {
+        transform: scale(1.1);
+      }
+    }
+  }
+}
+
+.profileMainInfo {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+
+  tr {
+    display: flex;
+    align-items: baseline;
+  }
+}
+
+.label {
+  opacity: 0.6;
+  min-width: 6.25rem;
+}
+
+.infoValue {
+  line-height: 1.3rem;
+}
+
+.infoValueEmail {
+  font-size: 1.1rem;
+  opacity: 0.8;
+}
+
+.infoValueDate {
+  font-size: var(--font-size-base);
+  opacity: 0.6;
+}
+
+.infoValueClickable {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.75rem;
+  word-break: break-all;
+  color: var(--color-text);
+  cursor: pointer;
+  border-bottom: 2px dashed var(--color-text-muted);
+  transition: 0.2s;
+
+  @include hover-pointer {
+    &:hover {
+      border-bottom-color: var(--color-text);
+      color: var(--color-text);
+    }
+  }
+}
+
+.inlineInputContainer {
+  width: 100%;
+  max-width: 300px;
+}
+
+.inlineInput {
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  border-bottom: 2px solid var(--color-text);
+  color: var(--color-text);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
+  padding: 0;
+}
+
+.errorMessage {
+  color: var(--color-danger);
+  display: block;
+  font-size: 0.8rem;
+  margin-top: 5px;
+}

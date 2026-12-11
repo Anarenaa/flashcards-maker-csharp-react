@@ -1,0 +1,177 @@
+@use "../../../styles/breakpoints" as *;
+
+.centerContainer {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100vh;
+}
+
+.userProfilePage {
+  margin: var(--space-8) auto;
+  padding: var(--space-2);
+  width: 100%;
+  max-width: 1200px;
+
+  &.errorState {
+    max-width: 450px;
+    margin: var(--space-8) auto;
+    text-align: center;
+
+    p {
+      font-weight: var(--font-weight-medium);
+      font-size: var(--font-size-lg);
+      margin-bottom: var(--space-4);
+    }
+  }
+
+  .backLink {
+    color: var(--color-text);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    opacity: 0.7;
+    font-size: var(--font-size-md);
+    transition:
+      opacity var(--transition-base),
+      transform var(--transition-base);
+
+    @include hover-pointer {
+      &:hover {
+        opacity: 1;
+        transform: translateX(-5px);
+      }
+    }
+  }
+
+  .privatePlaceholder {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-medium);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: var(--space-2);
+    background-color: var(--color-danger-soft);
+    border: 1px solid var(--color-danger);
+    color: var(--color-danger);
+    padding: 4rem var(--space-5);
+    margin: var(--space-4) 0 var(--space-6);
+  }
+
+  .profileHeader {
+    display: flex;
+    align-items: center;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    padding: var(--space-10);
+    margin: var(--space-4) 0 var(--space-6);
+    border-radius: var(--radius-xl);
+    position: relative;
+    gap: var(--space-10);
+
+    @include respond-max($bp-sm) {
+      flex-direction: column;
+    }
+  }
+
+  .avatarSection {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .profileAvatar {
+    width: 9.375rem;
+    height: 9.375rem;
+    border-radius: 50%;
+    background: var(--color-text);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 2px solid var(--color-border);
+    color: var(--color-text-inverse);
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .profileMainInfo {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+
+    tr {
+      display: flex;
+      align-items: baseline;
+    }
+  }
+
+  .label {
+    opacity: 0.6;
+    min-width: 6.25rem;
+  }
+
+  .infoValue {
+    line-height: 1.3rem;
+  }
+
+  .infoValueEmail {
+    font-size: 1.1rem;
+    opacity: 0.8;
+  }
+
+  .infoValueDate {
+    font-size: var(--font-size-base);
+    opacity: 0.6;
+  }
+
+  .profileUserName {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    line-height: 1.75rem;
+    word-break: break-all;
+    color: var(--color-text);
+  }
+
+  .toSetsLink {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    padding: var(--space-6) var(--space-8);
+    margin-top: var(--space-6);
+    margin-bottom: var(--space-6);
+    border-radius: var(--radius-sm);
+
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text);
+
+    @include respond-max($bp-sm) {
+      font-size: 1.4rem;
+      padding: var(--space-6);
+    }
+
+    span {
+      font-size: 0.85rem;
+      padding: 0 var(--space-2);
+      opacity: 0.6;
+    }
+  }
+
+  .toSetsLinkLabel {
+    flex-grow: 1;
+    display: flex;
+    align-items: baseline;
+  }
+}

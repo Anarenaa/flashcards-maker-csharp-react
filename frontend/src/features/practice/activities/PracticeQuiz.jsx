@@ -1,0 +1,46 @@
+import PronounceButton from "../../../components/ui/PronounceButton";
+import styles from "./PracticeQuiz.module.scss";
+
+export default function PracticeQuiz({
+  card,
+  flashErrors,
+  onAnswer,
+  isReversed,
+}) {
+  const correct = card.definition;
+
+  return (
+    <div className={styles.flashcardStatic}>
+      <div className={styles.cardFaceStatic}>
+        <div className={styles.termContainer}>
+          <div className={styles.termText}>{card.term}</div>
+          <PronounceButton
+            word={card.term}
+            lang={isReversed ? card.toLang : card.fromLang}
+            size={32}
+          />
+        </div>
+        <div className={styles.quizOptions}>
+          {card.options.map((opt, idx) => {
+            const status = flashErrors[idx];
+            return (
+              <button
+                key={`${card.id}-${opt}-${idx}`}
+                className={`${styles.quizBtn} ${
+                  status === "correct"
+                    ? styles.quizCorrect
+                    : status === "wrong"
+                      ? styles.quizWrong
+                      : ""
+                }`}
+                onClick={() => onAnswer(opt === correct, idx)}
+              >
+                {opt}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,61 @@
+@use "../../styles/breakpoints" as *;
+
+.instructionText {
+  margin-bottom: var(--space-6);
+  font-size: var(--font-size-xl);
+  opacity: 0.6;
+  font-weight: var(--font-weight-normal);
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.reviewContainer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.navZone {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-8);
+  width: 118%;
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: var(--z-behind);
+
+  @include respond-max($bp-lg) {
+    position: static;
+    width: 100%;
+    transform: none;
+    justify-content: center;
+    z-index: var(--z-base);
+  }
+}
+
+.btnNavArrow {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: 2px solid var(--color-border-subtle);
+  font-size: var(--font-size-xl);
+  transition: var(--transition-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  &.transparent {
+    opacity: 0;
+    cursor: auto;
+
+    @include respond-max($bp-lg) {
+      opacity: 0.5;
+    }
+  }
+}

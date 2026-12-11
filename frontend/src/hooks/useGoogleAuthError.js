@@ -21,8 +21,9 @@ export function useGoogleAuthError(redirectPath, setErrors) {
     const newParams = new URLSearchParams(searchParams);
     newParams.delete("error");
     const searchStr = newParams.toString();
-    
-    navigate(`${redirectPath}${searchStr ? `?${searchStr}` : ""}`, { replace: true });
-    
+
+    navigate(`${redirectPath}${searchStr ? `?${searchStr}` : ""}`, {
+      replace: true,
+    });
   }, [searchParams, navigate, redirectPath, setErrors]);
 }

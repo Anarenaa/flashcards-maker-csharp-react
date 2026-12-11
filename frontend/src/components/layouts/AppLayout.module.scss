@@ -1,0 +1,20 @@
+@use "../../styles/breakpoints" as *;
+
+.container {
+  height: 100vh;
+}
+
+.contentArea {
+  padding: var(--space-8);
+  padding-left: 18.5rem;
+  padding-top: var(--space-5);
+
+  @include respond-max($bp-lg) {
+    padding-left: 17rem;
+  }
+
+  @include respond-max($bp-nav) {
+    padding: var(--space-5);
+    padding-top: 9rem;
+  }
+}

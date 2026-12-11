@@ -1,0 +1,72 @@
+import { render, fireEvent, waitFor, screen } from "@testing-library/react";
+import api from "../../../api/client";
+import PronounceButton from "../../../components/ui/PronounceButton";
+
+vi.mock("../../../utils/loadVoices", () => ({
+  loadVoices: vi.fn().mockResolvedValue([{ lang: "en-US" }]),
+}));
+
+const playMock = vi.fn().mockResolvedValue();
+
+beforeAll(() => {
+  global.SpeechSynthesisUtterance = vi.fn(function () {});
+  global.window.speechSynthesis = {
+    cancel: vi.fn(),
+    speak: vi.fn(),
+  };
+  global.Audio = vi.fn(function () {
+    return {
+      play: playMock,
+    };
+  });
+  global.URL.createObjectURL = vi.fn().mockReturnValue("blob:test-audio-url");
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  playMock.mockClear();
+});
+
+it("should render pronunciation button with Volume icon", () => {
+  render(<PronounceButton word="hello" lang="en" />);
+  expect(
+    screen.getByRole("button", { name: "Прослухати вимову" }),
+  ).toBeInTheDocument();
+});
+
+it("should use browser speech synthesis when language is supported", async () => {
+  render(<PronounceButton word="hello" lang="en" />);
+  const btn = screen.getByRole("button", { name: "Прослухати вимову" });
+
+  await waitFor(() => {
+    expect(btn).not.toHaveAttribute("title");
+  });
+
+  fireEvent.click(btn);
+
+  expect(window.speechSynthesis.speak).toHaveBeenCalled();
+});
+
+it("should fallback to backend TTS when language is not supported", async () => {
+  const postSpy = vi.spyOn(api, "post").mockResolvedValue({
+    data: new Blob(["mock-audio"], { type: "audio/mpeg" }),
+  });
+
+  render(<PronounceButton word="привіт" lang="uk" />);
+  const btn = screen.getByRole("button", { name: "Прослухати вимову" });
+
+  await waitFor(() => {
+    expect(btn).toHaveAttribute("title");
+  });
+
+  fireEvent.click(btn);
+
+  await waitFor(() => {
+    expect(postSpy).toHaveBeenCalledWith(
+      "/tts",
+      { text: "привіт", language: "uk" },
+      { responseType: "blob" },
+    );
+    expect(playMock).toHaveBeenCalled();
+  });
+});

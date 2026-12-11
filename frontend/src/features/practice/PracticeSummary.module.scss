@@ -1,0 +1,36 @@
+.btnRetry {
+  background: var(--color-danger);
+}
+
+.summaryCard {
+  background: var(--color-surface);
+  padding: 60px 40px;
+  border-radius: var(--space-8);
+
+  h2 {
+    font-weight: var(--font-weight-bold);
+    font-size: 1.75rem;
+    margin-bottom: var(--space-4);
+  }
+}
+
+.summaryIcon {
+  font-size: 60px;
+  margin-bottom: var(--space-6);
+}
+
+.summaryDesc {
+  opacity: 0.7;
+  margin-bottom: var(--space-4);
+  color: var(--color-text);
+}
+
+.summaryActions {
+  margin: var(--space-8) auto 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  align-items: center;
+  width: 100%;
+  max-width: 350px;
+}

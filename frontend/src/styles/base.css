@@ -1,0 +1,193 @@
+body {
+  background: var(--color-bg);
+  font-family: var(--font-family-base);
+  color: var(--color-text);
+}
+
+input,
+textarea {
+  width: 100%;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+  padding: 0.7rem;
+  border-radius: var(--radius-md);
+  transition: var(--transition-base);
+}
+
+textarea {
+  resize: vertical;
+  field-sizing: content;
+  min-height: 80px;
+}
+
+input:focus,
+textarea:focus {
+  border-color: var(--color-border-focus);
+  outline: none;
+}
+
+input[readonly],
+textarea[readonly] {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+input.error-input,
+textarea.error-input {
+  border-color: var(--color-danger);
+}
+
+.text-danger {
+  color: var(--color-danger);
+  font-size: var(--font-size-xs);
+  display: block;
+  text-align: left;
+}
+
+.primary-button {
+  width: 100%;
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  padding: 0.8rem var(--space-8);
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-bold);
+  margin-top: 0.6rem;
+  transition: var(--transition-base);
+  font-size: var(--font-size-base);
+  border: none;
+}
+
+.primary-button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .primary-button:hover:not(:disabled) {
+    background: var(--color-text);
+    color: var(--color-text-inverse);
+    transform: translateY(-2px);
+  }
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  transition: border-color var(--transition-base);
+  color: var(--color-text);
+  padding: 0.7rem var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-md);
+  white-space: nowrap;
+}
+
+.btn-secondary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--color-border-focus);
+  }
+}
+
+.gradient-button {
+  background: var(--color-gradient-primary);
+  color: var(--color-text);
+  border: none;
+  padding: 18px 35px;
+  border-radius: var(--radius-xl);
+  font-weight: var(--font-weight-extrabold);
+  text-transform: uppercase;
+  transition: var(--transition-base);
+  width: 100%;
+}
+
+@media (min-width: 1024px) {
+  .flex-center-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+}
+
+.danger-button {
+  width: 100%;
+  background-color: var(--color-danger-soft);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 30%, transparent);
+  color: color-mix(in srgb, var(--color-danger) 85%, var(--color-text));
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  transition: all var(--transition-base);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .danger-button:hover {
+    background-color: color-mix(in srgb, var(--color-danger) 25%, transparent);
+    border-color: var(--color-danger);
+  }
+}
+
+.toast-error {
+  background-color: var(--color-text);
+  padding: 0.875rem var(--space-4);
+  box-shadow: var(--shadow-md);
+  font-weight: var(--font-weight-medium);
+}
+
+.icon {
+  color: var(--color-text);
+  cursor: pointer;
+  background: transparent;
+  padding-top: var(--space-1);
+}
+
+.top-panel {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.3rem;
+  gap: var(--space-2);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+  flex-grow: 1;
+}
+
+.form-field label {
+  font-size: 0.9rem;
+}
+
+.spinner-icon {
+  animation: spin 1s linear infinite;
+  color: var(--color-text);
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -2,32 +2,31 @@ import { useState, useEffect } from "react";
 import { Route, Routes, useNavigate } from "react-router";
 import { Toaster } from "react-hot-toast";
 import { useQuery } from "@tanstack/react-query";
-import api from "./services/api";
-import Loader from "./components/Shared/Loader";
-import Layout from "./components/Layouts/Layout";
+import api from "./api/client";
+import Loader from "./components/ui/Loader";
+import AppLayout from "./components/layouts/AppLayout";
 import HomePage from "./pages/HomePage";
-import RegisterPage from "./pages/Auth/RegisterPage";
-import LoginPage from "./pages/Auth/LoginPage";
-import MainPage from "./pages/UserPanel/MainPage";
-import MySetsPage from "./pages/UserPanel/MySetsPage";
-import MyCollectionsPage from "./pages/UserPanel/MyCollectionsPage";
-import MyProfilePage from "./pages/UserPanel/MyProfilePage";
+import RegisterPage from "./pages/auth/RegisterPage";
+import LoginPage from "./pages/auth/LoginPage";
+import ExploreSetsPage from "./pages/user/ExploreSetsPage";
+import MySetsPage from "./pages/user/MySetsPage";
+import MyProfilePage from "./pages/user/MyProfilePage";
 import SettingsPage from "./pages/SettingsPage";
-import VerifyEmailPage from "./pages/Auth/ResetPassword/VerifyEmailPage";
-import EmailSentPage from "./pages/Auth/ResetPassword/EmailSentPage";
-import ChangePassword from "./pages/Auth/ResetPassword/ChangePassword";
-import SetDetailsPage from "./pages/UserPanel/Sets/SetDetailsPage";
-import MySetDetailsPage from "./pages/UserPanel/Sets/MySetDetailsPage";
-import PracticeMapPage from "./pages/UserPanel/Practice/PracticeMapPage";
-import PracticeTestPage from "./pages/UserPanel/Practice/PracticeTestPage";
-import UserProfilePage from "./pages/UserPanel/UserProfile/UserProfilePage";
-import UserSetsPage from "./pages/UserPanel/UserProfile/UserSetsPage";
+import VerifyEmailPage from "./pages/auth/reset-password/VerifyEmailPage";
+import EmailSentPage from "./pages/auth/reset-password/EmailSentPage";
+import ChangePasswordPage from "./pages/auth/reset-password/ChangePasswordPage";
+import SetDetailsPage from "./pages/user/sets/SetDetailsPage";
+import MySetDetailsPage from "./pages/user/sets/MySetDetailsPage";
+import PracticeMapPage from "./pages/user/practice/PracticeMapPage";
+import PracticeTestPage from "./pages/user/practice/PracticeTestPage";
+import UserProfilePage from "./pages/user/profile/UserProfilePage";
+import UserSetsPage from "./pages/user/profile/UserSetsPage";
 
 function App() {
   const [isAuth, setIsAuth] = useState(null);
   const [isTheOnlyUserMode, setIsTheOnlyUserMode] = useState(() => {
     const saved = localStorage.getItem("isTheOnlyUserMode");
-     if (saved === null) {
+    if (saved === null) {
       localStorage.setItem("isTheOnlyUserMode", "false");
       return false;
     }
@@ -53,17 +52,16 @@ function App() {
         const res = await api.get("/auth/me", { skipErrorToast: true });
         setIsAuth(res.data);
 
-        // redirect authenticated users from the root path to /main so the browser URL matches the page
         if (window.location.pathname === "/") {
           navigate("/main", { replace: true });
         }
-      } catch (error) {
+      } catch {
         setIsAuth(false);
       }
     };
 
     checkUser();
-  }, []);
+  }, [navigate]);
 
   if (isAuth === null || (isAuth === true && isUserLoading)) {
     return (
@@ -79,20 +77,26 @@ function App() {
     <>
       <Toaster position="top-right" reverseOrder={false} />
       <Routes>
-        <Route path="/" element={isAuth ? <MainPage /> : <HomePage />} />
+        <Route path="/" element={isAuth ? <ExploreSetsPage /> : <HomePage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="login" element={<LoginPage />} />
         <Route path="verify-email" element={<VerifyEmailPage />} />
         <Route path="email-sent" element={<EmailSentPage />} />
-        <Route path="change-password" element={<ChangePassword />} />
+        <Route path="change-password" element={<ChangePasswordPage />} />
 
         <Route
           element={
-            <Layout currentUser={user} isTheOnlyUserMode={isTheOnlyUserMode} />
+            <AppLayout
+              currentUser={user}
+              isTheOnlyUserMode={isTheOnlyUserMode}
+            />
           }
         >
-          <Route path="main" element={<MainPage />} />
-          <Route path="my-sets" element={<MySetsPage isTheOnlyUserMode={isTheOnlyUserMode} />} />
+          <Route path="main" element={<ExploreSetsPage />} />
+          <Route
+            path="my-sets"
+            element={<MySetsPage isTheOnlyUserMode={isTheOnlyUserMode} />}
+          />
           {
             //<Route path="my-collections" element={<MyCollectionsPage />} />
           }
@@ -102,7 +106,13 @@ function App() {
           />
           <Route
             path="settings"
-            element={<SettingsPage isPublic={user?.isPublic} isTheOnlyUserMode={isTheOnlyUserMode} onToggleTheOnlyUserMode={handleToggleTheOnlyUserMode} />}
+            element={
+              <SettingsPage
+                isPublic={user?.isPublic}
+                isTheOnlyUserMode={isTheOnlyUserMode}
+                onToggleTheOnlyUserMode={handleToggleTheOnlyUserMode}
+              />
+            }
           />
         </Route>
 

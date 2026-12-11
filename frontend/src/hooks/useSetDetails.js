@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import api from "../services/api";
+import api from "../api/client";
 import { useFlashcards } from "./useFlashcards";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 15, 20, 25, "all"];
@@ -19,7 +19,9 @@ export function useSetDetails(endpoint, setId, initialPage, initialPageSize) {
     isLoading: isCardsLoading,
     isFetching,
     pagination,
-  } = useFlashcards(setId, page, pageSize, setInfo?.flashcardsCount, { keepPrevious: true });
+  } = useFlashcards(setId, page, pageSize, setInfo?.flashcardsCount, {
+    keepPrevious: true,
+  });
 
   const changePageSize = useCallback((value) => {
     setPageSize(value);

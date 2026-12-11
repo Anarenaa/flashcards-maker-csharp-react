@@ -1,0 +1,104 @@
+@use "../../styles/breakpoints" as *;
+
+.backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--color-bg-backdrop);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: var(--z-modal);
+}
+
+.content {
+  background: var(--color-bg-deep);
+  padding: var(--space-12) var(--space-6) var(--space-8);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-strong);
+  min-height: 40vh;
+  max-height: 95vh;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  animation: fadeIn var(--transition-slow);
+  overflow: auto;
+
+  &.centered {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+
+  &.sm {
+    width: 35vw;
+    max-width: 35vw;
+
+    @include respond-max($bp-lg) {
+      width: 55vw;
+      max-width: 55vw;
+    }
+
+    @include respond-max($bp-md) {
+      width: 80vw;
+      max-width: 80vw;
+    }
+
+    @include respond-max($bp-xs) {
+      width: 95vw;
+      max-width: 95vw;
+    }
+  }
+
+  &.md {
+    width: 50vw;
+    max-width: 60vw;
+
+    @include respond-max($bp-lg) {
+      width: 75vw;
+      max-width: 75vw;
+    }
+
+    @include respond-max($bp-md) {
+      width: 90vw;
+      max-width: 90vw;
+    }
+  }
+
+  &.lg {
+    width: 65vw;
+    max-width: 75vw;
+
+    @include respond-max($bp-lg) {
+      width: 85vw;
+      max-width: 85vw;
+    }
+
+    @include respond-max($bp-md) {
+      width: 95vw;
+      max-width: 95vw;
+    }
+  }
+}
+
+.closeBtn {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-6);
+  color: var(--color-border-strong);
+  background: transparent;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

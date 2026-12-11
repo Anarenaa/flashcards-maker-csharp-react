@@ -1,0 +1,39 @@
+@use "../practiceShared" as *;
+
+.termContainer {
+  @include term-container;
+}
+
+.termText {
+  @include term-text;
+}
+
+.defText {
+  font-size: var(--font-size-xl);
+  color: var(--color-text);
+  line-height: 1.4;
+}
+
+.flashcard {
+  @include flashcard-base;
+  cursor: pointer;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+
+  &.isFlipped {
+    transform: rotateY(180deg);
+  }
+}
+
+.cardFace {
+  @include card-face-base;
+  position: absolute;
+  backface-visibility: hidden;
+  backdrop-filter: blur(20px);
+}
+
+.cardBack {
+  transform: rotateY(180deg);
+  background: var(--color-surface);
+}

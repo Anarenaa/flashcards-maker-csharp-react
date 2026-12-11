@@ -1,0 +1,39 @@
+import styles from "./PageSizeSelector.module.scss";
+
+export default function PageSizeSelector({ pagination, options, onChange }) {
+  return (
+    <div className={styles.selector}>
+      <span className={styles.label}>Показувати:</span>
+
+      <select
+        className={`${styles.mobile} ${styles.sortSelect}`}
+        value={pagination.pageSize}
+        onChange={(e) =>
+          onChange(e.target.value === "all" ? "all" : Number(e.target.value))
+        }
+      >
+        {options.map((opt) => (
+          <option key={opt} value={opt}>
+            {opt === "all" ? "Усі" : opt}
+          </option>
+        ))}
+      </select>
+      <div className={styles.desktop}>
+        {options.map((opt) => (
+          <button
+            key={opt}
+            type="button"
+            className={`${styles.option} ${pagination.pageSize === opt ? styles.active : ""}`}
+            onClick={() => onChange(opt)}
+          >
+            {opt === "all" ? "Усі" : opt}
+          </button>
+        ))}
+      </div>
+
+      <div className={styles.counter}>
+        {`${pagination.startItem}–${pagination.endItem} з ${pagination.totalItems}`}
+      </div>
+    </div>
+  );
+}

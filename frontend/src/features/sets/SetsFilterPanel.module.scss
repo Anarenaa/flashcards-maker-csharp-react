@@ -1,0 +1,167 @@
+@use "../../styles/breakpoints" as *;
+
+.tabs {
+  display: flex;
+  gap: 2.25rem;
+  border-bottom: 1px solid var(--color-border-subtle);
+  margin-bottom: var(--space-6);
+
+  @include respond-max(629px) {
+    justify-content: space-between;
+    gap: var(--space-2);
+  }
+}
+
+.tabItem {
+  color: var(--color-text);
+  opacity: 0.4;
+  font-weight: var(--font-weight-semibold);
+  padding: var(--space-4) 0;
+  font-size: var(--font-size-md);
+  position: relative;
+  transition: opacity var(--transition-base);
+
+  @include hover-pointer {
+    &:hover {
+      opacity: 1;
+    }
+  }
+
+  &.active {
+    opacity: 1;
+  }
+
+  &.active::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--color-text);
+    box-shadow: 0 -2px 12px var(--color-text);
+  }
+}
+
+.searchContainer {
+  margin-bottom: 1.875rem;
+  background-color: var(--color-surface);
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+}
+
+.searchBarForm {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.searchRowTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+
+  @include respond-max($bp-md) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.searchInputContainer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-grow: 1;
+
+  input {
+    background: var(--color-bg);
+    border: 1px solid var(--color-border-strong);
+    color: var(--color-text);
+    padding: 12px 45px 12px 15px;
+    border-radius: var(--radius-sm);
+    outline: none;
+    width: 100%;
+    font-size: var(--font-size-md);
+
+    &:focus {
+      border-color: var(--color-border-focus);
+    }
+  }
+}
+
+.searchClearIcon {
+  background: transparent;
+  border: none;
+  color: var(--color-text);
+  opacity: 0.5;
+  cursor: pointer;
+  position: absolute;
+  right: 12px;
+  transition: opacity 0.2s;
+
+  @include hover-pointer {
+    &:hover {
+      opacity: 0.9;
+    }
+  }
+}
+
+.topPaginationCounter {
+  color: var(--color-text);
+  font-size: var(--font-size-base);
+  opacity: 0.85;
+  white-space: nowrap;
+
+  @include respond-max($bp-md) {
+    order: -1;
+    text-align: center;
+    opacity: 1;
+    border-top: 1px solid var(--color-border-strong);
+    border-bottom: 1px solid var(--color-border-strong);
+    padding: var(--space-4) 0;
+  }
+}
+
+.btnSearch {
+  background-color: var(--color-text);
+  opacity: 1;
+  color: var(--color-text-inverse);
+  border: none;
+  padding: 0 var(--space-8);
+  border-radius: var(--radius-sm);
+  font-weight: var(--font-weight-bold);
+  height: 2.85rem;
+  transition: opacity 0.2s;
+
+  &:hover {
+    opacity: 0.9;
+  }
+}
+
+.searchRowBottom {
+  display: flex;
+  gap: 15px;
+
+  @include respond-max(629px) {
+    flex-direction: column;
+  }
+}
+
+.sortSelect {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text);
+  padding: 0 35px 0 15px;
+  border-radius: var(--radius-sm);
+  outline: none;
+  cursor: pointer;
+  width: 100%;
+  height: 45px;
+  font-size: 0.9rem;
+  appearance: none;
+  background-image: url("data:image/svg+xml;charset=UTF-8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'></polyline></svg>");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 14px;
+}

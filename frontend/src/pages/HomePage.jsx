@@ -1,6 +1,11 @@
-import React, { useEffect, useRef } from 'react';
-import { Link } from 'react-router';
-import './HomePage.scss';
+import { useEffect, useRef } from "react";
+import { Link } from "react-router";
+import styles from "./HomePage.module.scss";
+
+const DECORATIVE_SQUARES = Array.from(
+  { length: 15 },
+  (_, n) => `square-${n + 1}`,
+);
 
 export default function HomePage() {
   const containerRef = useRef(null);
@@ -10,15 +15,17 @@ export default function HomePage() {
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
+            entry.target.classList.add(styles.visible);
           }
         });
       },
-      { threshold: 0.15 }
+      { threshold: 0.15 },
     );
 
     if (containerRef.current) {
-      const cards = containerRef.current.querySelectorAll('.feature-card');
+      const cards = containerRef.current.querySelectorAll(
+        `.${styles.featureCard}`,
+      );
       cards.forEach((card) => observer.observe(card));
     }
 
@@ -26,62 +33,66 @@ export default function HomePage() {
   }, []);
 
   return (
-    <div ref={containerRef} className="homepage-wrapper">
-
-      <div className="squares-wrapper">
-        {Array.from({ length: 15 }).map((_, i) => (
-          <div key={i} className="square"></div>
+    <div ref={containerRef} className={styles.homepageWrapper}>
+      <div className={styles.squaresWrapper}>
+        {DECORATIVE_SQUARES.map((squareId) => (
+          <div key={squareId} className={styles.square}></div>
         ))}
       </div>
 
-      <section className="hero-viewport">
-        <nav className="top-right-nav">
-          <Link to="/register" className="btn">Реєстрація</Link>
-          <a href="/login" className="btn">Увійти</a>
+      <section className={styles.heroViewport}>
+        <nav className={styles.topRightNav}>
+          <Link to="/register" className={styles.btn}>
+            Реєстрація
+          </Link>
+          <a href="/login" className={styles.btn}>
+            Увійти
+          </a>
         </nav>
 
-        <div className="hero-content">
+        <div className={styles.heroContent}>
           <h1>Flashcards Maker</h1>
           <p>Твій ідеальний простір для навчання</p>
-          <div className="scroll-down">
-            <a
-              href="#features"
-            >
-              Погортати вниз ↓
-            </a>
+          <div className={styles.scrollDown}>
+            <a href="#features">Погортати вниз ↓</a>
           </div>
         </div>
       </section>
 
-      <section id="features" className="features-container">
-        <div className="feature-card">
-          <div className="feature-info">
+      <section id="features" className={styles.featuresContainer}>
+        <div className={styles.featureCard}>
+          <div className={styles.featureInfo}>
             <h2>Глибоке занурення</h2>
-            <p>Опановуй нові знання без обмежень. Створюй унікальні тематичні сети карток вручну або генеруй їх за лічені секунди за допомогою ШІ — просто за описом теми чи завантаженим фото. Досліджуй чужі сети, додавай найкращі з них у власні колекції та закріплюй матеріал у зручному тренажері практики. Фокусуйся на головному — твоєму результаті навчання.</p>
+            <p>
+              Опановуй нові знання без обмежень. Створюй унікальні тематичні
+              сети карток вручну або генеруй їх за лічені секунди за допомогою
+              ШІ — просто за описом теми чи завантаженим фото. Досліджуй чужі
+              сети, додавай найкращі з них у власні колекції та закріплюй
+              матеріал у зручному тренажері практики. Фокусуйся на головному —
+              твоєму результаті навчання.
+            </p>
           </div>
-          <div className="feature-img-wrapper">
-            <img 
-              src="/images/HomePage/girl-tablet.png" 
-              alt="Навчання"
-            />
+          <div className={styles.featureImgWrapper}>
+            <img src="/images/HomePage/girl-tablet.png" alt="Навчання" />
           </div>
         </div>
 
-        <div className="feature-card">
-          <div className="feature-info">
+        <div className={styles.featureCard}>
+          <div className={styles.featureInfo}>
             <h2>Завжди під рукою</h2>
-            <p>Твої знання завжди у твоїй кишені. Вчися в метро, у черзі чи на прогулянці — додаток ідеально працює на смартфонах, планшетах та на інших пристроях за допомогою нашої адаптації.</p>
+            <p>
+              Твої знання завжди у твоїй кишені. Вчися в метро, у черзі чи на
+              прогулянці — додаток ідеально працює на смартфонах, планшетах та
+              на інших пристроях за допомогою нашої адаптації.
+            </p>
           </div>
-          <div className="feature-img-wrapper">
-            <img 
-              src="/images/HomePage/girl-phone.png" 
-              alt="Мобільність"
-            />
+          <div className={styles.featureImgWrapper}>
+            <img src="/images/HomePage/girl-phone.png" alt="Мобільність" />
           </div>
         </div>
       </section>
 
-      <footer className='footer'>
+      <footer className={styles.footer}>
         <p>&copy; 2026 Flashcards Maker. Створено для твого успіху.</p>
       </footer>
     </div>

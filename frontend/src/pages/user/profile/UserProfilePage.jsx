@@ -1,0 +1,135 @@
+import { NavLink, useNavigate, useParams } from "react-router";
+import { useQuery } from "@tanstack/react-query";
+import { formatLocalDate } from "../../../utils/formatLocalDate";
+import { ArrowRight, ChevronLeft, Lock } from "lucide-react";
+import api from "../../../api/client";
+import StatsGrid from "../../../features/profile/StatsGrid";
+import DefaultAvatar from "../../../features/profile/DefaultAvatar";
+import Loader from "../../../components/ui/Loader";
+import styles from "./UserProfilePage.module.scss";
+
+export default function UserProfilePage() {
+  const { id } = useParams();
+  const navigate = useNavigate();
+
+  const {
+    data: user,
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["user-data", id],
+    queryFn: () => api.get(`users/${id}`).then((res) => res.data),
+  });
+
+  if (isLoading) {
+    return <Loader scale={1.2} fullHeight={true} />;
+  }
+
+  if (isError) {
+    return (
+      <div className={`${styles.userProfilePage} ${styles.errorState}`}>
+        <p>Не вдалося завантажити сторінку користувача.</p>
+        <button className="primary-button" onClick={() => navigate("/main")}>
+          Повернутися назад
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className={user?.isPublic ? styles.centerContainer : ""}>
+      <div className={styles.userProfilePage}>
+        <NavLink to="/main" className={styles.backLink}>
+          <ChevronLeft size={18} />
+          На головну
+        </NavLink>
+
+        {user?.isPublic && (
+          <div className={styles.profileHeader}>
+            <div className={styles.avatarSection}>
+              <div className={styles.profileAvatar}>
+                {user?.avatarUrl ? (
+                  <img src={user?.avatarUrl} id="avatarPreview" alt="Avatar" />
+                ) : (
+                  <div className={styles.avatarPlaceholder}>
+                    <DefaultAvatar />
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <table className={styles.profileInfoTable}>
+              <tbody className={styles.profileMainInfo}>
+                <tr>
+                  <td className={styles.label}>Нікнейм:</td>
+                  <td>
+                    <span id="userNameText" className={styles.profileUserName}>
+                      {user?.userName}
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td className={styles.label}>Email:</td>
+                  <td>
+                    <span
+                      className={`${styles.infoValue} ${styles.infoValueEmail}`}
+                    >
+                      {user?.email}
+                    </span>
+                  </td>
+                </tr>
+                <tr>
+                  <td className={styles.label}>Реєстрація:</td>
+                  <td>
+                    <span
+                      className={`${styles.infoValue} ${styles.infoValueDate}`}
+                    >
+                      {formatLocalDate(user?.createdAt, {
+                        withTime: false,
+                      })}
+                    </span>
+                    {user?.lastActivity && (
+                      <span
+                        className={`${styles.infoValue} ${styles.infoValueDate}`}
+                      >
+                        {" "}
+                        (остання активність{" "}
+                        {formatLocalDate(user?.lastActivity, {
+                          withTime: false,
+                        })}
+                        )
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        {!user?.isPublic && (
+          <div className={styles.privatePlaceholder}>
+            <Lock size={28} />
+            <p>Цей профіль є приватним. Інформація про користувача схована.</p>
+          </div>
+        )}
+
+        {user?.setsCount !== 0 && user?.publicSetsCount > 0 ? (
+          <NavLink to={`sets`} className={styles.toSetsLink}>
+            <p className={styles.toSetsLinkLabel}>
+              Всі публічні сети цього користувача{" "}
+              <span>{user?.publicSetsCount}</span>
+            </p>
+            <ArrowRight size={26} className="icon" />
+          </NavLink>
+        ) : user?.publicSetsCount === 0 && user?.setsCount ? (
+          <p className={`${styles.toSetsLink} ${styles.toSetsLinkLabel}`}>
+            Всі сети цього користувача є приватними
+          </p>
+        ) : null}
+
+        {user?.isPublic && <StatsGrid user={user} columnCount={4} />}
+      </div>
+    </div>
+  );
+}

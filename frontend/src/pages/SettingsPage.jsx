@@ -2,11 +2,11 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import api from "../services/api";
-import ToggleSwitch from "../components/Shared/ToggleSwitch";
-import ConfirmModal from "../components/Shared/ConfirmModal";
-import EmailToSupport from "../features/settings/EmailToSupportForm";
-import "./SettingsPage.scss";
+import api from "../api/client";
+import ToggleSwitch from "../components/ui/ToggleSwitch";
+import ConfirmModal from "../components/ui/ConfirmModal";
+import ContactSupportForm from "../features/settings/ContactSupportForm";
+import styles from "./SettingsPage.module.scss";
 
 export default function SettingsPage({
   isPublic,
@@ -67,13 +67,13 @@ export default function SettingsPage({
   });
   return (
     <>
-      <div className="settings-page">
-        <div className="settings-container">
-          <div className="settings-card">
-            <h3 className="title">🔓 Приватність та інтерфейс</h3>
+      <div className={styles.settingsPage}>
+        <div className={styles.settingsContainer}>
+          <div className={styles.settingsCard}>
+            <h3 className={styles.title}>🔓 Приватність та інтерфейс</h3>
 
-            <div className="setting-row">
-              <div className="setting-info">
+            <div className={styles.settingRow}>
+              <div className={styles.settingInfo}>
                 <label>Приватний профіль</label>
                 <p>Заборонити іншим бачити інформацію про вас та ваші успіхи</p>
               </div>
@@ -85,8 +85,8 @@ export default function SettingsPage({
               />
             </div>
 
-            <div className="setting-row">
-              <div className="setting-info">
+            <div className={styles.settingRow}>
+              <div className={styles.settingInfo}>
                 <label>Режим єдиного користувача</label>
                 <p>
                   Повністю ізолює вас у системі: інші користувачі приховуються,
@@ -111,17 +111,17 @@ export default function SettingsPage({
 
           <button
             type="button"
-            className="btn-secondary feedback-btn"
+            className={`btn-secondary ${styles.feedbackBtn}`}
             onClick={() => setIsToSuppotFormOpen(true)}
           >
             Написати нам
           </button>
 
-          <div className="settings-card danger-card">
-            <h3 className="title">⚠️ Небезпечна зона</h3>
-            <div className="setting-row">
-              <div className="setting-info">
-                <label className="danger-label">Видалити профіль</label>
+          <div className={`${styles.settingsCard} ${styles.dangerCard}`}>
+            <h3 className={styles.title}>⚠️ Небезпечна зона</h3>
+            <div className={styles.settingRow}>
+              <div className={styles.settingInfo}>
+                <label className={styles.dangerLabel}>Видалити профіль</label>
                 <p>Це видалить усі ваші дані назавжди</p>
               </div>
               <button
@@ -160,7 +160,7 @@ export default function SettingsPage({
         />
       )}
       {isToSupportFormOpen && (
-        <EmailToSupport
+        <ContactSupportForm
           isOpen={isToSupportFormOpen}
           onClose={() => setIsToSuppotFormOpen(false)}
         />
