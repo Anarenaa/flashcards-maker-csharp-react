@@ -1,77 +1,54 @@
-import { useEffect, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { NavLink } from "react-router";
 import { Menu, X } from "lucide-react";
 import DefaultAvatar from "../../features/profile/DefaultAvatar";
-import { authApi } from "../../api/authApi";
 import { useAppStore } from "../../stores/useAppStore";
 import { useAuth } from "../../providers/authContext";
+import { useAuthActions } from "../../hooks/useAuthActions";
+import { useHeaderState } from "../../hooks/useHeaderState";
 import styles from "./Header.module.scss";
 
 export default function Header() {
   const { user: currentUser } = useAuth();
   const isTheOnlyUserMode = useAppStore((s) => s.isTheOnlyUserMode);
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const [isScrolled, setIsScrolled] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 0);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  const location = useLocation();
-  const [prevPathname, setPrevPathname] = useState(location.pathname);
-  const [isHamburgerMenuActive, setIsHamburgerMenuActive] = useState(false);
-
-  if (location.pathname !== prevPathname) {
-    setPrevPathname(location.pathname);
-    setIsHamburgerMenuActive(false);
-  }
+  const { logout } = useAuthActions();
+  const { isScrolled, isMenuOpen, toggleMenu } = useHeaderState();
 
   const handleLogout = async (e) => {
     e.preventDefault();
     try {
-      await authApi.logout();
-      await queryClient.cancelQueries();
-      navigate("/", { replace: true, state: { loggedOut: true } });
+      await logout();
     } catch (err) {
       console.error("Logout failed:", err);
     }
   };
 
-  function handleHamburgerMenuToggle() {
-    setIsHamburgerMenuActive((prev) => !prev);
-  }
-
   const getLinkClassName = ({ isActive }, extraClass = "") =>
     `${styles.link} ${extraClass} ${isActive ? styles.active : ""}`.trim();
 
+  const isAdmin = currentUser?.roles?.includes("Admin");
+  const isUser = currentUser?.roles?.includes("User");
+
   return (
     <header
-      data-open={isHamburgerMenuActive ? "true" : "false"}
-      className={`${styles.header} ${isHamburgerMenuActive ? styles.open : ""} ${isScrolled ? styles.scrolled : ""}`}
+      data-open={isMenuOpen ? "true" : "false"}
+      className={`${styles.header} ${isMenuOpen ? styles.open : ""} ${isScrolled ? styles.scrolled : ""}`}
     >
       <div className={styles.flexContainer}>
         <h1 className={styles.title}>Flashcards Maker</h1>
         <button
           type="button"
-          aria-label={isHamburgerMenuActive ? "Закрити меню" : "Відкрити меню"}
-          aria-expanded={isHamburgerMenuActive}
+          aria-label={isMenuOpen ? "Закрити меню" : "Відкрити меню"}
+          aria-expanded={isMenuOpen}
           className={styles.hamburgerMenu}
-          onClick={handleHamburgerMenuToggle}
+          onClick={toggleMenu}
         >
-          {isHamburgerMenuActive ? <X /> : <Menu />}
+          {isMenuOpen ? <X /> : <Menu />}
         </button>
       </div>
       <div className={styles.line}></div>
       <nav className={styles.nav}>
         <ul className={styles.menuList}>
-          {currentUser?.roles?.includes("Admin") && (
+          {isAdmin && (
             <>
               <li className={styles.navBtn}>
                 <NavLink to="/admin/complaints" className={getLinkClassName}>
@@ -96,7 +73,7 @@ export default function Header() {
             </>
           )}
 
-          {currentUser?.roles?.includes("User") && (
+          {isUser && (
             <>
               {!isTheOnlyUserMode && (
                 <li className={styles.navBtn}>
@@ -120,7 +97,7 @@ export default function Header() {
                 >
                   <div className={styles.avatarMini}>
                     {currentUser?.avatarUrl ? (
-                      <img src={currentUser?.avatarUrl} alt="Avatar" />
+                      <img src={currentUser.avatarUrl} alt="Avatar" />
                     ) : (
                       <DefaultAvatar />
                     )}

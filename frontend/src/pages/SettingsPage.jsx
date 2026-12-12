@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
@@ -7,6 +6,7 @@ import { usersApi } from "../api/usersApi";
 import { queryKeys } from "../api/queryKeys";
 import { useAppStore } from "../stores/useAppStore";
 import { useAuth } from "../providers/authContext";
+import { useAuthActions } from "../hooks/useAuthActions";
 import ToggleSwitch from "../components/ui/ToggleSwitch";
 import ConfirmModal from "../components/ui/ConfirmModal";
 import ContactSupportForm from "../features/settings/ContactSupportForm";
@@ -14,10 +14,10 @@ import styles from "./SettingsPage.module.scss";
 
 export default function SettingsPage() {
   const { user } = useAuth();
+  const { endSession } = useAuthActions();
   const isPublic = user?.isPublic ?? false;
   const isTheOnlyUserMode = useAppStore((s) => s.isTheOnlyUserMode);
   const setTheOnlyUserMode = useAppStore((s) => s.setTheOnlyUserMode);
-  const navigate = useNavigate();
   const [isUserOnlyConfirmOpen, setIsUserOnlyConfirmOpen] = useState(false);
   const [isToSupportFormOpen, setIsToSuppotFormOpen] = useState(false);
   const [isDeleteAccountModalOpen, setIsDeleteAccountModalOpen] =
@@ -58,10 +58,7 @@ export default function SettingsPage() {
 
   const deleteAccountMutation = useMutation({
     mutationFn: () => usersApi.deleteMyAccount(),
-    onSuccess: async () => {
-      await queryClient.cancelQueries();
-      navigate("/", { replace: true, state: { loggedOut: true } });
-    },
+    onSuccess: endSession,
     onError: () => {
       toast.error("Акаунт видалити не вдалося.");
     },

@@ -2,14 +2,13 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { userNameOrEmailRule, passwordRule } from "../../utils/validationRules";
-import { useSearchParams, useNavigate, Link } from "react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useSearchParams, Link } from "react-router";
 import { useGoogleAuthError } from "../../hooks/useGoogleAuthError";
+import { useAuthActions } from "../../hooks/useAuthActions";
 import { handleServerErrors } from "../../utils/formHandlers";
 import GoogleLoginButton from "../../features/auth/GoogleLoginButton";
 import PasswordField from "../../features/auth/PasswordField";
 import { authApi } from "../../api/authApi";
-import { queryKeys } from "../../api/queryKeys";
 import authStyles from "./AuthShared.module.scss";
 import styles from "./LoginPage.module.scss";
 
@@ -21,8 +20,7 @@ const loginSchema = z.object({
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
   const returnUrl = searchParams.get("returnUrl") || "";
-  const navigate = useNavigate();
-  const queryClient = useQueryClient();
+  const { completeAuth } = useAuthActions();
 
   const {
     register,
@@ -38,11 +36,7 @@ export default function LoginPage() {
   const onSubmit = async (data) => {
     try {
       await authApi.login(data, returnUrl);
-      queryClient.setQueryData(queryKeys.auth.me, true);
-      queryClient.invalidateQueries({ queryKey: queryKeys.users.me });
-
-      const target = returnUrl.startsWith("/") ? returnUrl : "/main";
-      navigate(target, { replace: true });
+      completeAuth(returnUrl);
     } catch (err) {
       handleServerErrors(err, setError);
     }

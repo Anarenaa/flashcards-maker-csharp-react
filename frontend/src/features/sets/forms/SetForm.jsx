@@ -1,48 +1,10 @@
-import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm, useWatch } from "react-hook-form";
-import z from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { toFormData } from "axios";
-import { Modal } from "../../../components/ui/Modal";
-import { useSetTypes } from "../../../hooks/useSetTypes";
-import { handleServerErrors } from "../../../utils/formHandlers";
-import { LANGUAGES } from "../../../constants/languages";
 import { ArrowRight, Check, Plus, X } from "lucide-react";
+import { Modal } from "../../../components/ui/Modal";
+import { LANGUAGES } from "../../../constants/languages";
+import { useSetForm } from "../../../hooks/useSetForm";
 import Stepper from "../../../components/ui/Stepper";
 import ToggleSwitch from "../../../components/ui/ToggleSwitch";
-import { setsApi } from "../../../api/setsApi";
-import { flashcardsApi } from "../../../api/flashcardsApi";
-import { queryKeys } from "../../../api/queryKeys";
 import styles from "./SetForm.module.scss";
-
-const setSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(1, "Введіть назву сету")
-    .min(2, "Мінімальна кількість символів - 2")
-    .max(100, "Занадто багато символів"),
-  description: z.string().max(500, "Занадто багато символів"),
-  type: z.coerce.number(),
-  isPublic: z.boolean(),
-  toLang: z.string().min(1, "Виберіть мову"),
-  fromLang: z.string().optional(),
-});
-
-const setAiSchema = z.object({
-  type: z.coerce.number(),
-  fromLang: z.string().optional(),
-  toLang: z.string().min(1, "Виберіть мову"),
-  prompt: z.string().min(1, "Введіть промт").max(1000, "Забагато символів"),
-  file: z.instanceof(File).optional().nullable(),
-  cardsCount: z.coerce
-    .number()
-    .int()
-    .min(1, "Не менше однієї картки")
-    .optional()
-    .nullable(),
-});
 
 export default function SetForm({
   isOpen,
@@ -50,153 +12,26 @@ export default function SetForm({
   initialData,
   isTheOnlyUserMode,
 }) {
-  const [isAiEnabled, setIsAiEnabled] = useState(false);
-  const queryClient = useQueryClient();
-  const types = useSetTypes().slice().reverse();
-
-  const defaultToLang = "uk";
-  const defaultFromLang = defaultToLang === "uk" ? "en" : "uk";
-  const [cardsCount, setCardsCount] = useState(10);
-  const [isFileActive, setIsFileActive] = useState(false);
-  const [isLimitActive, setIsLimitActive] = useState(false);
-  const [fileName, setFileName] = useState("Файл не вибрано");
-  const [generatedCards, setGeneratedCards] = useState(null);
-
   const {
+    types,
     register,
-    control,
-    handleSubmit,
-    setValue,
-    setError,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm({
-    resolver: zodResolver(isAiEnabled ? setAiSchema : setSchema),
-    values: initialData
-      ? {
-          type: initialData.type,
-          name: initialData.name,
-          description: initialData.description,
-          isPublic: initialData.isPublic,
-          toLang: initialData.toLang,
-          fromLang: initialData.fromLang,
-        }
-      : {
-          type: types[0]?.id ?? 0,
-          name: "",
-          description: "",
-          isPublic: false,
-          toLang: defaultToLang,
-          fromLang: defaultFromLang,
-          prompt: "",
-          file: null,
-          cardsCount: undefined,
-        },
-  });
-
-  const currentSetType = useWatch({ control, name: "type" });
-
-  const createSetMutation = useMutation({
-    mutationFn: ({ formData, isGenerated }) =>
-      setsApi.create(formData, isGenerated),
-  });
-
-  const createFlashcardsBatchMutation = useMutation({
-    mutationFn: ({ setId, cards }) => flashcardsApi.createBatch(setId, cards),
-  });
-
-  const updateMutation = useMutation({
-    mutationFn: ({ id, formData }) => setsApi.update(id, formData),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.sets.all });
-      reset();
-      onClose();
-    },
-  });
-
-  const generateMutation = useMutation({
-    mutationFn: (formData) => setsApi.generate(formData),
-    onSuccess: (data) => {
-      setIsAiEnabled(false);
-      setIsFileActive(false);
-      setIsLimitActive(false);
-      setFileName("Файл не вибрано");
-      setCardsCount(10);
-      reset();
-
-      setValue("type", data.setInfo.type);
-      setValue("toLang", data.setInfo.toLang);
-      setValue("fromLang", data.setInfo.fromLang);
-
-      setValue("name", data.setInfo.name);
-      setValue("description", data.setInfo.description);
-      setValue("isPublic", data.setInfo.isPublic);
-
-      setGeneratedCards(data.flashcards);
-    },
-  });
-
-  const onSubmit = async (data) => {
-    // we need await calls in order to catch error in any if else case. Otherwise we would be using onError in every mutation
-    try {
-      // fromLang = toLang in subject sets
-      const formattedFromLang =
-        Number(data.type) === 0 ? data.fromLang : data.toLang;
-
-      const payload = {
-        ...data,
-        fromLang: formattedFromLang,
-      };
-
-      if (isAiEnabled) {
-        // Wrap validated form data into FormData to support multipart/like file uploads
-        // and match the [FromForm] expectation on the backend.
-        const formData = new FormData();
-
-        const aiPayload = {
-          type: data.type,
-          toLang: data.toLang,
-          fromLang: formattedFromLang,
-          prompt: data.prompt,
-          file: isFileActive && data.file instanceof File ? data.file : null,
-          cardsCount: isLimitActive ? data.cardsCount : null,
-        };
-
-        // autoconvert to FormData (appends), ignores null/undefined
-        toFormData(aiPayload, formData);
-
-        await generateMutation.mutateAsync(formData);
-      } else if (initialData) {
-        await updateMutation.mutateAsync({
-          id: initialData.id,
-          formData: payload,
-        });
-      } else {
-        const isGenerated = Boolean(generatedCards);
-
-        const newSet = await createSetMutation.mutateAsync({
-          formData: payload,
-          isGenerated,
-        });
-
-        if (isGenerated && generatedCards?.length > 0) {
-          await createFlashcardsBatchMutation.mutateAsync({
-            setId: newSet.id,
-            cards: generatedCards,
-          });
-        }
-
-        queryClient.invalidateQueries({ queryKey: queryKeys.sets.all });
-        reset();
-        onClose();
-      }
-    } catch (error) {
-      handleServerErrors(error, setError);
-    }
-  };
-
-  const isPending =
-    isSubmitting || createSetMutation.isPending || updateMutation.isPending;
+    errors,
+    currentSetType,
+    isPending,
+    isAiEnabled,
+    setIsAiEnabled,
+    isFileActive,
+    fileName,
+    isLimitActive,
+    cardsCount,
+    generatedCards,
+    handleToggleFileActive,
+    handleFileSelect,
+    handleToggleLimitActive,
+    handleCardsCountChange,
+    removeGeneratedCard,
+    submitForm,
+  } = useSetForm({ initialData, onClose });
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} showCloseButton={true} size="sm">
@@ -216,7 +51,7 @@ export default function SetForm({
             />
           )}
         </div>
-        <form onSubmit={handleSubmit(onSubmit)}>
+        <form onSubmit={submitForm}>
           {(!generatedCards || isAiEnabled) && (
             <div className="form-field">
               <label htmlFor="set-type-select">
@@ -331,11 +166,7 @@ export default function SetForm({
                   <button
                     type="button"
                     className={styles.generatedCardRemoveBtn}
-                    onClick={() =>
-                      setGeneratedCards((prev) =>
-                        prev.filter((_, index) => index !== i),
-                      )
-                    }
+                    onClick={() => removeGeneratedCard(i)}
                   >
                     <X className="icon" size={18} />
                   </button>
@@ -380,14 +211,7 @@ export default function SetForm({
                   <input
                     type="checkbox"
                     checked={isFileActive}
-                    onChange={(e) => {
-                      const checked = e.target.checked;
-                      setIsFileActive(checked);
-                      if (!checked) {
-                        setValue("file", null);
-                        setFileName("Файл не вибрано");
-                      }
-                    }}
+                    onChange={(e) => handleToggleFileActive(e.target.checked)}
                   />
                   <Check className={styles.checkmark} size={18} />
                 </label>
@@ -401,16 +225,7 @@ export default function SetForm({
                     disabled={!isFileActive}
                     accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.docx,.doc,"
                     {...register("file")}
-                    onChange={(e) => {
-                      const file = e.target.files[0];
-                      if (!file) {
-                        setValue("file", null);
-                        setFileName("Файл не вибрано");
-                      } else {
-                        setValue("file", file);
-                        setFileName(file.name);
-                      }
-                    }}
+                    onChange={(e) => handleFileSelect(e.target.files[0])}
                   />
                   <span className={!isFileActive ? styles.disabled : ""}>
                     <span className={styles.fileName}>{fileName}</span>
@@ -423,11 +238,7 @@ export default function SetForm({
                   <input
                     type="checkbox"
                     checked={isLimitActive}
-                    onChange={(e) => {
-                      const checked = e.target.checked;
-                      setIsLimitActive(checked);
-                      setValue("cardsCount", checked ? cardsCount : null);
-                    }}
+                    onChange={(e) => handleToggleLimitActive(e.target.checked)}
                   />
                   <Check className={styles.checkmark} size={18} />
                 </label>
@@ -435,12 +246,7 @@ export default function SetForm({
                 <div className={!isLimitActive ? styles.disabled : ""}>
                   <Stepper
                     value={cardsCount}
-                    onChange={(val) => {
-                      setCardsCount(val);
-                      if (isLimitActive) {
-                        setValue("cardsCount", val);
-                      }
-                    }}
+                    onChange={handleCardsCountChange}
                   />
                 </div>
               </div>

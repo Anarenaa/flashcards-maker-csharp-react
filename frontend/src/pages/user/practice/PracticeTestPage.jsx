@@ -13,7 +13,6 @@ import PracticeSummary from "../../../features/practice/PracticeSummary";
 import PracticeTask from "../../../features/practice/PracticeTask";
 import Loader from "../../../components/ui/Loader";
 import styles from "./PracticeTestPage.module.scss";
-import { useHandleBackLink } from "../../../hooks/useHandleBackLink";
 
 export default function PracticeTestPage() {
   const { id: setId } = useParams();
@@ -91,9 +90,11 @@ export default function PracticeTestPage() {
     }
   };
 
-  const handleExitBack = useHandleBackLink(
-    `${endpoint}/${setId}/practice?page=${page}&pageSize=${pageSize}&isReversed=${isReversed}`,
-  );
+  const handleExitBack = () =>
+    navigate(
+      `${endpoint}/${setId}/practice?page=${page}&pageSize=${pageSize}&isReversed=${isReversed}`,
+      { replace: true },
+    );
 
   const exitPractice = () => {
     session.finishAndSave();

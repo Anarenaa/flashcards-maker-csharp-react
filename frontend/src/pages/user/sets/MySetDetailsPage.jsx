@@ -1,18 +1,16 @@
-import { useParams } from "react-router";
-import { useHandleBackLink } from "../../../hooks/useHandleBackLink";
+import { useNavigate, useParams } from "react-router";
 import SetDetailsLayout from "../../../components/layouts/SetDetailsLayout";
 
 export default function MySetDetailsPage() {
   const { id } = useParams();
-
-  const handleBack = useHandleBackLink("/my-sets");
+  const navigate = useNavigate();
 
   return (
     <SetDetailsLayout
       endpoint="/my-sets"
       setId={id}
       isMine={true}
-      onBack={handleBack}
+      onBack={() => navigate("/my-sets", { replace: true })}
       backLabel="Назад до моїх сетів"
       onPracticeLink={`/my-sets/${id}/practice`}
     />
