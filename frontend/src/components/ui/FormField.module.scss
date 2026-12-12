@@ -1,0 +1,30 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  width: 100%;
+  margin-bottom: var(--space-3);
+
+  &:has(input:focus, textarea:focus, select:focus) .label {
+    color: var(--color-text);
+  }
+}
+
+.label {
+  display: block;
+  margin-bottom: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-normal);
+  text-align: left;
+  transition: color var(--transition-fast);
+}
+
+.required {
+  color: var(--color-danger);
+}
+
+.error {
+  margin-top: var(--space-1);
+  text-align: left;
+}

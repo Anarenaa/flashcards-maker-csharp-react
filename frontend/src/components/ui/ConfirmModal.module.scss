@@ -2,49 +2,74 @@
 
 .backdrop {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   background: var(--color-bg-backdrop);
   display: flex;
   justify-content: center;
-  align-items: start;
+  align-items: center;
+  padding: var(--space-4);
   z-index: var(--z-modal);
 }
 
 .modal {
-  margin: var(--space-4) auto;
-  background-color: var(--color-text);
-  color: #000000;
-  border-radius: var(--radius-sm);
-  max-width: 450px;
-  padding: var(--space-6) var(--space-8);
-  font-weight: var(--font-weight-medium);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-4);
+  background: var(--color-bg-deep);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  width: 100%;
+  max-width: 26rem;
+  padding: var(--space-8);
+  animation: fadeIn var(--transition-slow);
+}
+
+.iconBadge {
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-danger-soft);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
+  color: var(--color-danger);
+}
+
+.message {
+  margin: 0;
+  font-size: var(--font-size-base);
+  line-height: 1.55;
+  color: var(--color-text);
 }
 
 .actions {
-  display: flex;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  width: 100%;
   margin-top: var(--space-2);
+}
 
-  button {
-    border: 1px solid var(--color-bg);
-    padding: var(--space-1) var(--space-4);
-    border-radius: var(--space-1);
-    background-color: var(--color-bg);
-    color: var(--color-text);
-    font-size: var(--font-size-md);
-    font-weight: var(--font-weight-medium);
-    transition:
-      background-color var(--transition-base),
-      color var(--transition-base);
+.actionBtn {
+  width: 100%;
+  padding: 0.7rem var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-md);
+}
 
-    @include hover-pointer {
-      &:hover {
-        color: var(--color-bg);
-        background-color: transparent;
-      }
-    }
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }

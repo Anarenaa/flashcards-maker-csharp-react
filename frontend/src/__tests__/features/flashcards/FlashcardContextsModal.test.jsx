@@ -248,12 +248,6 @@ it("should open confirmation modal and delete context successfully", async () =>
   fireEvent.click(container.querySelector('[aria-label="Видалити"]'));
 
   await waitFor(() => {
-    const confirmButtons = container.querySelectorAll("button");
-    const confirmBtn = Array.from(confirmButtons).find((b) =>
-      ["Так", "Підтвердити", "Видалити"].some((text) =>
-        b.textContent.includes(text),
-      ),
-    );
-    expect(confirmBtn).toBeDefined();
+    expect(screen.getByRole("button", { name: "Так" })).toBeInTheDocument();
   });
 });

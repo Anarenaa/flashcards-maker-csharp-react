@@ -4,6 +4,8 @@ import { useForm } from "react-hook-form";
 import { handleServerErrors } from "../../../utils/formHandlers";
 import { emailRule } from "../../../utils/validationRules";
 import { NavLink, useNavigate } from "react-router";
+import AuthCard from "../../../features/auth/AuthCard";
+import FormField from "../../../components/ui/FormField";
 import { authApi } from "../../../api/authApi";
 import authStyles from "../AuthShared.module.scss";
 import styles from "./VerifyEmailPage.module.scss";
@@ -38,39 +40,37 @@ export default function VerifyEmailPage() {
   };
 
   return (
-    <div className={authStyles.authBody}>
-      <div className={authStyles.authCard}>
-        <h2 className={authStyles.title}>Забули пароль?</h2>
-        <p className={styles.description}>
-          Введіть ваш Email, і ми надішлемо вам посилання для відновлення
-          доступу.
-        </p>
+    <AuthCard title="Забули пароль?">
+      <p className={styles.description}>
+        Введіть ваш Email, і ми надішлемо вам посилання для відновлення доступу.
+      </p>
 
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="form-field">
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <FormField error={errors.email?.message}>
+          <FormField.Label>Email</FormField.Label>
+          <FormField.Control>
             <input
               type="text"
-              className={errors.email ? "error-input" : ""}
+              autoComplete="email"
               placeholder="example@mail.com"
               {...register("email")}
             />
-            {errors.email && (
-              <span className="text-danger">{errors.email.message}</span>
-            )}
-          </div>
-          <button
-            type="submit"
-            className={authStyles.btnAuth}
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? "Надсилається..." : "Надіслати код"}
-          </button>
-        </form>
+          </FormField.Control>
+          <FormField.Error />
+        </FormField>
 
-        <NavLink to="/login" className={authStyles.backLink}>
-          ← Назад до входу
-        </NavLink>
-      </div>
-    </div>
+        <button
+          type="submit"
+          className={authStyles.btnAuth}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Надсилається..." : "Надіслати код"}
+        </button>
+      </form>
+
+      <NavLink to="/login" className={authStyles.backLink}>
+        ← Назад до входу
+      </NavLink>
+    </AuthCard>
   );
 }

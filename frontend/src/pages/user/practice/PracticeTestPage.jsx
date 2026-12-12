@@ -5,13 +5,14 @@ import {
   useLocation,
   useNavigate,
 } from "react-router";
-import { ArrowLeft, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import { useFlashcards } from "../../../hooks/useFlashcards";
 import { usePracticeSession } from "../../../hooks/usePracticeSession";
 import { useUrlPagination } from "../../../hooks/useUrlPagination";
 import PracticeSummary from "../../../features/practice/PracticeSummary";
 import PracticeTask from "../../../features/practice/PracticeTask";
 import Loader from "../../../components/ui/Loader";
+import BackLink from "../../../components/ui/BackLink";
 import styles from "./PracticeTestPage.module.scss";
 
 export default function PracticeTestPage() {
@@ -145,9 +146,7 @@ export default function PracticeTestPage() {
   return (
     <div className={styles.practicePage}>
       <div className={styles.exitContainer}>
-        <button onClick={exitPractice} className={styles.btnExitTop}>
-          <ArrowLeft size={20} /> До мапи
-        </button>
+        <BackLink onClick={exitPractice}>До мапи</BackLink>
       </div>
       {session.isFinished ? (
         session.saveError ? (

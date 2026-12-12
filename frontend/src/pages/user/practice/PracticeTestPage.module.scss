@@ -29,12 +29,13 @@
 .practicePage {
   max-width: 900px;
   margin: var(--space-6) auto;
-  text-align: center;
   perspective: 1000px;
   position: relative;
+  text-align: center;
   padding: 0 var(--space-4);
 
   .exitContainer {
+    text-align: left;
     margin-bottom: var(--space-4);
   }
 
@@ -80,7 +81,8 @@
     border-radius: 1.75rem;
     border: 2px solid var(--color-border-subtle);
     background: var(--color-surface);
-    box-shadow: 0 25px 50px color-mix(in srgb, #000000 30%, transparent);
+    box-shadow: 0 25px 50px
+      color-mix(in srgb, var(--palette-black) 30%, transparent);
     text-align: center;
 
     @include respond-max($bp-md) {

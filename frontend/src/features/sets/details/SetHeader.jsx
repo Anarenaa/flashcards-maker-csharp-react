@@ -1,8 +1,10 @@
-import { Play, ChevronLeft, X } from "lucide-react";
+import { Play, X } from "lucide-react";
 import { formatLocalDate } from "../../../utils/formatLocalDate";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { setsApi } from "../../../api/setsApi";
 import { queryKeys } from "../../../api/queryKeys";
+import BackLink from "../../../components/ui/BackLink";
+import Button from "../../../components/ui/Button";
 import styles from "./SetHeader.module.scss";
 
 export default function SetHeader({
@@ -25,10 +27,9 @@ export default function SetHeader({
 
   return (
     <header className={styles.header}>
-      <button type="button" className={styles.backLink} onClick={onBack}>
-        <ChevronLeft size={18} />
+      <BackLink className={styles.backLink} onClick={onBack}>
         {backLabel}
-      </button>
+      </BackLink>
 
       <div className={styles.row}>
         <div className={styles.info}>
@@ -50,11 +51,13 @@ export default function SetHeader({
                   {tag.name}
                   {isMine && (
                     <button
+                      type="button"
+                      aria-label={`Видалити категорію ${tag.name}`}
                       onClick={() => {
                         removeCategoryMutation.mutate(tag.id);
                       }}
                     >
-                      <X size={18} className="icon" />
+                      <X size={18} className="icon" aria-hidden="true" />
                     </button>
                   )}
                 </span>
@@ -71,31 +74,31 @@ export default function SetHeader({
         <div className={styles.actions}>
           {isMine && (
             <>
-              <button
-                type="button"
-                className={`btn-secondary ${styles.addBtn}`}
+              <Button
+                variant="secondary"
+                className={styles.addBtn}
                 onClick={onAddCard}
               >
                 + Картка
-              </button>
-              <button
-                type="button"
-                className={`btn-secondary ${styles.addBtn}`}
+              </Button>
+              <Button
+                variant="secondary"
+                className={styles.addBtn}
                 onClick={onAddCategory}
               >
                 + Категорія
-              </button>
+              </Button>
             </>
           )}
-          <button
-            type="button"
-            className={`btn-secondary ${styles.btnPractice}`}
+          <Button
+            variant="secondary"
+            className={styles.btnPractice}
             onClick={onPractice}
             disabled={setInfo.flashcardsCount === 0}
           >
-            <Play size={16} />
+            <Play size={16} aria-hidden="true" />
             Практикувати
-          </button>
+          </Button>
         </div>
       </div>
     </header>

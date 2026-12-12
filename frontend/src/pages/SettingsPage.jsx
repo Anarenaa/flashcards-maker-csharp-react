@@ -9,6 +9,7 @@ import { useAuth } from "../providers/authContext";
 import { useAuthActions } from "../hooks/useAuthActions";
 import ToggleSwitch from "../components/ui/ToggleSwitch";
 import ConfirmModal from "../components/ui/ConfirmModal";
+import Button from "../components/ui/Button";
 import ContactSupportForm from "../features/settings/ContactSupportForm";
 import styles from "./SettingsPage.module.scss";
 
@@ -107,13 +108,13 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            className={`btn-secondary ${styles.feedbackBtn}`}
+          <Button
+            variant="secondary"
+            className={styles.feedbackBtn}
             onClick={() => setIsToSuppotFormOpen(true)}
           >
             Написати нам
-          </button>
+          </Button>
 
           <div className={`${styles.settingsCard} ${styles.dangerCard}`}>
             <h3 className={styles.title}>⚠️ Небезпечна зона</h3>
@@ -122,13 +123,12 @@ export default function SettingsPage() {
                 <label className={styles.dangerLabel}>Видалити профіль</label>
                 <p>Це видалить усі ваші дані назавжди</p>
               </div>
-              <button
-                type="button"
-                className="danger-button"
+              <Button
+                variant="danger"
                 onClick={() => setIsDeleteAccountModalOpen(true)}
               >
                 Видалити акаунт
-              </button>
+              </Button>
             </div>
           </div>
         </div>

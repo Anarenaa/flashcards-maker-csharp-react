@@ -1,12 +1,14 @@
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { Modal } from "../../components/ui/Modal";
-import { handleServerErrors } from "../../utils/formHandlers";
-import styles from "./ContactSupportForm.module.scss";
 import { useMutation } from "@tanstack/react-query";
-import { supportApi } from "../../api/supportApi";
 import toast from "react-hot-toast";
+import { Modal } from "../../components/ui/Modal";
+import Button from "../../components/ui/Button";
+import FormField from "../../components/ui/FormField";
+import { handleServerErrors } from "../../utils/formHandlers";
+import { supportApi } from "../../api/supportApi";
+import styles from "./ContactSupportForm.module.scss";
 
 const REQUEST_TIMEOUT_MS = 2000;
 
@@ -62,35 +64,37 @@ export default function ContactSupportForm({ isOpen, onClose }) {
       isCentered={true}
       size="sm"
     >
-      <div className="top-panel">
+      <Modal.Header>
         <h2 className={styles.title}>Лист до тех. підтримки</h2>
-      </div>
+      </Modal.Header>
 
       <form onSubmit={handleSubmit(onSubmit)} className={styles.form}>
-        <div className="form-field">
-          <input
-            type="text"
-            placeholder="Тема"
-            className={errors.subject ? "error-input" : ""}
-            {...register("subject")}
-          />
-          {errors.subject && (
-            <span className="text-danger">{errors.subject.message}</span>
-          )}
-        </div>
-        <div className="form-field">
-          <textarea
-            placeholder="Текст..."
-            className={errors.message ? "error-input" : ""}
-            {...register("message")}
-          />
-          {errors.message && (
-            <span className="text-danger">{errors.message.message}</span>
-          )}
-        </div>
-        <button type="submit" className="primary-button" disabled={isLoading}>
+        <FormField error={errors.subject?.message}>
+          <FormField.Label>Тема</FormField.Label>
+          <FormField.Control>
+            <input
+              type="text"
+              placeholder="Коротко опишіть тему звернення"
+              {...register("subject")}
+            />
+          </FormField.Control>
+          <FormField.Error />
+        </FormField>
+
+        <FormField error={errors.message?.message}>
+          <FormField.Label>Текст</FormField.Label>
+          <FormField.Control>
+            <textarea
+              placeholder="Опишіть вашу проблему або пропозицію..."
+              {...register("message")}
+            />
+          </FormField.Control>
+          <FormField.Error />
+        </FormField>
+
+        <Button type="submit" variant="primary" disabled={isLoading}>
           {isLoading ? "В процесі відправки..." : "Відправити"}
-        </button>
+        </Button>
       </form>
     </Modal>
   );

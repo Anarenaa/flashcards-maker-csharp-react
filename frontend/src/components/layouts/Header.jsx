@@ -5,6 +5,7 @@ import { useAppStore } from "../../stores/useAppStore";
 import { useAuth } from "../../providers/authContext";
 import { useAuthActions } from "../../hooks/useAuthActions";
 import { useHeaderState } from "../../hooks/useHeaderState";
+import Button from "../ui/Button";
 import styles from "./Header.module.scss";
 
 export default function Header() {
@@ -116,9 +117,9 @@ export default function Header() {
 
         {currentUser && (
           <form className={styles.logoutForm} onSubmit={handleLogout}>
-            <button type="submit" className="danger-button">
+            <Button type="submit" variant="danger">
               Вийти
-            </button>
+            </Button>
           </form>
         )}
       </nav>

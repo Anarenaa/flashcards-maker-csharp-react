@@ -144,13 +144,6 @@ textarea.error-input {
   }
 }
 
-.toast-error {
-  background-color: var(--color-text);
-  padding: 0.875rem var(--space-4);
-  box-shadow: var(--shadow-md);
-  font-weight: var(--font-weight-medium);
-}
-
 .icon {
   color: var(--color-text);
   cursor: pointer;
@@ -164,18 +157,6 @@ textarea.error-input {
   align-items: center;
   margin-bottom: 1.3rem;
   gap: var(--space-2);
-}
-
-.form-field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  margin-top: 0.6rem;
-  flex-grow: 1;
-}
-
-.form-field label {
-  font-size: 0.9rem;
 }
 
 .spinner-icon {

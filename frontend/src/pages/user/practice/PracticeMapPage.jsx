@@ -1,9 +1,10 @@
-import { ArrowLeft, RefreshCcw, Trash } from "lucide-react";
+import { RefreshCcw, Trash } from "lucide-react";
 import { PRACTICE_MODES } from "../../../constants/practiceConstants";
 import { usePracticeMap } from "../../../hooks/usePracticeMap";
 import PracticeNode from "../../../features/practice/PracticeNode";
 import ResetProgressModal from "../../../features/practice/ResetProgressModal";
 import Loader from "../../../components/ui/Loader";
+import BackLink from "../../../components/ui/BackLink";
 import styles from "./PracticeMapPage.module.scss";
 
 export default function PracticeMapPage() {
@@ -52,10 +53,7 @@ export default function PracticeMapPage() {
   return (
     <div className={styles.mapPageContainer}>
       <div className={styles.mapTopBar}>
-        <button onClick={handleBack} className={styles.backLink}>
-          <ArrowLeft />
-          {backText}
-        </button>
+        <BackLink onClick={handleBack}>{backText}</BackLink>
 
         <div className={styles.mapTopActions}>
           <button

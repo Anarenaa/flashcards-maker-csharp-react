@@ -1,5 +1,7 @@
 import { Loader2, Lightbulb } from "lucide-react";
 import { Modal } from "../../../components/ui/Modal.jsx";
+import Button from "../../../components/ui/Button.jsx";
+import FormField from "../../../components/ui/FormField.jsx";
 import z from "zod";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -101,64 +103,54 @@ export default function FlashcardForm({
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} showCloseButton={true} size="sm">
-      <div className="top-panel">
+      <Modal.Header>
         <h2 className={styles.title}>
           {initialData ? "Редагування картки" : "Нова картка"}
         </h2>
-      </div>
+      </Modal.Header>
 
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="form-field">
-          <label htmlFor="term-input">Термін</label>
-          <input
-            type="text"
-            id="term-input"
-            tabIndex={1}
-            {...register("term")}
-            className={errors.term ? "error-input" : ""}
-          />
-          {errors.term && (
-            <span className="text-danger">{errors.term.message}</span>
-          )}
-        </div>
-        <div className="form-field">
-          <label htmlFor="definition-input">Визначення</label>
+        <FormField id="term-input" error={errors.term?.message}>
+          <FormField.Label>Термін</FormField.Label>
+          <FormField.Control>
+            <input type="text" {...register("term")} />
+          </FormField.Control>
+          <FormField.Error />
+        </FormField>
+
+        <FormField id="definition-input" error={errors.definition?.message}>
+          <FormField.Label>Визначення</FormField.Label>
           <div className={styles.definitionContainer}>
-            <textarea
-              id="definition-input"
-              tabIndex={2}
-              {...register("definition")}
-              className={errors.definition ? "error-input" : ""}
-            />
+            <FormField.Control>
+              <textarea {...register("definition")} />
+            </FormField.Control>
             <button
               type="button"
               className={`${styles.hintButton} icon`}
               title="Підказка"
-              tabIndex={3}
+              aria-label="Згенерувати підказку визначення"
               onClick={() => hintMutation.mutate(termValue)}
               disabled={
                 !termValue || termValue.trim() === "" || hintMutation.isPending
               }
             >
               {hintMutation.isPending ? (
-                <Loader2 size={20} className="spinner-icon" />
+                <Loader2
+                  size={20}
+                  className="spinner-icon"
+                  aria-hidden="true"
+                />
               ) : (
-                <Lightbulb size={20} />
+                <Lightbulb size={20} aria-hidden="true" />
               )}
             </button>
           </div>
-          {errors.definition && (
-            <span className="text-danger">{errors.definition.message}</span>
-          )}
-        </div>
-        <button
-          type="submit"
-          tabIndex={4}
-          className="primary-button"
-          disabled={isPending}
-        >
+          <FormField.Error />
+        </FormField>
+
+        <Button type="submit" variant="primary" disabled={isPending}>
           {isPending ? "Збереження..." : "Зберегти"}
-        </button>
+        </Button>
       </form>
     </Modal>
   );

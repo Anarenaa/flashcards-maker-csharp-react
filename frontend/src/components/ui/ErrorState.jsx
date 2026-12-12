@@ -1,4 +1,5 @@
 import { AlertCircle, RotateCw } from "lucide-react";
+import Button from "./Button";
 import styles from "./ErrorState.module.scss";
 
 export default function ErrorState({
@@ -15,14 +16,14 @@ export default function ErrorState({
       <AlertCircle className={styles.icon} size={36} aria-hidden="true" />
       <p className={styles.message}>{message}</p>
       {onRetry && (
-        <button
-          type="button"
-          className={`btn-secondary ${styles.retryBtn}`}
+        <Button
+          variant="secondary"
+          className={styles.retryBtn}
           onClick={onRetry}
         >
           <RotateCw size={16} aria-hidden="true" />
           {retryLabel}
-        </button>
+        </Button>
       )}
     </div>
   );

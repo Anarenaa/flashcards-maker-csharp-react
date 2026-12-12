@@ -1,3 +1,4 @@
+import Select from "../../../components/ui/Select";
 import styles from "./PageSizeSelector.module.scss";
 
 export default function PageSizeSelector({ pagination, options, onChange }) {
@@ -5,8 +6,9 @@ export default function PageSizeSelector({ pagination, options, onChange }) {
     <div className={styles.selector}>
       <span className={styles.label}>Показувати:</span>
 
-      <select
-        className={`${styles.mobile} ${styles.sortSelect}`}
+      <Select
+        aria-label="Кількість карток на сторінці"
+        wrapperClassName={styles.mobile}
         value={pagination.pageSize}
         onChange={(e) =>
           onChange(e.target.value === "all" ? "all" : Number(e.target.value))
@@ -17,7 +19,7 @@ export default function PageSizeSelector({ pagination, options, onChange }) {
             {opt === "all" ? "Усі" : opt}
           </option>
         ))}
-      </select>
+      </Select>
       <div className={styles.desktop}>
         {options.map((opt) => (
           <button

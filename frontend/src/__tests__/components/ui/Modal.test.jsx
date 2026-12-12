@@ -33,3 +33,24 @@ it("should render content, correct size, and close button when isOpen is true", 
   fireEvent.click(closeBtn);
   expect(handleClose).toHaveBeenCalledTimes(1);
 });
+
+it("should close on Escape key and link aria-labelledby with Modal.Header", () => {
+  const handleClose = vi.fn();
+  render(
+    <Modal isOpen={true} onClose={handleClose}>
+      <Modal.Header>
+        <h2>Заголовок модалки</h2>
+      </Modal.Header>
+      <Modal.Body>Тіло</Modal.Body>
+      <Modal.Footer>Футер</Modal.Footer>
+    </Modal>,
+  );
+
+  const dialog = screen.getByRole("dialog", { name: "Заголовок модалки" });
+  expect(dialog).toBeInTheDocument();
+  expect(dialog).toHaveTextContent("Тіло");
+  expect(dialog).toHaveTextContent("Футер");
+
+  fireEvent.keyDown(document, { key: "Escape" });
+  expect(handleClose).toHaveBeenCalledTimes(1);
+});

@@ -1,7 +1,8 @@
-import { NavLink, useNavigate, useParams } from "react-router";
-import { ChevronLeft } from "lucide-react";
+import { useNavigate, useParams } from "react-router";
 import { useSetsListWithoutFilters } from "../../../hooks/useSetsListWithoutFilters";
 import Loader from "../../../components/ui/Loader";
+import BackLink from "../../../components/ui/BackLink";
+import Button from "../../../components/ui/Button";
 import SetsGrid from "../../../features/sets/SetsGrid";
 import PaginationFooter from "../../../features/sets/PaginationFooter";
 import styles from "./UserSetsPage.module.scss";
@@ -23,12 +24,9 @@ export default function UserProfilePage() {
     return (
       <div className={styles.errorState}>
         <p>Не вдалося завантажити сети користувача.</p>
-        <button
-          className="primary-button"
-          onClick={() => navigate(`/users/${id}`)}
-        >
+        <Button variant="primary" onClick={() => navigate(`/users/${id}`)}>
           Повернутися назад
-        </button>
+        </Button>
       </div>
     );
   }
@@ -36,10 +34,7 @@ export default function UserProfilePage() {
   return (
     <div className={styles.userSetsPage}>
       <div className={`top-panel ${styles.topPanel}`}>
-        <NavLink to={`/users/${id}`} className={styles.backLink}>
-          <ChevronLeft size={18} />
-          Повернутись
-        </NavLink>
+        <BackLink to={`/users/${id}`}>Повернутись</BackLink>
         <p className={styles.title}>
           Всі публічні сети{" "}
           {sets.length !== 0 ? (

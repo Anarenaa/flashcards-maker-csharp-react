@@ -1,18 +1,19 @@
 import { useState } from "react";
 import z from "zod";
+import { X } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Trash2 } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formatLocalDate } from "../../utils/formatLocalDate";
 import { userNameRule } from "../../utils/validationRules";
-import DefaultAvatar from "../../features/profile/DefaultAvatar";
+import Button from "../../components/ui/Button";
+import ProfileAvatarSection from "../../features/profile/ProfileAvatarSection";
+import StatsGrid from "../../features/profile/StatsGrid";
 import toast from "react-hot-toast";
 import { usersApi } from "../../api/usersApi";
 import { queryKeys } from "../../api/queryKeys";
 import { useAuth } from "../../providers/authContext";
 import styles from "./MyProfilePage.module.scss";
-import StatsGrid from "../../features/profile/StatsGrid";
 
 const userSchema = z.object({
   avatar: z.any().optional(),
@@ -21,7 +22,7 @@ const userSchema = z.object({
 
 export default function MyProfilePage() {
   const { user: currentUser } = useAuth();
-  const [userName, setUserName] = useState();
+  const [userName, setUserName] = useState(currentUser?.userName ?? "");
   const [isEditingName, setIsEditingName] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState(currentUser?.avatarUrl);
   const [isRemoveAvatar, setIsRemoveAvatar] = useState(false);
@@ -33,6 +34,7 @@ export default function MyProfilePage() {
     register,
     handleSubmit,
     setValue,
+    reset,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(userSchema),
@@ -51,14 +53,16 @@ export default function MyProfilePage() {
     },
   });
 
-  const enableNameEdit = () => {
-    setIsEditingName(true);
-  };
-
   const handleNameChange = (e) => {
     setUserName(e.target.value);
     setValue("userName", e.target.value, { shouldValidate: true });
     setHasChanges(true);
+  };
+
+  const handleNameBlur = () => {
+    if (!errors.userName && userName.trim()) {
+      setIsEditingName(false);
+    }
   };
 
   const handleImageChange = (e) => {
@@ -79,8 +83,16 @@ export default function MyProfilePage() {
     setHasChanges(true);
   };
 
+  const handleCancelChanges = () => {
+    setUserName(currentUser?.userName ?? "");
+    setIsEditingName(false);
+    setAvatarPreview(currentUser?.avatarUrl);
+    setIsRemoveAvatar(false);
+    setHasChanges(false);
+    reset({ userName: currentUser?.userName, avatar: undefined });
+  };
+
   const onSubmit = (data) => {
-    // backend accepts [FromForm]
     const formData = new FormData();
     if (data.userName) {
       formData.append("UserName", data.userName);
@@ -95,145 +107,111 @@ export default function MyProfilePage() {
   };
 
   return (
-    <>
-      <div className={styles.profileContainer}>
-        <form
-          id="profileForm"
-          className={styles.profileForm}
-          onSubmit={handleSubmit(onSubmit)}
-        >
-          <div className={styles.profileHeader}>
-            <div className={styles.avatarSection}>
-              <div
-                className={styles.avatarWrapper}
-                onClick={() =>
-                  document.getElementById("avatarFileInput").click()
-                }
-              >
-                <div className={styles.profileAvatar}>
-                  {avatarPreview ? (
-                    <img src={avatarPreview} id="avatarPreview" alt="Avatar" />
+    <div className={styles.profileContainer}>
+      <form
+        id="profileForm"
+        className={styles.profileForm}
+        onSubmit={handleSubmit(onSubmit)}
+      >
+        <div className={styles.profileHeader}>
+          <ProfileAvatarSection
+            avatarPreview={avatarPreview}
+            onImageChange={handleImageChange}
+            onRemoveAvatar={handleRemoveAvatar}
+          />
+
+          <table className={styles.profileInfoTable}>
+            <tbody className={styles.profileMainInfo}>
+              <tr>
+                <td className={styles.label}>Нікнейм:</td>
+                <td>
+                  {!isEditingName ? (
+                    <span
+                      id="userNameText"
+                      className={styles.infoValueClickable}
+                      onClick={() => setIsEditingName(true)}
+                      title="Змінити"
+                    >
+                      {userName}
+                    </span>
                   ) : (
-                    <div className={styles.avatarPlaceholder}>
-                      <DefaultAvatar />
+                    <div className={styles.inlineInputContainer}>
+                      <input
+                        type="text"
+                        id="userNameInput"
+                        className={
+                          errors.userName
+                            ? `${styles.inlineInput} error-input`
+                            : styles.inlineInput
+                        }
+                        value={userName}
+                        {...register("userName", {
+                          onChange: handleNameChange,
+                          onBlur: handleNameBlur,
+                        })}
+                        autoFocus
+                      />
+                      {errors.userName && (
+                        <span className={styles.errorMessage}>
+                          {errors.userName.message}
+                        </span>
+                      )}
                     </div>
                   )}
-                </div>
-                <div
-                  className={`${styles.avatarOverlay} ${styles.avatarOverlayDesktop}`}
-                >
-                  Змінити
-                </div>
-              </div>
-              <input
-                type="file"
-                id="avatarFileInput"
-                name="avatarFile"
-                hidden
-                accept="image/*"
-                onChange={handleImageChange}
-              />
-              <button
-                type="button"
-                className={`${styles.avatarOverlay} ${styles.avatarOverlayMobile}`}
-                onClick={() =>
-                  document.getElementById("avatarFileInput").click()
-                }
-              >
-                Змінити фото
-              </button>
+                </td>
+              </tr>
+              <tr>
+                <td className={styles.label}>Email:</td>
+                <td>
+                  <span
+                    className={`${styles.infoValue} ${styles.infoValueEmail}`}
+                  >
+                    {currentUser?.email}
+                  </span>
+                </td>
+              </tr>
+              <tr>
+                <td className={styles.label}>Реєстрація:</td>
+                <td>
+                  <span
+                    className={`${styles.infoValue} ${styles.infoValueDate}`}
+                  >
+                    {formatLocalDate(currentUser?.createdAt, {
+                      withTime: false,
+                    })}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
 
-              {avatarPreview && (
-                <button
-                  type="button"
-                  className={styles.avatarRemoveBtn}
-                  onClick={handleRemoveAvatar}
-                  title="Видалити зображення"
-                >
-                  <Trash2 size={16} />
-                </button>
-              )}
-            </div>
-
-            <table className={styles.profileInfoTable}>
-              <tbody className={styles.profileMainInfo}>
-                <tr>
-                  <td className={styles.label}>Нікнейм:</td>
-                  <td>
-                    {!isEditingName ? (
-                      <span
-                        id="userNameText"
-                        className={styles.infoValueClickable}
-                        onClick={enableNameEdit}
-                        title="Змінити"
-                      >
-                        {currentUser?.userName}
-                      </span>
-                    ) : (
-                      <div className={styles.inlineInputContainer}>
-                        <input
-                          type="text"
-                          id="userNameInput"
-                          className={
-                            errors.userName
-                              ? `${styles.inlineInput} error-input`
-                              : styles.inlineInput
-                          }
-                          value={userName}
-                          {...register("userName", {
-                            onChange: handleNameChange,
-                          })}
-                          autoFocus
-                        />
-                        {errors.userName && (
-                          <span className={styles.errorMessage}>
-                            {errors.userName.message}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </td>
-                </tr>
-                <tr>
-                  <td className={styles.label}>Email:</td>
-                  <td>
-                    <span
-                      className={`${styles.infoValue} ${styles.infoValueEmail}`}
-                    >
-                      {currentUser?.email}
-                    </span>
-                  </td>
-                </tr>
-                <tr>
-                  <td className={styles.label}>Реєстрація:</td>
-                  <td>
-                    <span
-                      className={`${styles.infoValue} ${styles.infoValueDate}`}
-                    >
-                      {formatLocalDate(currentUser?.createdAt, {
-                        withTime: false,
-                      })}
-                    </span>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          {hasChanges && (
-            <button
+        {hasChanges && (
+          <div className={styles.profileActions}>
+            <Button
               type="submit"
               id="saveChangesBtn"
+              variant="contrast"
               className={styles.profileSaveBtn}
               disabled={isSubmitting}
             >
               {updateMutation.isPending ? "Збереження..." : "Зберегти зміни"}
-            </button>
-          )}
-        </form>
+            </Button>
+            <Button
+              variant="secondary"
+              className={styles.profileCancelBtn}
+              onClick={handleCancelChanges}
+              title="Скасувати зміни"
+              aria-label="Скасувати зміни"
+              disabled={isSubmitting || updateMutation.isPending}
+            >
+              <X size={20} aria-hidden="true" />
+            </Button>
+          </div>
+        )}
+      </form>
 
-        <StatsGrid user={currentUser} />
-      </div>
-    </>
+      <StatsGrid user={currentUser} />
+    </div>
   );
 }

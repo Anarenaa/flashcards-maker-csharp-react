@@ -34,8 +34,8 @@
 
   .title {
     color: var(--color-text);
-    margin-bottom: 1.3rem;
-    font-size: 1.6rem;
+    margin-bottom: var(--space-4);
+    font-size: var(--font-size-2xl);
     font-weight: var(--font-weight-bold);
   }
 
@@ -43,16 +43,24 @@
     width: 100%;
     background: var(--color-bg);
     border: 1px solid var(--color-border-strong);
-    color: #ffffff;
+    color: var(--color-text);
     font-size: 0.9rem;
-    padding: 0.7rem;
-    padding-right: var(--space-10);
+    padding: 0.65rem var(--space-10) 0.65rem 0.75rem;
     border-radius: var(--radius-md);
     outline: none;
     transition: var(--transition-base);
 
     &:focus {
       border-color: var(--color-border-focus);
+    }
+
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 1000px var(--color-bg) inset;
+      -webkit-text-fill-color: var(--color-text);
+      caret-color: var(--color-text);
+      transition: background-color 9999s ease-in-out 0s;
     }
 
     &[readonly] {
@@ -70,11 +78,11 @@
 .btnAuth {
   width: 100%;
   background: var(--color-accent);
-  color: #ffffff;
+  color: var(--color-text-on-accent);
   padding: 0.8rem var(--space-8);
   border-radius: var(--radius-md);
   font-weight: var(--font-weight-bold);
-  margin-top: 0.6rem;
+  margin-top: var(--space-2);
   transition: var(--transition-base);
   font-size: var(--font-size-base);
   border: none;
@@ -97,7 +105,7 @@
   display: flex;
   align-items: center;
   text-align: center;
-  margin: 0.8rem 0;
+  margin: var(--space-3) 0;
   opacity: 0.4;
   font-size: 0.8rem;
 

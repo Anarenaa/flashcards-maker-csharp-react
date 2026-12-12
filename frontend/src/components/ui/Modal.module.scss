@@ -24,6 +24,7 @@
   position: relative;
   animation: fadeIn var(--transition-slow);
   overflow: auto;
+  outline: none;
 
   &.centered {
     display: flex;
@@ -89,6 +90,22 @@
   right: var(--space-6);
   color: var(--color-border-strong);
   background: transparent;
+}
+
+.header {
+  width: 100%;
+}
+
+.body {
+  width: 100%;
+}
+
+.footer {
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
 }
 
 @keyframes fadeIn {

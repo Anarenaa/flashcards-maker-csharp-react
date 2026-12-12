@@ -7,7 +7,9 @@ import {
 } from "../../../utils/validationRules";
 import { NavLink, useSearchParams, useNavigate, Navigate } from "react-router";
 import { handleServerErrors } from "../../../utils/formHandlers";
+import AuthCard from "../../../features/auth/AuthCard";
 import PasswordField from "../../../features/auth/PasswordField";
+import FormField from "../../../components/ui/FormField";
 import { authApi } from "../../../api/authApi";
 import authStyles from "../AuthShared.module.scss";
 
@@ -43,8 +45,8 @@ export default function ChangePasswordPage() {
   const onSubmit = async (data) => {
     try {
       const requestBody = {
-        email: email,
-        token: token,
+        email,
+        token,
         newPassword: data.newPassword,
         confirmPassword: data.confirmPassword,
       };
@@ -58,52 +60,52 @@ export default function ChangePasswordPage() {
   };
 
   return (
-    <div className={authStyles.authBody}>
-      <div className={authStyles.authCard}>
-        <h2 className={authStyles.title}>Новий пароль</h2>
-
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <input type="hidden" />
-          <div className="text-danger"></div>
-          <div className="form-field">
+    <AuthCard title="Новий пароль">
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <FormField>
+          <FormField.Label>Email</FormField.Label>
+          <FormField.Control>
             <input value={email} readOnly />
-          </div>
-          <div className="form-field">
+          </FormField.Control>
+        </FormField>
+
+        <FormField error={errors.newPassword?.message}>
+          <FormField.Label>Новий пароль</FormField.Label>
+          <FormField.Control>
             <PasswordField
-              placeholder="Новий пароль"
-              inputClassName={errors.newPassword ? "error-input" : ""}
               name="newPassword"
+              autoComplete="new-password"
+              placeholder="Введіть новий пароль"
               register={register}
             />
-            {errors.newPassword && (
-              <span className="text-danger">{errors.newPassword.message}</span>
-            )}
-          </div>
-          <div className="form-field">
+          </FormField.Control>
+          <FormField.Error />
+        </FormField>
+
+        <FormField error={errors.confirmPassword?.message}>
+          <FormField.Label>Підтвердження паролю</FormField.Label>
+          <FormField.Control>
             <PasswordField
-              placeholder="Підтвердження паролю"
-              inputClassName={errors.confirmPassword ? "error-input" : ""}
               name="confirmPassword"
+              autoComplete="new-password"
+              placeholder="Повторіть новий пароль"
               register={register}
             />
-            {errors.confirmPassword && (
-              <span className="text-danger">
-                {errors.confirmPassword.message}
-              </span>
-            )}
-          </div>
-          <button
-            type="submit"
-            className={authStyles.btnAuth}
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? "Оновлення..." : "Оновити пароль"}
-          </button>
-        </form>
-        <NavLink to="/login" className={authStyles.backLink}>
-          ← Скасувати та повернутися
-        </NavLink>
-      </div>
-    </div>
+          </FormField.Control>
+          <FormField.Error />
+        </FormField>
+
+        <button
+          type="submit"
+          className={authStyles.btnAuth}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Оновлення..." : "Оновити пароль"}
+        </button>
+      </form>
+      <NavLink to="/login" className={authStyles.backLink}>
+        ← Скасувати та повернутися
+      </NavLink>
+    </AuthCard>
   );
 }

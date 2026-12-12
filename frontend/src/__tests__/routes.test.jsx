@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
@@ -17,13 +17,16 @@ const renderRoutes = ({
   });
   const router = createMemoryRouter(routes, { initialEntries });
 
-  return render(
-    <QueryClientProvider client={queryClient}>
-      <AuthContext.Provider value={{ isAuth, user }}>
-        <RouterProvider router={router} />
-      </AuthContext.Provider>
-    </QueryClientProvider>,
-  );
+  return {
+    router,
+    ...render(
+      <QueryClientProvider client={queryClient}>
+        <AuthContext.Provider value={{ isAuth, user }}>
+          <RouterProvider router={router} />
+        </AuthContext.Provider>
+      </QueryClientProvider>,
+    ),
+  };
 };
 
 describe("App routes guards and fallback pages", () => {
@@ -55,19 +58,15 @@ describe("App routes guards and fallback pages", () => {
   });
 
   it("redirects authenticated user from /login to /main", async () => {
-    renderRoutes({
+    const { router } = renderRoutes({
       initialEntries: ["/login"],
       isAuth: true,
       user: { roles: ["User"], userName: "test" },
     });
 
-    expect(
-      await screen.findByRole(
-        "heading",
-        { name: "Flashcards Maker" },
-        { timeout: 5000 },
-      ),
-    ).toBeInTheDocument();
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/main");
+    });
   });
 
   it("renders 404 NotFoundPage for unknown routes", async () => {

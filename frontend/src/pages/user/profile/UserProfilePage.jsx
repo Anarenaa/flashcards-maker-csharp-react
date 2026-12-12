@@ -1,12 +1,14 @@
 import { NavLink, useNavigate, useParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import { formatLocalDate } from "../../../utils/formatLocalDate";
-import { ArrowRight, ChevronLeft, Lock } from "lucide-react";
+import { ArrowRight, Lock } from "lucide-react";
 import { usersApi } from "../../../api/usersApi";
 import { queryKeys } from "../../../api/queryKeys";
 import StatsGrid from "../../../features/profile/StatsGrid";
 import DefaultAvatar from "../../../features/profile/DefaultAvatar";
 import Loader from "../../../components/ui/Loader";
+import BackLink from "../../../components/ui/BackLink";
+import Button from "../../../components/ui/Button";
 import styles from "./UserProfilePage.module.scss";
 
 export default function UserProfilePage() {
@@ -30,9 +32,9 @@ export default function UserProfilePage() {
     return (
       <div className={`${styles.userProfilePage} ${styles.errorState}`}>
         <p>Не вдалося завантажити сторінку користувача.</p>
-        <button className="primary-button" onClick={() => navigate("/main")}>
+        <Button variant="primary" onClick={() => navigate("/main")}>
           Повернутися назад
-        </button>
+        </Button>
       </div>
     );
   }
@@ -40,10 +42,7 @@ export default function UserProfilePage() {
   return (
     <div className={user?.isPublic ? styles.centerContainer : ""}>
       <div className={styles.userProfilePage}>
-        <NavLink to="/main" className={styles.backLink}>
-          <ChevronLeft size={18} />
-          На головну
-        </NavLink>
+        <BackLink to="/main">На головну</BackLink>
 
         {user?.isPublic && (
           <div className={styles.profileHeader}>

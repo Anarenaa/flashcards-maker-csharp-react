@@ -26,29 +26,6 @@
     }
   }
 
-  .backLink {
-    color: var(--color-text);
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    opacity: 0.7;
-    font-size: var(--font-size-md);
-    transition:
-      opacity var(--transition-base),
-      transform var(--transition-base);
-
-    @include respond-max($bp-md) {
-      align-self: self-start;
-    }
-
-    @include hover-pointer {
-      &:hover {
-        opacity: 1;
-        transform: translateX(-5px);
-      }
-    }
-  }
-
   .topPaginationCounter {
     order: 0;
 

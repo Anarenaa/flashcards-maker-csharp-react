@@ -4,6 +4,8 @@ import z from "zod";
 import { useParams } from "react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Modal } from "../../../components/ui/Modal";
+import Button from "../../../components/ui/Button";
+import FormField from "../../../components/ui/FormField";
 import { handleServerErrors } from "../../../utils/formHandlers";
 import { flashcardsApi } from "../../../api/flashcardsApi";
 import { queryKeys } from "../../../api/queryKeys";
@@ -39,7 +41,6 @@ export default function FlashcardContextForm({
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(contextSchema),
-    // Automatically fills and updates input when editing
     values: initialData
       ? { sentence: initialData.sentence, translation: initialData.translation }
       : { sentence: "", translation: "" },
@@ -84,51 +85,44 @@ export default function FlashcardContextForm({
     }
   };
 
+  const isPending =
+    isSubmitting || createMutation.isPending || updateMutation.isPending;
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} showCloseButton={true} size="sm">
-      <div className="top-panel">
+      <Modal.Header>
         <h2 className={styles.title}>
           {initialData ? "Редагувати" : "Додати контекст"}
         </h2>
-      </div>
+      </Modal.Header>
       <form className={styles.form} onSubmit={handleSubmit(onSubmit)}>
-        <div className="form-field">
-          <label htmlFor="context-sentence">Речення</label>
-          <input
-            id="context-sentence"
-            {...register("sentence")}
-            type="text"
-            placeholder={`Введіть речення зі словом "${card.term}"`}
-            className={errors.sentence ? "error-input" : ""}
-          />
-          {errors.sentence && (
-            <span className="text-danger">{errors.sentence.message}</span>
-          )}
-        </div>
+        <FormField id="context-sentence" error={errors.sentence?.message}>
+          <FormField.Label>Речення</FormField.Label>
+          <FormField.Control>
+            <input
+              {...register("sentence")}
+              type="text"
+              placeholder={`Введіть речення зі словом "${card.term}"`}
+            />
+          </FormField.Control>
+          <FormField.Error />
+        </FormField>
 
-        <div className="form-field">
-          <label htmlFor="context-translation">Переклад</label>
-          <input
-            id="context-translation"
-            {...register("translation")}
-            type="text"
-            placeholder="Введіть переклад"
-            className={errors.translation ? "error-input" : ""}
-          />
-          {errors.translation && (
-            <span className="text-danger">{errors.translation.message}</span>
-          )}
-        </div>
+        <FormField id="context-translation" error={errors.translation?.message}>
+          <FormField.Label>Переклад</FormField.Label>
+          <FormField.Control>
+            <input
+              {...register("translation")}
+              type="text"
+              placeholder="Введіть переклад"
+            />
+          </FormField.Control>
+          <FormField.Error />
+        </FormField>
 
-        <button
-          type="submit"
-          className="primary-button"
-          disabled={isSubmitting || createMutation.isPending}
-        >
-          {isSubmitting || createMutation.isPending
-            ? "Збереження..."
-            : "Зберегти"}
-        </button>
+        <Button type="submit" variant="primary" disabled={isPending}>
+          {isPending ? "Збереження..." : "Зберегти"}
+        </Button>
       </form>
     </Modal>
   );

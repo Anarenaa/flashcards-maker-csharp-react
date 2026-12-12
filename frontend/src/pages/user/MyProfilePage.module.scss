@@ -24,29 +24,45 @@
     }
   }
 
-  .profileSaveBtn {
+  .profileActions {
     position: absolute;
     top: var(--space-8);
     right: var(--space-8);
-    background: var(--color-text);
-    color: var(--color-text-inverse);
-    padding: var(--space-4) 1.8rem;
-    border-radius: var(--radius-md);
-    font-weight: var(--font-weight-bold);
-    box-shadow: 0 0.625rem 1.875rem color-mix(in srgb, #000000 50%, transparent);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
     z-index: var(--z-dropdown);
-    transition: var(--transition-base);
-
-    @include hover-pointer {
-      &:hover {
-        transform: scale(1.05);
-      }
-    }
 
     @include respond-max($bp-sm) {
       position: static;
       width: 100%;
-      margin-top: var(--space-2);
+      margin-top: var(--space-3);
+    }
+  }
+
+  .profileSaveBtn {
+    padding: var(--space-4) 1.8rem;
+    box-shadow: 0 0.625rem 1.875rem
+      color-mix(in srgb, var(--palette-black) 50%, transparent);
+
+    @include respond-max($bp-sm) {
+      flex: 1;
+    }
+  }
+
+  .profileCancelBtn {
+    padding: 0.875rem;
+    border-radius: var(--radius-md);
+    color: var(--color-text-muted);
+    box-shadow: 0 0.625rem 1.875rem
+      color-mix(in srgb, var(--palette-black) 50%, transparent);
+
+    @include hover-pointer {
+      &:hover:not(:disabled) {
+        color: var(--color-text);
+        border-color: var(--color-border-hover);
+        background: var(--color-surface-hover);
+      }
     }
   }
 }
@@ -103,7 +119,7 @@
     left: 0;
     width: 100%;
     height: 100%;
-    background: color-mix(in srgb, #000000 50%, transparent);
+    background: color-mix(in srgb, var(--palette-black) 50%, transparent);
     border-radius: 50%;
     display: flex;
     align-items: center;
@@ -140,7 +156,7 @@
     align-items: center;
     justify-content: center;
     box-shadow: 0 0.125rem 0.3125rem
-      color-mix(in srgb, #000000 20%, transparent);
+      color-mix(in srgb, var(--palette-black) 20%, transparent);
     transition: 0.2s ease;
     z-index: var(--z-raised);
 
@@ -210,11 +226,16 @@
   background: transparent;
   border: none;
   border-radius: 0;
-  border-bottom: 2px solid var(--color-text);
+  border-bottom: 2px dashed var(--color-text-muted);
   color: var(--color-text);
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   padding: 0;
+  transition: 0.2s;
+
+  &:focus {
+    border-bottom: 2px solid var(--color-text);
+  }
 }
 
 .errorMessage {

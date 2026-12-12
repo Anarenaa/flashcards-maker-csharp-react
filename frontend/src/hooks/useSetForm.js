@@ -59,6 +59,7 @@ export function useSetForm({ initialData, onClose }) {
     register,
     control,
     handleSubmit,
+    getValues,
     setValue,
     setError,
     reset,
@@ -209,6 +210,13 @@ export function useSetForm({ initialData, onClose }) {
     }
   };
 
+  const handleSwapLanguages = () => {
+    const currentFrom = getValues("fromLang");
+    const currentTo = getValues("toLang");
+    setValue("fromLang", currentTo, { shouldDirty: true });
+    setValue("toLang", currentFrom, { shouldDirty: true });
+  };
+
   const removeGeneratedCard = (indexToRemove) => {
     setGeneratedCards((prev) =>
       prev.filter((_, index) => index !== indexToRemove),
@@ -235,6 +243,7 @@ export function useSetForm({ initialData, onClose }) {
     handleFileSelect,
     handleToggleLimitActive,
     handleCardsCountChange,
+    handleSwapLanguages,
     removeGeneratedCard,
     submitForm: handleSubmit(onSubmit),
   };

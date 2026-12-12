@@ -3,31 +3,40 @@ import { Eye, EyeOff } from "lucide-react";
 import styles from "./PasswordField.module.scss";
 
 export default function PasswordField({
+  id,
   placeholder,
-  inputClassName,
+  inputClassName = "",
+  className = "",
   name,
   register,
+  ...rest
 }) {
   const [showPassword, setShowPassword] = useState(false);
+  const combinedClass = `${inputClassName} ${className}`.trim();
 
   return (
     <div className={styles.container}>
       <input
+        id={id}
         type={showPassword ? "text" : "password"}
         placeholder={placeholder}
-        className={inputClassName}
-        // name, value and onChange into register
+        className={combinedClass || undefined}
         {...(register ? register(name) : {})}
+        {...rest}
       />
 
-      <span
+      <button
+        type="button"
         className={styles.toggleBtn}
-        role="button"
         aria-label={showPassword ? "Приховати пароль" : "Показати пароль"}
-        onClick={() => setShowPassword(!showPassword)}
+        onClick={() => setShowPassword((prev) => !prev)}
       >
-        {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
-      </span>
+        {showPassword ? (
+          <EyeOff size={20} aria-hidden="true" />
+        ) : (
+          <Eye size={20} aria-hidden="true" />
+        )}
+      </button>
     </div>
   );
 }

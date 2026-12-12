@@ -58,24 +58,25 @@ export default function FlashcardContextsModal({
               {contexts.map((context) => (
                 <div key={context.id} className={styles.contextBlock}>
                   <div className={styles.topPanel}>
-                    {/* Backend returns sanitized HTML (only <strong> allowed) */}
-                    <div
-                      dangerouslySetInnerHTML={{ __html: context.sentence }}
-                    />
-                    <PronounceButton
-                      word={stripHtml(context.sentence)}
-                      lang={card.fromLang}
-                    />
+                    <div className={styles.sentenceRow}>
+                      {/* Backend returns sanitized HTML (only <strong> allowed) */}
+                      <div
+                        dangerouslySetInnerHTML={{ __html: context.sentence }}
+                      />
+                      <PronounceButton
+                        word={stripHtml(context.sentence)}
+                        lang={card.fromLang}
+                      />
+                    </div>
                     {context.translation && (
                       <>
                         <hr />
-                        <div>
-                          <div
-                            dangerouslySetInnerHTML={{
-                              __html: context.translation,
-                            }}
-                          />
-                        </div>
+                        <div
+                          className={styles.translation}
+                          dangerouslySetInnerHTML={{
+                            __html: context.translation,
+                          }}
+                        />
                       </>
                     )}
                   </div>

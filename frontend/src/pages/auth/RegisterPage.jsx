@@ -12,8 +12,10 @@ import { useSearchParams, Link } from "react-router";
 import { useGoogleAuthError } from "../../hooks/useGoogleAuthError";
 import { useAuthActions } from "../../hooks/useAuthActions";
 import { handleServerErrors } from "../../utils/formHandlers";
+import AuthCard from "../../features/auth/AuthCard";
 import GoogleLoginButton from "../../features/auth/GoogleLoginButton";
 import PasswordField from "../../features/auth/PasswordField";
+import FormField from "../../components/ui/FormField";
 import { authApi } from "../../api/authApi";
 import authStyles from "./AuthShared.module.scss";
 import styles from "./RegisterPage.module.scss";
@@ -53,80 +55,90 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className={authStyles.authBody}>
-      <div className={authStyles.authCard}>
-        <h2 className={authStyles.title}>Реєстрація</h2>
-
-        <form onSubmit={handleSubmit(onSubmit)}>
-          <div className="form-field">
-            <input
-              placeholder="Вигадайте нікнейм"
-              className={errors.userName ? "error-input" : ""}
-              type="text"
-              {...register("userName")}
-            />
-            {errors.userName && (
-              <span className="text-danger">{errors.userName.message}</span>
-            )}
-          </div>
-
-          <div className="form-field">
-            <input
-              type="text"
-              placeholder="example@mail.com"
-              className={errors.email ? "error-input" : ""}
-              {...register("email")}
-            />
-            {errors.email && (
-              <span className="text-danger">{errors.email.message}</span>
-            )}
-          </div>
-
-          <hr className={styles.divider} />
-
-          <div className="form-field">
-            <PasswordField
-              placeholder="Пароль"
-              inputClassName={errors.password ? "error-input" : ""}
-              name="password"
-              register={register}
-            />
-            {errors.password && (
-              <span className="text-danger">{errors.password.message}</span>
-            )}
-          </div>
-
-          <div className="form-field">
-            <PasswordField
-              placeholder="Повторіть пароль"
-              inputClassName={errors.confirmPassword ? "error-input" : ""}
-              name="confirmPassword"
-              register={register}
-            />
-            {errors.confirmPassword && (
-              <span className="text-danger">
-                {errors.confirmPassword.message}
-              </span>
-            )}
-          </div>
-
-          <button
-            type="submit"
-            className={authStyles.btnAuth}
-            disabled={isSubmitting}
+    <AuthCard title="Реєстрація" cardClassName={styles.registerCard}>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className={styles.fieldsGrid}>
+          <FormField
+            className={styles.usernameField}
+            error={errors.userName?.message}
           >
-            {isSubmitting ? "Реєстрація..." : "Зареєструватися"}
-          </button>
-        </form>
+            <FormField.Label>Нікнейм</FormField.Label>
+            <FormField.Control>
+              <input
+                type="text"
+                autoComplete="username"
+                placeholder="Вигадайте нікнейм"
+                {...register("userName")}
+              />
+            </FormField.Control>
+            <FormField.Error />
+          </FormField>
 
-        <div className={authStyles.separator}>або</div>
+          <FormField
+            className={styles.emailField}
+            error={errors.email?.message}
+          >
+            <FormField.Label>Email</FormField.Label>
+            <FormField.Control>
+              <input
+                type="text"
+                autoComplete="email"
+                placeholder="example@mail.com"
+                {...register("email")}
+              />
+            </FormField.Control>
+            <FormField.Error />
+          </FormField>
 
-        <GoogleLoginButton returnUrl={returnUrl} />
+          <FormField
+            className={styles.passwordField}
+            error={errors.password?.message}
+          >
+            <FormField.Label>Пароль</FormField.Label>
+            <FormField.Control>
+              <PasswordField
+                name="password"
+                autoComplete="new-password"
+                placeholder="Мінімум 6 символів"
+                register={register}
+              />
+            </FormField.Control>
+            <FormField.Error />
+          </FormField>
 
-        <div className={authStyles.authFooter}>
-          Вже маєте акаунт? <Link to="/login">Увійти</Link>
+          <FormField
+            className={styles.confirmPasswordField}
+            error={errors.confirmPassword?.message}
+          >
+            <FormField.Label>Підтвердження паролю</FormField.Label>
+            <FormField.Control>
+              <PasswordField
+                name="confirmPassword"
+                autoComplete="new-password"
+                placeholder="Повторіть пароль"
+                register={register}
+              />
+            </FormField.Control>
+            <FormField.Error />
+          </FormField>
         </div>
+
+        <button
+          type="submit"
+          className={authStyles.btnAuth}
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Реєстрація..." : "Зареєструватися"}
+        </button>
+      </form>
+
+      <div className={authStyles.separator}>або</div>
+
+      <GoogleLoginButton returnUrl={returnUrl} />
+
+      <div className={authStyles.authFooter}>
+        Вже маєте акаунт? <Link to="/login">Увійти</Link>
       </div>
-    </div>
+    </AuthCard>
   );
 }

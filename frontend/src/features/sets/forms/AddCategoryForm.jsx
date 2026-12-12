@@ -2,6 +2,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useCategories } from "../../../hooks/useCategories";
 import { useState } from "react";
 import { Modal } from "../../../components/ui/Modal";
+import Button from "../../../components/ui/Button";
+import Select from "../../../components/ui/Select";
 import toast from "react-hot-toast";
 import { setsApi } from "../../../api/setsApi";
 import { queryKeys } from "../../../api/queryKeys";
@@ -37,9 +39,9 @@ export default function AddCategoryForm({ isOpen, onClose, setId }) {
       size="sm"
     >
       <form className={styles.form} onSubmit={handleSubmit}>
-        <select
+        <Select
           name="category"
-          className={styles.sortSelect}
+          aria-label="Оберіть категорію"
           value={selectedCategoryId}
           onChange={(e) => setSelectedCategoryId(e.target.value)}
         >
@@ -51,14 +53,14 @@ export default function AddCategoryForm({ isOpen, onClose, setId }) {
               {cat.name}
             </option>
           ))}
-        </select>
-        <button
+        </Select>
+        <Button
           type="submit"
-          className="primary-button"
+          variant="primary"
           disabled={!selectedCategoryId || saveMutation.isPending}
         >
           {saveMutation.isPending ? "Збереження..." : "Зберегти"}
-        </button>
+        </Button>
       </form>
     </Modal>
   );

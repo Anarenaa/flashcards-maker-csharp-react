@@ -47,8 +47,8 @@ describe("ContactSupportForm Form - Rendering and Validation", () => {
     renderForm();
 
     expect(screen.getByText("Лист до тех. підтримки")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Тема")).toBeInTheDocument();
-    expect(screen.getByPlaceholderText("Текст...")).toBeInTheDocument();
+    expect(screen.getByLabelText("Тема")).toBeInTheDocument();
+    expect(screen.getByLabelText("Текст")).toBeInTheDocument();
     expect(
       screen.getByRole("button", { name: "Відправити" }),
     ).toBeInTheDocument();
@@ -78,8 +78,8 @@ describe("ContactSupportForm Form - API interaction (MSW)", () => {
     const onClose = vi.fn();
     renderForm({ onClose });
 
-    const subjectInput = screen.getByPlaceholderText("Тема");
-    const messageInput = screen.getByPlaceholderText("Текст...");
+    const subjectInput = screen.getByLabelText("Тема");
+    const messageInput = screen.getByLabelText("Текст");
     const submitButton = screen.getByRole("button", { name: "Відправити" });
 
     fireEvent.change(subjectInput, { target: { value: "Проблема з входом" } });
@@ -103,8 +103,8 @@ describe("ContactSupportForm Form - API interaction (MSW)", () => {
 
     renderForm();
 
-    const subjectInput = screen.getByPlaceholderText("Тема");
-    const messageInput = screen.getByPlaceholderText("Текст...");
+    const subjectInput = screen.getByLabelText("Тема");
+    const messageInput = screen.getByLabelText("Текст");
     const submitButton = screen.getByRole("button", { name: "Відправити" });
 
     fireEvent.change(subjectInput, { target: { value: "Тест помилки" } });
