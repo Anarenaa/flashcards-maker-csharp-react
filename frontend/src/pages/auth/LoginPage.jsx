@@ -2,12 +2,14 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { userNameOrEmailRule, passwordRule } from "../../utils/validationRules";
-import { useSearchParams, Link } from "react-router";
+import { useSearchParams, useNavigate, Link } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useGoogleAuthError } from "../../hooks/useGoogleAuthError";
 import { handleServerErrors } from "../../utils/formHandlers";
 import GoogleLoginButton from "../../features/auth/GoogleLoginButton";
 import PasswordField from "../../features/auth/PasswordField";
 import { authApi } from "../../api/authApi";
+import { queryKeys } from "../../api/queryKeys";
 import authStyles from "./AuthShared.module.scss";
 import styles from "./LoginPage.module.scss";
 
@@ -19,6 +21,8 @@ const loginSchema = z.object({
 export default function LoginPage() {
   const [searchParams] = useSearchParams();
   const returnUrl = searchParams.get("returnUrl") || "";
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const {
     register,
@@ -26,7 +30,7 @@ export default function LoginPage() {
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
-    resolver: zodResolver(loginSchema), // for parsing data between react hook form and zod
+    resolver: zodResolver(loginSchema),
   });
 
   useGoogleAuthError(returnUrl, setError);
@@ -34,8 +38,11 @@ export default function LoginPage() {
   const onSubmit = async (data) => {
     try {
       await authApi.login(data, returnUrl);
+      queryClient.setQueryData(queryKeys.auth.me, true);
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.me });
 
-      window.location.assign(returnUrl || "/main");
+      const target = returnUrl.startsWith("/") ? returnUrl : "/main";
+      navigate(target, { replace: true });
     } catch (err) {
       handleServerErrors(err, setError);
     }
@@ -88,7 +95,7 @@ export default function LoginPage() {
 
         <div className={authStyles.separator}>або</div>
 
-        <GoogleLoginButton />
+        <GoogleLoginButton returnUrl={returnUrl} />
 
         <div className={authStyles.authFooter}>
           Ще не маєте акаунта? <Link to="/register">Зареєструватися</Link>

@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
-import { NavLink, useLocation } from "react-router";
+import { NavLink, useLocation, useNavigate } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { Menu, X } from "lucide-react";
 import DefaultAvatar from "../../features/profile/DefaultAvatar";
 import { authApi } from "../../api/authApi";
+import { useAppStore } from "../../stores/useAppStore";
+import { useAuth } from "../../providers/authContext";
 import styles from "./Header.module.scss";
 
-export default function Header({ currentUser, isTheOnlyUserMode }) {
+export default function Header() {
+  const { user: currentUser } = useAuth();
+  const isTheOnlyUserMode = useAppStore((s) => s.isTheOnlyUserMode);
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
@@ -30,7 +37,8 @@ export default function Header({ currentUser, isTheOnlyUserMode }) {
     e.preventDefault();
     try {
       await authApi.logout();
-      window.location.assign("/");
+      await queryClient.cancelQueries();
+      navigate("/", { replace: true, state: { loggedOut: true } });
     } catch (err) {
       console.error("Logout failed:", err);
     }

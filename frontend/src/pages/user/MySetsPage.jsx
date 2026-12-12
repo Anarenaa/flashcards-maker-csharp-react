@@ -1,9 +1,11 @@
 import { useState } from "react";
 import SetsPageLayout from "../../components/layouts/SetsPageLayout";
-import styles from "./MySetsPage.module.scss";
 import SetForm from "../../features/sets/forms/SetForm";
+import { useAppStore } from "../../stores/useAppStore";
+import styles from "./MySetsPage.module.scss";
 
-export default function MySetsPage({ isTheOnlyUserMode }) {
+export default function MySetsPage() {
+  const isTheOnlyUserMode = useAppStore((s) => s.isTheOnlyUserMode);
   const [isFormOpen, setIsFormOpen] = useState(false);
   return (
     <>

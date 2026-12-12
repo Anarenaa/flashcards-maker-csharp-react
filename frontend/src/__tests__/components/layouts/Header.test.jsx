@@ -1,17 +1,34 @@
 import { render, fireEvent, waitFor, screen } from "@testing-library/react";
-import { BrowserRouter } from "react-router";
+import { MemoryRouter } from "react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../setupTests";
+import { useAppStore } from "../../../stores/useAppStore";
+import { AuthContext } from "../../../providers/authContext";
 import Header from "../../../components/layouts/Header";
+
+const renderHeader = ({ currentUser } = {}) => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <MemoryRouter initialEntries={["/main"]}>
+      <QueryClientProvider client={queryClient}>
+        <AuthContext.Provider
+          value={{ isAuth: Boolean(currentUser), user: currentUser }}
+        >
+          <Header />
+        </AuthContext.Provider>
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+};
 
 describe("Base Interaction and API (Logout/Routing)", () => {
   beforeEach(() => {
+    useAppStore.setState({ isTheOnlyUserMode: false });
     const mockUser = { roles: ["User"], username: "Anastasiia" };
-    render(
-      <BrowserRouter>
-        <Header currentUser={mockUser} />
-      </BrowserRouter>,
-    );
+    renderHeader({ currentUser: mockUser });
   });
 
   it("should successfully render application title", () => {
@@ -46,7 +63,7 @@ describe("Base Interaction and API (Logout/Routing)", () => {
     });
   });
 
-  it("should successfully call logout API and handle window reload on submit", async () => {
+  it("should successfully call logout API on submit", async () => {
     let apiCalled = false;
 
     server.use(
@@ -56,18 +73,12 @@ describe("Base Interaction and API (Logout/Routing)", () => {
       }),
     );
 
-    const fakeLocation = { href: "http://localhost:5173", assign: vi.fn() };
-    vi.stubGlobal("location", fakeLocation);
-
     const logoutButton = screen.getByRole("button", { name: "Вийти" });
     fireEvent.submit(logoutButton.closest("form"));
 
     await waitFor(() => {
       expect(apiCalled).toBe(true);
-      expect(fakeLocation.assign).toHaveBeenCalledWith("/");
     });
-
-    vi.unstubAllGlobals();
   });
 });
 
@@ -79,11 +90,7 @@ describe("User Role Navigation and Profile", () => {
       avatarUrl: "https://example.com/avatar.jpg",
     };
 
-    render(
-      <BrowserRouter>
-        <Header currentUser={mockUser} />
-      </BrowserRouter>,
-    );
+    renderHeader({ currentUser: mockUser });
 
     const linksText = screen
       .getAllByRole("link")
@@ -102,11 +109,7 @@ describe("User Role Navigation and Profile", () => {
   it("should fall back to default profile icon if avatarUrl is missing", () => {
     const userWithoutAvatar = { roles: ["User"], username: "Anastasiia" };
 
-    const { container } = render(
-      <BrowserRouter>
-        <Header currentUser={userWithoutAvatar} />
-      </BrowserRouter>,
-    );
+    const { container } = renderHeader({ currentUser: userWithoutAvatar });
 
     const fallbackAvatar = container.querySelector("nav img");
     expect(fallbackAvatar).not.toBeNull();

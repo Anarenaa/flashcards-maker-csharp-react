@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { handleServerErrors } from "../../../utils/formHandlers";
 import { emailRule } from "../../../utils/validationRules";
-import { NavLink } from "react-router";
+import { NavLink, useNavigate } from "react-router";
 import { authApi } from "../../../api/authApi";
 import authStyles from "../AuthShared.module.scss";
 import styles from "./VerifyEmailPage.module.scss";
@@ -15,13 +15,14 @@ const verifyEmailSchema = z.object({
 });
 
 export default function VerifyEmailPage() {
+  const navigate = useNavigate();
   const {
     register,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
   } = useForm({
-    resolver: zodResolver(verifyEmailSchema), // for parsing data between react hook form and zod
+    resolver: zodResolver(verifyEmailSchema),
   });
 
   const onSubmit = async (data) => {
@@ -30,7 +31,7 @@ export default function VerifyEmailPage() {
         timeout: REQUEST_TIMEOUT_MS,
       });
 
-      window.location.assign("/email-sent");
+      navigate("/email-sent");
     } catch (err) {
       handleServerErrors(err, setError);
     }

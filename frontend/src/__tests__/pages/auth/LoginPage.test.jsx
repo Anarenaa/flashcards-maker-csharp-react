@@ -1,8 +1,22 @@
 import { render, fireEvent, waitFor } from "@testing-library/react";
 import { BrowserRouter } from "react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../setupTests";
 import LoginPage from "../../../pages/auth/LoginPage";
+
+const renderLoginPage = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <BrowserRouter>
+      <QueryClientProvider client={queryClient}>
+        <LoginPage />
+      </QueryClientProvider>
+    </BrowserRouter>,
+  );
+};
 
 describe("Form and local validation", () => {
   let container;
@@ -10,11 +24,7 @@ describe("Form and local validation", () => {
   let passwordInput;
 
   beforeEach(() => {
-    const rendered = render(
-      <BrowserRouter>
-        <LoginPage />
-      </BrowserRouter>,
-    );
+    const rendered = renderLoginPage();
     container = rendered.container;
 
     usernameInput = container.querySelector('input[name="userNameOrEmail"]');
@@ -69,11 +79,7 @@ describe("API interaction (MSW)", () => {
   let submitButton;
 
   beforeEach(() => {
-    const rendered = render(
-      <BrowserRouter>
-        <LoginPage />
-      </BrowserRouter>,
-    );
+    const rendered = renderLoginPage();
     container = rendered.container;
     usernameInput = container.querySelector('input[name="userNameOrEmail"]');
     passwordInput = container.querySelector('input[type="password"]');
@@ -101,7 +107,7 @@ describe("API interaction (MSW)", () => {
     await waitFor(() => {
       const errorMessages = container.querySelectorAll(".text-danger");
       expect(errorMessages).toHaveLength(0);
-      expect(window.location.pathname).toBe("/");
+      expect(window.location.pathname).toBe("/main");
     });
   });
 

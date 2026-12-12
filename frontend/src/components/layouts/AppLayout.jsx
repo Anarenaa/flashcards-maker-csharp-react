@@ -2,10 +2,10 @@ import { Outlet } from "react-router";
 import Header from "./Header";
 import styles from "./AppLayout.module.scss";
 
-export default function AppLayout({ currentUser, isTheOnlyUserMode }) {
+export default function AppLayout() {
   return (
     <div className={styles.container}>
-      <Header currentUser={currentUser} isTheOnlyUserMode={isTheOnlyUserMode} />
+      <Header />
 
       <main className={styles.contentArea}>
         <Outlet />

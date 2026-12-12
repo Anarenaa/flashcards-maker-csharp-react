@@ -1,8 +1,22 @@
 import { render, fireEvent, waitFor } from "@testing-library/react";
 import { BrowserRouter } from "react-router";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../setupTests";
 import RegisterPage from "../../../pages/auth/RegisterPage";
+
+const renderRegisterPage = () => {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return render(
+    <BrowserRouter>
+      <QueryClientProvider client={queryClient}>
+        <RegisterPage />
+      </QueryClientProvider>
+    </BrowserRouter>,
+  );
+};
 
 describe("Form and local validation", () => {
   let container;
@@ -13,11 +27,7 @@ describe("Form and local validation", () => {
   let submitButton;
 
   beforeEach(() => {
-    const rendered = render(
-      <BrowserRouter>
-        <RegisterPage />
-      </BrowserRouter>,
-    );
+    const rendered = renderRegisterPage();
     container = rendered.container;
 
     usernameInput = container.querySelector('input[name="userName"]');
@@ -150,11 +160,8 @@ describe("API interaction (MSW)", () => {
   let submitButton;
 
   beforeEach(() => {
-    const rendered = render(
-      <BrowserRouter>
-        <RegisterPage />
-      </BrowserRouter>,
-    );
+    window.history.pushState({}, "", "/register");
+    const rendered = renderRegisterPage();
     container = rendered.container;
     usernameInput = container.querySelector('input[name="userName"]');
     emailInput = container.querySelector('input[name="email"]');
@@ -165,18 +172,12 @@ describe("API interaction (MSW)", () => {
     submitButton = container.querySelector('button[type="submit"]');
   });
 
-  it("should successfully register and redirect to login on 200 OK", async () => {
+  it("should successfully register and navigate to /main on 200 OK", async () => {
     server.use(
       http.post("*/api/auth/register", () => {
         return HttpResponse.json({ message: "Реєстрація та вхід успішні" });
       }),
     );
-
-    const fakeLocation = {
-      href: "http://localhost:5173/register",
-      assign: vi.fn(),
-    };
-    vi.stubGlobal("location", fakeLocation);
 
     fireEvent.change(usernameInput, { target: { value: "ananas" } });
     fireEvent.change(emailInput, { target: { value: "ananas@gmail.com" } });
@@ -188,9 +189,8 @@ describe("API interaction (MSW)", () => {
     fireEvent.click(submitButton);
 
     await waitFor(() => {
-      expect(fakeLocation.assign).toHaveBeenCalledWith("/main");
+      expect(window.location.pathname).toBe("/main");
     });
-    vi.unstubAllGlobals();
   });
 
   it("should display error message when username already exists", async () => {

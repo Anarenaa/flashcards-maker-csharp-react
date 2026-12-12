@@ -5,7 +5,7 @@ import {
   confirmPasswordRule,
   passwordRule,
 } from "../../../utils/validationRules";
-import { NavLink, useSearchParams, Navigate } from "react-router";
+import { NavLink, useSearchParams, useNavigate, Navigate } from "react-router";
 import { handleServerErrors } from "../../../utils/formHandlers";
 import PasswordField from "../../../features/auth/PasswordField";
 import { authApi } from "../../../api/authApi";
@@ -23,6 +23,7 @@ const changePasswordSchema = z
 
 export default function ChangePasswordPage() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
   const email = searchParams.get("email") || "";
   const token = searchParams.get("token") || "";
 
@@ -50,7 +51,7 @@ export default function ChangePasswordPage() {
 
       await authApi.changePassword(requestBody);
 
-      window.location.assign("/login");
+      navigate("/login", { replace: true });
     } catch (err) {
       handleServerErrors(err, setError);
     }

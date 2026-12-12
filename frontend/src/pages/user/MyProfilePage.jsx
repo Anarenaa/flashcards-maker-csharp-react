@@ -10,6 +10,7 @@ import DefaultAvatar from "../../features/profile/DefaultAvatar";
 import toast from "react-hot-toast";
 import { usersApi } from "../../api/usersApi";
 import { queryKeys } from "../../api/queryKeys";
+import { useAuth } from "../../providers/authContext";
 import styles from "./MyProfilePage.module.scss";
 import StatsGrid from "../../features/profile/StatsGrid";
 
@@ -18,7 +19,8 @@ const userSchema = z.object({
   userName: userNameRule,
 });
 
-export default function MyProfilePage({ currentUser }) {
+export default function MyProfilePage() {
+  const { user: currentUser } = useAuth();
   const [userName, setUserName] = useState();
   const [isEditingName, setIsEditingName] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState(currentUser?.avatarUrl);

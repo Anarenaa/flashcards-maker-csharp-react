@@ -1,7 +1,10 @@
 import { render, fireEvent, waitFor, screen } from "@testing-library/react";
+import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../setupTests";
+import { useAppStore } from "../../stores/useAppStore";
+import { AuthContext } from "../../providers/authContext";
 import SettingsPage from "../../pages/SettingsPage";
 
 vi.mock("react-hot-toast", () => ({
@@ -12,32 +15,27 @@ import toast from "react-hot-toast";
 const CONFIRM_BUTTON_TEXT = "Так";
 const CANCEL_BUTTON_TEXT = "Ні";
 
-const renderPage = (props = {}) => {
+const renderPage = ({ isPublic = false, isTheOnlyUserMode = false } = {}) => {
+  useAppStore.setState({ isTheOnlyUserMode });
+
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   });
 
-  const defaultProps = {
-    isPublic: false,
-    isTheOnlyUserMode: false,
-    onToggleTheOnlyUserMode: vi.fn(),
-  };
-
-  const utils = render(
-    <QueryClientProvider client={queryClient}>
-      <SettingsPage {...defaultProps} {...props} />
-    </QueryClientProvider>,
+  return render(
+    <MemoryRouter initialEntries={["/settings"]}>
+      <QueryClientProvider client={queryClient}>
+        <AuthContext.Provider value={{ isAuth: true, user: { isPublic } }}>
+          <SettingsPage />
+        </AuthContext.Provider>
+      </QueryClientProvider>
+    </MemoryRouter>,
   );
-
-  return {
-    ...utils,
-    onToggleTheOnlyUserMode:
-      props.onToggleTheOnlyUserMode ?? defaultProps.onToggleTheOnlyUserMode,
-  };
 };
 
 beforeEach(() => {
   localStorage.clear();
+  useAppStore.setState({ isTheOnlyUserMode: false });
   vi.clearAllMocks();
 });
 
@@ -51,7 +49,7 @@ describe("Rendering and local state", () => {
     expect(screen.getByText("Видалити акаунт")).toBeInTheDocument();
   });
 
-  it("should reflect the isPublic and isTheOnlyUserMode props on initial render", () => {
+  it("should reflect the isPublic prop and store isTheOnlyUserMode on initial render", () => {
     const { container } = renderPage({
       isPublic: true,
       isTheOnlyUserMode: true,
@@ -61,20 +59,22 @@ describe("Rendering and local state", () => {
     expect(container.querySelector("#is-the-only-user")).toBeChecked();
   });
 
-  it("should re-sync the isPublic checkbox when the prop changes from the parent", () => {
+  it("should re-sync the isPublic checkbox when user.isPublic changes in AuthContext", () => {
     const { container, rerender } = renderPage({ isPublic: false });
     const queryClient = new QueryClient();
 
     expect(container.querySelector("#is-public")).not.toBeChecked();
 
     rerender(
-      <QueryClientProvider client={queryClient}>
-        <SettingsPage
-          isPublic={true}
-          isTheOnlyUserMode={false}
-          onToggleTheOnlyUserMode={vi.fn()}
-        />
-      </QueryClientProvider>,
+      <MemoryRouter initialEntries={["/settings"]}>
+        <QueryClientProvider client={queryClient}>
+          <AuthContext.Provider
+            value={{ isAuth: true, user: { isPublic: true } }}
+          >
+            <SettingsPage />
+          </AuthContext.Provider>
+        </QueryClientProvider>
+      </MemoryRouter>,
     );
 
     expect(container.querySelector("#is-public")).toBeChecked();
@@ -91,41 +91,29 @@ describe("Rendering and local state", () => {
 });
 
 describe("Solo-user mode toggle", () => {
-  it("should open a confirmation modal when enabling solo-user mode, without calling the callback yet", () => {
-    const onToggleTheOnlyUserMode = vi.fn();
-    const { container } = renderPage({
-      isTheOnlyUserMode: false,
-      onToggleTheOnlyUserMode,
-    });
+  it("should open a confirmation modal when enabling solo-user mode, without updating store yet", () => {
+    const { container } = renderPage({ isTheOnlyUserMode: false });
 
     fireEvent.click(container.querySelector("#is-the-only-user"));
 
-    expect(onToggleTheOnlyUserMode).not.toHaveBeenCalled();
+    expect(useAppStore.getState().isTheOnlyUserMode).toBe(false);
   });
 
-  it("should call onToggleTheOnlyUserMode(false) immediately when disabling, without a confirmation modal", () => {
-    const onToggleTheOnlyUserMode = vi.fn();
-    const { container } = renderPage({
-      isTheOnlyUserMode: true,
-      onToggleTheOnlyUserMode,
-    });
+  it("should disable solo-user mode in store immediately without a confirmation modal", () => {
+    const { container } = renderPage({ isTheOnlyUserMode: true });
 
     fireEvent.click(container.querySelector("#is-the-only-user"));
 
-    expect(onToggleTheOnlyUserMode).toHaveBeenCalledWith(false);
+    expect(useAppStore.getState().isTheOnlyUserMode).toBe(false);
   });
 
-  it("should close the confirmation modal without calling the callback when cancelled", () => {
-    const onToggleTheOnlyUserMode = vi.fn();
-    const { container } = renderPage({
-      isTheOnlyUserMode: false,
-      onToggleTheOnlyUserMode,
-    });
+  it("should close the confirmation modal without updating store when cancelled", () => {
+    const { container } = renderPage({ isTheOnlyUserMode: false });
 
     fireEvent.click(container.querySelector("#is-the-only-user"));
     fireEvent.click(screen.getByText(CANCEL_BUTTON_TEXT));
 
-    expect(onToggleTheOnlyUserMode).not.toHaveBeenCalled();
+    expect(useAppStore.getState().isTheOnlyUserMode).toBe(false);
   });
 });
 
@@ -145,42 +133,34 @@ describe("API interaction (MSW)", () => {
     });
   });
 
-  it("should confirm solo-user mode, call make-my-sets-private, and invoke the callback on success", async () => {
+  it("should confirm solo-user mode, call make-my-sets-private, and update store on success", async () => {
     server.use(
       http.post("*/api/users/make-my-sets-private", () => {
         return HttpResponse.json({}, { status: 200 });
       }),
     );
 
-    const onToggleTheOnlyUserMode = vi.fn();
-    const { container } = renderPage({
-      isTheOnlyUserMode: false,
-      onToggleTheOnlyUserMode,
-    });
+    const { container } = renderPage({ isTheOnlyUserMode: false });
 
     fireEvent.click(container.querySelector("#is-the-only-user"));
     fireEvent.click(screen.getByText(CONFIRM_BUTTON_TEXT));
 
     await waitFor(() => {
-      expect(onToggleTheOnlyUserMode).toHaveBeenCalledWith(true);
+      expect(useAppStore.getState().isTheOnlyUserMode).toBe(true);
       expect(toast.success).toHaveBeenCalledWith(
         "Режим єдиного користувача активовано",
       );
     });
   });
 
-  it("should show an error toast and NOT call the callback if make-my-sets-private fails", async () => {
+  it("should show an error toast and NOT update store if make-my-sets-private fails", async () => {
     server.use(
       http.post("*/api/users/make-my-sets-private", () => {
         return HttpResponse.json({}, { status: 500 });
       }),
     );
 
-    const onToggleTheOnlyUserMode = vi.fn();
-    const { container } = renderPage({
-      isTheOnlyUserMode: false,
-      onToggleTheOnlyUserMode,
-    });
+    const { container } = renderPage({ isTheOnlyUserMode: false });
 
     fireEvent.click(container.querySelector("#is-the-only-user"));
     fireEvent.click(screen.getByText(CONFIRM_BUTTON_TEXT));
@@ -189,7 +169,7 @@ describe("API interaction (MSW)", () => {
       expect(toast.error).toHaveBeenCalledWith(
         "Не вдалося активувати режим єдиного користувача",
       );
-      expect(onToggleTheOnlyUserMode).not.toHaveBeenCalled();
+      expect(useAppStore.getState().isTheOnlyUserMode).toBe(false);
     });
   });
 

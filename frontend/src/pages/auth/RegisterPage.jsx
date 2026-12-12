@@ -8,12 +8,14 @@ import {
   confirmPasswordRule,
   withConfirmPassword,
 } from "../../utils/validationRules";
-import { useSearchParams, Link } from "react-router";
+import { useSearchParams, useNavigate, Link } from "react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useGoogleAuthError } from "../../hooks/useGoogleAuthError";
 import { handleServerErrors } from "../../utils/formHandlers";
 import GoogleLoginButton from "../../features/auth/GoogleLoginButton";
 import PasswordField from "../../features/auth/PasswordField";
 import { authApi } from "../../api/authApi";
+import { queryKeys } from "../../api/queryKeys";
 import authStyles from "./AuthShared.module.scss";
 import styles from "./RegisterPage.module.scss";
 
@@ -29,6 +31,8 @@ const registerSchema = withConfirmPassword(
 export default function RegisterPage() {
   const [searchParams] = useSearchParams();
   const returnUrl = searchParams.get("returnUrl") || "";
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
 
   const {
     register,
@@ -44,8 +48,10 @@ export default function RegisterPage() {
   const onSubmit = async (data) => {
     try {
       await authApi.register(data);
+      queryClient.setQueryData(queryKeys.auth.me, true);
+      queryClient.invalidateQueries({ queryKey: queryKeys.users.me });
 
-      window.location.assign("/main");
+      navigate("/main", { replace: true });
     } catch (err) {
       handleServerErrors(err, setError);
     }
@@ -120,7 +126,7 @@ export default function RegisterPage() {
 
         <div className={authStyles.separator}>або</div>
 
-        <GoogleLoginButton />
+        <GoogleLoginButton returnUrl={returnUrl} />
 
         <div className={authStyles.authFooter}>
           Вже маєте акаунт? <Link to="/login">Увійти</Link>

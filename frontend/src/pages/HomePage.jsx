@@ -45,9 +45,9 @@ export default function HomePage() {
           <Link to="/register" className={styles.btn}>
             Реєстрація
           </Link>
-          <a href="/login" className={styles.btn}>
+          <Link to="/login" className={styles.btn}>
             Увійти
-          </a>
+          </Link>
         </nav>
 
         <div className={styles.heroContent}>

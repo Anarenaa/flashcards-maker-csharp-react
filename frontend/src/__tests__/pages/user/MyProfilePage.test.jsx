@@ -2,6 +2,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../setupTests";
+import { AuthContext } from "../../../providers/authContext";
 import MyProfilePage from "../../../pages/user/MyProfilePage";
 
 vi.mock("react-hot-toast", () => ({
@@ -36,7 +37,7 @@ const mockUser = {
   avatarUrl: null,
 };
 
-const renderWithQuery = (ui) => {
+const renderPage = (user = mockUser) => {
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -45,13 +46,17 @@ const renderWithQuery = (ui) => {
   });
 
   return render(
-    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
+    <QueryClientProvider client={queryClient}>
+      <AuthContext.Provider value={{ isAuth: true, user }}>
+        <MyProfilePage />
+      </AuthContext.Provider>
+    </QueryClientProvider>,
   );
 };
 
 describe("MyProfilePage - Render and Actions", () => {
   it("should render user profile information correctly", () => {
-    renderWithQuery(<MyProfilePage currentUser={mockUser} />);
+    renderPage();
 
     expect(screen.getByText("test_user")).toBeInTheDocument();
     expect(screen.getByText("test@example.com")).toBeInTheDocument();
@@ -61,7 +66,7 @@ describe("MyProfilePage - Render and Actions", () => {
   });
 
   it("should enable name editing and show save button when username changes", () => {
-    renderWithQuery(<MyProfilePage currentUser={mockUser} />);
+    renderPage();
 
     const userNameSpan = screen.getByText("test_user");
     fireEvent.click(userNameSpan);
@@ -82,7 +87,7 @@ describe("MyProfilePage - Render and Actions", () => {
       ...mockUser,
       avatarUrl: "https://example.com/avatar.jpg",
     };
-    renderWithQuery(<MyProfilePage currentUser={userWithAvatar} />);
+    renderPage(userWithAvatar);
 
     const removeBtn = screen.getByTitle("Видалити зображення");
     expect(removeBtn).toBeInTheDocument();
@@ -96,7 +101,7 @@ describe("MyProfilePage - Render and Actions", () => {
   });
 
   it("should submit form and trigger update mutation successfully", async () => {
-    renderWithQuery(<MyProfilePage currentUser={mockUser} />);
+    renderPage();
 
     fireEvent.click(screen.getByText("test_user"));
     const input = screen.getByRole("textbox");
@@ -116,7 +121,7 @@ describe("MyProfilePage - Render and Actions", () => {
 
 describe("MyProfilePage - Validation and Errors", () => {
   it("should show Zod validation error when username contains invalid characters", async () => {
-    renderWithQuery(<MyProfilePage currentUser={mockUser} />);
+    renderPage();
 
     fireEvent.click(screen.getByText("test_user"));
     const input = screen.getByRole("textbox");
@@ -133,7 +138,7 @@ describe("MyProfilePage - Validation and Errors", () => {
   });
 
   it("should handle server error when updating profile", async () => {
-    renderWithQuery(<MyProfilePage currentUser={mockUser} />);
+    renderPage();
 
     fireEvent.click(screen.getByText("test_user"));
     const input = screen.getByRole("textbox");
