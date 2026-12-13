@@ -8,10 +8,12 @@ export default function SearchInput({
   placeholder = "Пошук...",
   ariaLabel = "Пошук",
   className = "",
+  inputRef,
 }) {
   return (
     <div className={`${styles.searchInputContainer} ${className}`.trim()}>
       <input
+        ref={inputRef}
         type="text"
         className={styles.input}
         placeholder={placeholder}

@@ -70,7 +70,7 @@ export default function SetForm({
               <FormField id="set-name-input" error={errors.name?.message}>
                 <FormField.Label required>Назва сету</FormField.Label>
                 <FormField.Control>
-                  <input type="text" {...register("name")} />
+                  <input type="text" data-autofocus {...register("name")} />
                 </FormField.Control>
                 <FormField.Error />
               </FormField>

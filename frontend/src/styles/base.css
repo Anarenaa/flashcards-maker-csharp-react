@@ -79,6 +79,11 @@ textarea.error-input {
   .primary-button:hover:not(:disabled) {
     background: var(--color-text);
     color: var(--color-text-inverse);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .primary-button:hover:not(:disabled) {
     transform: translateY(-2px);
   }
 }
@@ -115,6 +120,20 @@ textarea.error-input {
   text-transform: uppercase;
   transition: var(--transition-base);
   width: 100%;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gradient-button:hover:not(:disabled) {
+    filter: brightness(1.1);
+    box-shadow: 0 8px 24px
+      color-mix(in srgb, var(--color-gradient-start) 35%, transparent);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .gradient-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
 }
 
 @media (min-width: 1024px) {

@@ -92,13 +92,16 @@ export default function PracticeMatching({
           const isHidden = hiddenItems.has(t.id);
 
           return (
-            <div
+            <button
               key={key}
+              type="button"
+              aria-pressed={isSelected}
+              disabled={isHidden}
               className={`${styles.matchingItem} ${isSelected ? styles.selected : ""} ${status === "correct" ? styles.correctFlash : ""} ${status === "wrong" ? styles.wrongFlash : ""} ${isHidden ? styles.matchedHidden : ""}`}
               onClick={() => handleItemClick(t, key)}
             >
               {t.text}
-            </div>
+            </button>
           );
         })}
       </div>
@@ -110,13 +113,16 @@ export default function PracticeMatching({
           const isHidden = hiddenItems.has(d.id);
 
           return (
-            <div
+            <button
               key={key}
+              type="button"
+              aria-pressed={isSelected}
+              disabled={isHidden}
               className={`${styles.matchingItem} ${isSelected ? styles.selected : ""} ${status === "correct" ? styles.correctFlash : ""} ${status === "wrong" ? styles.wrongFlash : ""} ${isHidden ? styles.matchedHidden : ""}`}
               onClick={() => handleItemClick(d, key)}
             >
               {d.text}
-            </div>
+            </button>
           );
         })}
       </div>

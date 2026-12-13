@@ -13,6 +13,13 @@ export default function SetAiControls({
   onToggleLimitActive,
   onCardsCountChange,
 }) {
+  const handleCheckboxKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      e.currentTarget.click();
+    }
+  };
+
   return (
     <div className={styles.aiControls}>
       <div className={styles.controlRow}>
@@ -22,6 +29,7 @@ export default function SetAiControls({
             aria-label="Додати файл для генерації"
             checked={isFileActive}
             onChange={(e) => onToggleFileActive(e.target.checked)}
+            onKeyDown={handleCheckboxKeyDown}
           />
           <Check className={styles.checkmark} size={18} aria-hidden="true" />
         </label>
@@ -50,13 +58,17 @@ export default function SetAiControls({
             aria-label="Обмежити кількість карток"
             checked={isLimitActive}
             onChange={(e) => onToggleLimitActive(e.target.checked)}
+            onKeyDown={handleCheckboxKeyDown}
           />
           <Check className={styles.checkmark} size={18} aria-hidden="true" />
         </label>
 
-        <div className={!isLimitActive ? styles.disabled : ""}>
+        <fieldset
+          disabled={!isLimitActive}
+          className={!isLimitActive ? styles.disabled : ""}
+        >
           <Stepper value={cardsCount} onChange={onCardsCountChange} />
-        </div>
+        </fieldset>
       </div>
     </div>
   );

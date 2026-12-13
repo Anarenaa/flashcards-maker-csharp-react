@@ -50,12 +50,23 @@
 }
 
 .keyboardToggleBtn {
+  display: none;
+  align-items: center;
+  justify-content: center;
   color: var(--color-text);
   position: absolute;
   right: 0;
   top: 50%;
   transform: translateY(-50%);
   margin-right: var(--space-6);
+
+  @include hover-pointer {
+    display: inline-flex;
+  }
+
+  @include respond-max($bp-md) {
+    display: none;
+  }
 }
 
 .btnCheck {
@@ -81,6 +92,10 @@
 
   @include hover-pointer {
     display: block;
+  }
+
+  @include respond-max($bp-md) {
+    display: none;
   }
 }
 

@@ -90,7 +90,7 @@ export default function PronounceButton({ word, lang, size = 18 }) {
           : undefined
       }
     >
-      <Volume2 size={size} />
+      <Volume2 size={size} aria-hidden="true" />
     </button>
   );
 }

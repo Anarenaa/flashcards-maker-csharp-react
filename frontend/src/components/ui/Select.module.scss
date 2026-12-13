@@ -43,7 +43,10 @@
 
 .wrapper:focus-within .chevron {
   color: var(--color-text);
-  transform: translateY(-50%) rotate(180deg);
+
+  @include motion-safe {
+    transform: translateY(-50%) rotate(180deg);
+  }
 }
 
 @include hover-pointer {

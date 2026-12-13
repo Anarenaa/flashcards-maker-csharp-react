@@ -58,21 +58,23 @@ export default function PracticeMapPage() {
         <div className={styles.mapTopActions}>
           <button
             type="button"
+            aria-pressed={isReversed}
             onClick={handleToggleReverse}
             className={`${styles.btnTop} ${styles.btnTopReverse} ${isReversed ? styles.btnTopReverseActive : ""}`}
           >
             <span className={styles.reverseLabel}>Зворотний режим</span>
-            <div className={styles.reverseIconBg}>
+            <div className={styles.reverseIconBg} aria-hidden="true">
               <RefreshCcw size={16} />
             </div>
           </button>
 
           <button
+            type="button"
             onClick={() => setIsResetModalOpen(true)}
             className={`${styles.btnTopReset} ${styles.btnTop}`}
           >
             <span>Скинути прогрес</span>
-            <div className={styles.resetIconBg}>
+            <div className={styles.resetIconBg} aria-hidden="true">
               <Trash size={16} />
             </div>
           </button>

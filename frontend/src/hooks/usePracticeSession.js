@@ -117,7 +117,7 @@ export function usePracticeSession({
         saveMutation.mutate(resultsRef.current);
       }
     } else {
-      setCurrentIndex((i) => i + 1);
+      setCurrentIndex((i) => Math.min(taskQueue.length - 1, i + 1));
     }
   };
 
@@ -172,7 +172,7 @@ export function usePracticeSession({
     saveStep,
     markWrong,
     nextTask,
-    goToPrev: () => currentIndex > 0 && setCurrentIndex((i) => i - 1),
+    goToPrev: () => setCurrentIndex((i) => Math.max(0, i - 1)),
     retry,
     restart,
     finishAndSave,

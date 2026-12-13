@@ -17,10 +17,11 @@ export default function MySetsPage() {
         loadingText="Завантажуємо твої сети..."
         extraCard={
           <button
+            type="button"
             className={styles.addNewCard}
             onClick={() => setIsFormOpen(true)}
           >
-            <span>+</span>
+            <span aria-hidden="true">+</span>
             Створити новий сет
           </button>
         }

@@ -2,6 +2,21 @@
 
 .termContainer {
   @include term-container;
+  pointer-events: none;
+
+  button {
+    position: relative;
+    z-index: 2;
+    pointer-events: auto;
+  }
+}
+
+.flipOverlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 1.75rem;
+  z-index: 0;
+  background: transparent;
 }
 
 .termText {
@@ -29,8 +44,10 @@
 .cardFace {
   @include card-face-base;
   position: absolute;
+  z-index: 1;
   backface-visibility: hidden;
   backdrop-filter: blur(20px);
+  pointer-events: none;
 }
 
 .cardBack {

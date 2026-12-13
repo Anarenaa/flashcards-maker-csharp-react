@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import FormField from "../../../components/ui/FormField";
+import { expectNoAxeViolations } from "../../axe";
 
 describe("FormField compound component", () => {
   it("links label and control with a generated id", () => {
@@ -37,5 +38,19 @@ describe("FormField compound component", () => {
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(input).toHaveAttribute("aria-describedby", alert.id);
     expect(input).toHaveClass("error-input");
+  });
+
+  it("has no accessibility violations when error is shown", async () => {
+    const { container } = render(
+      <FormField error="Невірний формат email">
+        <FormField.Label required>Email</FormField.Label>
+        <FormField.Control>
+          <input type="email" />
+        </FormField.Control>
+        <FormField.Error />
+      </FormField>,
+    );
+
+    await expectNoAxeViolations(container);
   });
 });

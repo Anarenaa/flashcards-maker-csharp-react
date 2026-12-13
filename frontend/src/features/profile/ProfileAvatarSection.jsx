@@ -14,7 +14,12 @@ export default function ProfileAvatarSection({
 
   return (
     <div className={styles.avatarSection}>
-      <div className={styles.avatarWrapper} onClick={openFilePicker}>
+      <button
+        type="button"
+        className={styles.avatarWrapper}
+        onClick={openFilePicker}
+        aria-label="Змінити фото профілю"
+      >
         <div className={styles.profileAvatar}>
           {avatarPreview ? (
             <img src={avatarPreview} id="avatarPreview" alt="Avatar" />
@@ -26,10 +31,11 @@ export default function ProfileAvatarSection({
         </div>
         <div
           className={`${styles.avatarOverlay} ${styles.avatarOverlayDesktop}`}
+          aria-hidden="true"
         >
           Змінити
         </div>
-      </div>
+      </button>
 
       <input
         ref={fileInputRef}

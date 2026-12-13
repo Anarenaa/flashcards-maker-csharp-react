@@ -37,10 +37,12 @@ export function useVirtualKeyboard(
 
   useLayoutEffect(() => {
     if (!isProgrammaticEditRef.current || !inputRef?.current) return;
-    inputRef.current.setSelectionRange(
-      cursorPosRef.current,
-      cursorPosRef.current,
-    );
+    if (document.activeElement === inputRef.current) {
+      inputRef.current.setSelectionRange(
+        cursorPosRef.current,
+        cursorPosRef.current,
+      );
+    }
     isProgrammaticEditRef.current = false;
   }, [inputVal, inputRef]);
 
@@ -60,23 +62,19 @@ export function useVirtualKeyboard(
 
   const insertAtCursor = (text) => {
     isProgrammaticEditRef.current = true;
-    setInputVal((prevVal) => {
-      const pos = cursorPosRef.current;
-      const nextVal = prevVal.slice(0, pos) + text + prevVal.slice(pos);
-      cursorPosRef.current = pos + text.length;
-      return nextVal;
-    });
+    const pos = Math.min(cursorPosRef.current, inputVal.length);
+    const nextVal = inputVal.slice(0, pos) + text + inputVal.slice(pos);
+    cursorPosRef.current = pos + text.length;
+    setInputVal(nextVal);
   };
 
   const deleteAtCursor = () => {
+    const pos = Math.min(cursorPosRef.current, inputVal.length);
+    if (pos === 0) return;
     isProgrammaticEditRef.current = true;
-    setInputVal((prevVal) => {
-      const pos = cursorPosRef.current;
-      if (pos === 0) return prevVal; // nothing to delete
-      const nextVal = prevVal.slice(0, pos - 1) + prevVal.slice(pos);
-      cursorPosRef.current = pos - 1;
-      return nextVal;
-    });
+    const nextVal = inputVal.slice(0, pos - 1) + inputVal.slice(pos);
+    cursorPosRef.current = pos - 1;
+    setInputVal(nextVal);
   };
 
   // ---------------------------------------------------------------------
@@ -133,12 +131,44 @@ export function useVirtualKeyboard(
     }
   };
 
+  useEffect(() => {
+    if (!showKeyboard) return;
+
+    const handlePhysicalKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setShowKeyboard(false);
+        inputRef?.current?.focus();
+      } else if (e.key === "Shift") {
+        setKeyboardLayoutName("shift");
+      } else if (e.key === "CapsLock") {
+        const capsOn = e.getModifierState("CapsLock");
+        setIsCapsLocked(capsOn);
+        setKeyboardLayoutName(capsOn ? "shift" : "default");
+      }
+    };
+
+    const handlePhysicalKeyUp = (e) => {
+      if (e.key === "Shift") {
+        const capsOn = e.getModifierState("CapsLock");
+        setIsCapsLocked(capsOn);
+        setKeyboardLayoutName(capsOn ? "shift" : "default");
+      }
+    };
+
+    window.addEventListener("keydown", handlePhysicalKeyDown);
+    window.addEventListener("keyup", handlePhysicalKeyUp);
+    return () => {
+      window.removeEventListener("keydown", handlePhysicalKeyDown);
+      window.removeEventListener("keyup", handlePhysicalKeyUp);
+    };
+  }, [showKeyboard, inputRef]);
+
   return {
     keyboardRef,
     showKeyboard,
     setShowKeyboard,
     keyboardLayoutName,
-    keyboardLangName,
     layout,
     handleKeyPress,
     syncCursorFromDom,

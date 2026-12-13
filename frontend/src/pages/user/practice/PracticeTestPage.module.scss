@@ -21,14 +21,17 @@
   @include hover-pointer {
     &:hover {
       opacity: 1;
-      transform: translateX(-5px);
+
+      @include motion-safe {
+        transform: translateX(-5px);
+      }
     }
   }
 }
 
 .practicePage {
   max-width: 900px;
-  margin: var(--space-6) auto;
+  margin: var(--space-6) auto var(--space-4);
   perspective: 1000px;
   position: relative;
   text-align: center;
@@ -36,7 +39,7 @@
 
   .exitContainer {
     text-align: left;
-    margin-bottom: var(--space-4);
+    margin-bottom: var(--space-3);
   }
 
   .progressContainer {

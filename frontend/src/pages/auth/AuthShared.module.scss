@@ -91,7 +91,10 @@
     &:hover:not(:disabled) {
       background: var(--color-text);
       color: var(--color-text-inverse);
-      transform: translateY(-2px);
+
+      @include motion-safe {
+        transform: translateY(-2px);
+      }
     }
   }
 

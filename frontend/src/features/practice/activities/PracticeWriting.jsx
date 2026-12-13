@@ -41,7 +41,6 @@ export default function PracticeWriting({
     showKeyboard,
     setShowKeyboard,
     keyboardLayoutName,
-    keyboardLangName,
     layout,
     handleKeyPress,
     syncCursorFromDom,
@@ -71,7 +70,8 @@ export default function PracticeWriting({
           <input
             ref={inputRef}
             type="text"
-            lang={keyboardLangName}
+            aria-label="Введіть відповідь"
+            lang={isReversed ? card.toLang : card.fromLang}
             className={`${styles.textInput} ${
               isChecked
                 ? isCorrect
@@ -93,23 +93,36 @@ export default function PracticeWriting({
           />
           <button
             type="button"
+            aria-label={
+              showKeyboard
+                ? "Сховати віртуальну клавіатуру"
+                : "Показати віртуальну клавіатуру"
+            }
+            aria-pressed={showKeyboard}
             className={styles.keyboardToggleBtn}
             // not taking focus away from input
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => setShowKeyboard(!showKeyboard)}
           >
-            <KeyboardIcon size={28} />
+            <KeyboardIcon size={28} aria-hidden="true" />
           </button>
         </div>
         {isChecked && !isCorrect && (
-          <div className={styles.inputFeedback}>
+          <div
+            className={styles.inputFeedback}
+            role="status"
+            aria-live="polite"
+          >
             Правильно: <span className={styles.correctVal}>{correctTerm}</span>
           </div>
         )}
       </div>
 
       {showKeyboard && layout && (
-        <div className={styles.virtualKeyboard}>
+        <div
+          className={styles.virtualKeyboard}
+          onMouseDown={(e) => e.preventDefault()}
+        >
           <Keyboard
             keyboardRef={(r) => (keyboardRef.current = r)}
             layout={layout}
@@ -122,7 +135,12 @@ export default function PracticeWriting({
         </div>
       )}
 
-      <button className={`primary-button ${styles.btnCheck}`} onClick={onCheck}>
+      <button
+        type="button"
+        className={`primary-button ${styles.btnCheck}`}
+        onClick={onCheck}
+        disabled={isChecked}
+      >
         Перевірити
       </button>
     </div>

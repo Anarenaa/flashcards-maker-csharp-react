@@ -1,7 +1,9 @@
 @use "../styles/breakpoints" as *;
 
 :global(html) {
-  scroll-behavior: smooth;
+  @include motion-safe {
+    scroll-behavior: smooth;
+  }
 }
 
 .homepageWrapper {
@@ -51,9 +53,12 @@
   @include hover-pointer {
     &:hover {
       background-color: var(--color-accent);
-      transform: translateY(-0.2em);
       color: #ffffff;
       box-shadow: 0 0.7em 1.4em color-mix(in srgb, #000000 40%, transparent);
+
+      @include motion-safe {
+        transform: translateY(-0.2em);
+      }
     }
   }
 }
@@ -88,7 +93,10 @@
 
 .scrollDown {
   margin-top: 2.5em;
-  animation: bounce 2s infinite;
+
+  @include motion-safe {
+    animation: bounce 2s infinite;
+  }
 }
 
 .squaresWrapper {
@@ -99,6 +107,10 @@
   height: 100%;
   pointer-events: none;
   z-index: var(--z-dropdown);
+
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
 }
 
 .square {
@@ -145,13 +157,16 @@
   justify-content: space-between;
   gap: 3.75em;
   margin-bottom: 9.375em;
-  opacity: 0;
-  transform: translateY(3.125em);
-  transition: 1.2s cubic-bezier(0.17, 0.67, 0.83, 0.67);
 
-  &.visible {
-    opacity: 1;
-    transform: translateY(0);
+  @include motion-safe {
+    opacity: 0;
+    transform: translateY(3.125em);
+    transition: 1.2s cubic-bezier(0.17, 0.67, 0.83, 0.67);
+
+    &.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   &:nth-child(even) {
@@ -199,8 +214,11 @@
 
     @include hover-pointer {
       &:hover {
-        transform: scale(1.05) rotate(1deg);
         filter: drop-shadow(0 1.875em 3.75em var(--color-surface-hover));
+
+        @include motion-safe {
+          transform: scale(1.05) rotate(1deg);
+        }
       }
     }
   }

@@ -2,6 +2,7 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { setsApi } from "../api/setsApi";
 import { queryKeys } from "../api/queryKeys";
+import { scrollToTop } from "../utils/scrollToTop";
 
 export function useSetsListWithoutFilters(endpoint, pageSize = 20) {
   const [page, setPage] = useState(1);
@@ -30,7 +31,7 @@ export function useSetsListWithoutFilters(endpoint, pageSize = 20) {
       isFirstRender.current = false;
       return;
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   }, [page]);
 
   const handlePageChange = useCallback(

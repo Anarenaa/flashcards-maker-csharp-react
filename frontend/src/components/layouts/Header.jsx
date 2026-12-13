@@ -1,4 +1,4 @@
-import { NavLink } from "react-router";
+import { Link, NavLink } from "react-router";
 import { Menu, X } from "lucide-react";
 import DefaultAvatar from "../../features/profile/DefaultAvatar";
 import { useAppStore } from "../../stores/useAppStore";
@@ -28,6 +28,11 @@ export default function Header() {
 
   const isAdmin = currentUser?.roles?.includes("Admin");
   const isUser = currentUser?.roles?.includes("User");
+  const homePath = isAdmin
+    ? "/admin/complaints"
+    : isTheOnlyUserMode
+      ? "/my-sets"
+      : "/main";
 
   return (
     <header
@@ -35,7 +40,9 @@ export default function Header() {
       className={`${styles.header} ${isMenuOpen ? styles.open : ""} ${isScrolled ? styles.scrolled : ""}`}
     >
       <div className={styles.flexContainer}>
-        <h1 className={styles.title}>Flashcards Maker</h1>
+        <h1 className={styles.title}>
+          <Link to={homePath}>Flashcards Maker</Link>
+        </h1>
         <button
           type="button"
           aria-label={isMenuOpen ? "Закрити меню" : "Відкрити меню"}
@@ -43,11 +50,11 @@ export default function Header() {
           className={styles.hamburgerMenu}
           onClick={toggleMenu}
         >
-          {isMenuOpen ? <X /> : <Menu />}
+          {isMenuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
       </div>
       <div className={styles.line}></div>
-      <nav className={styles.nav}>
+      <nav className={styles.nav} aria-label="Основна навігація">
         <ul className={styles.menuList}>
           {isAdmin && (
             <>

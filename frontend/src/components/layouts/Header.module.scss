@@ -5,6 +5,7 @@
   z-index: var(--z-header);
   padding: 1.875rem;
   height: 100vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   background-color: var(--color-bg);
@@ -28,11 +29,13 @@
 
     &.open {
       position: fixed;
-      top: 0;
-      left: 0;
+      inset: 0;
       z-index: var(--z-modal);
-      height: 100vh;
+      height: 100dvh;
+      max-height: 100dvh;
       width: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       background-color: var(--color-bg);
 
       .navBtn:not(:has(.active)),
@@ -105,16 +108,6 @@
 
 .navBtn {
   width: 100%;
-
-  @include respond-max($bp-nav) {
-    order: 2;
-  }
-
-  &:has(.active) {
-    @include respond-max($bp-nav) {
-      order: 1;
-    }
-  }
 }
 
 .link {
@@ -135,7 +128,10 @@
     &:hover {
       background-color: var(--color-surface-hover);
       border-color: var(--color-border-hover);
-      transform: translateX(0.3rem);
+
+      @include motion-safe {
+        transform: translateX(0.3rem);
+      }
     }
   }
 
@@ -147,7 +143,10 @@
 
     @include respond-min($bp-nav) {
       border-color: var(--color-border-hover);
-      transform: translateX(0.3rem);
+
+      @include motion-safe {
+        transform: translateX(0.3rem);
+      }
     }
   }
 }

@@ -32,6 +32,7 @@ export default function PracticeNode({
     <div className={styles.node}>
       {unlocked ? (
         <button
+          type="button"
           onClick={handleNodeClick}
           className={`${styles.circle} ${styles.unlocked}`}
         >

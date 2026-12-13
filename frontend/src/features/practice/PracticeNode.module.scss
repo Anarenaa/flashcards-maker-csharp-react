@@ -1,3 +1,5 @@
+@use "../../styles/breakpoints" as *;
+
 .node {
   display: flex;
   align-items: center;
@@ -27,7 +29,19 @@
     &.unlocked {
       background: var(--color-text);
       color: var(--color-bg);
-      box-shadow: 0 0 30px color-mix(in srgb, #000000 30%, transparent);
+      box-shadow: 0 0 30px
+        color-mix(in srgb, var(--palette-black) 30%, transparent);
+
+      @include hover-pointer {
+        &:hover {
+          box-shadow: 0 0 28px
+            color-mix(in srgb, var(--color-text) 40%, transparent);
+
+          @include motion-safe {
+            transform: scale(1.07);
+          }
+        }
+      }
     }
 
     &.locked {

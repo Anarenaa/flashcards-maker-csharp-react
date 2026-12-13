@@ -113,7 +113,7 @@ export default function FlashcardForm({
         <FormField id="term-input" error={errors.term?.message}>
           <FormField.Label>Термін</FormField.Label>
           <FormField.Control>
-            <input type="text" {...register("term")} />
+            <input type="text" data-autofocus {...register("term")} />
           </FormField.Control>
           <FormField.Error />
         </FormField>

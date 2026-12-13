@@ -41,6 +41,15 @@
   padding: 0.35rem var(--space-3);
   border-radius: 0.4rem;
   font-size: 0.85rem;
+  transition: var(--transition-base);
+
+  @include hover-pointer {
+    &:hover:not(.active) {
+      opacity: 1;
+      border-color: var(--color-border-hover);
+      background-color: var(--color-surface-hover);
+    }
+  }
 
   &.active {
     opacity: 1;

@@ -9,6 +9,13 @@ export default function ToggleSwitch({
   labelPosition = "right",
   className = "",
 }) {
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      e.currentTarget.click();
+    }
+  };
+
   return (
     <label className={`${styles.toggleSwitch} ${className}`} htmlFor={id}>
       {label && labelPosition === "left" && (
@@ -16,12 +23,14 @@ export default function ToggleSwitch({
       )}
       <input
         type="checkbox"
+        role="switch"
         id={id}
         checked={checked}
         onChange={onChange}
+        onKeyDown={handleKeyDown}
         {...registerProps}
       />
-      <span className={styles.slider}></span>
+      <span className={styles.slider} aria-hidden="true"></span>
       {label && labelPosition === "right" && (
         <span className={styles.label}>{label}</span>
       )}

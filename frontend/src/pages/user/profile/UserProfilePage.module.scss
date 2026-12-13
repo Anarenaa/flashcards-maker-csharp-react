@@ -137,6 +137,24 @@
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-semibold);
     color: var(--color-text);
+    transition: var(--transition-base);
+
+    svg {
+      transition: transform var(--transition-base);
+    }
+
+    @include hover-pointer {
+      &:hover {
+        background: var(--color-surface-hover);
+        border-color: var(--color-border-hover);
+
+        svg {
+          @include motion-safe {
+            transform: translateX(5px);
+          }
+        }
+      }
+    }
 
     @include respond-max($bp-sm) {
       font-size: 1.4rem;

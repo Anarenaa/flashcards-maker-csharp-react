@@ -1,6 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useId, useRef } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle } from "lucide-react";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
 import Button from "./Button";
 import styles from "./ConfirmModal.module.scss";
 
@@ -9,6 +10,11 @@ export default function ConfirmModal({
   onConfirm,
   onCancel,
 }) {
+  const messageId = useId();
+  const dialogRef = useRef(null);
+
+  useFocusTrap(dialogRef, true);
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape" && onCancel) {
@@ -22,11 +28,20 @@ export default function ConfirmModal({
 
   return createPortal(
     <div className={styles.backdrop}>
-      <div className={styles.modal} role="alertdialog" aria-modal="true">
+      <div
+        ref={dialogRef}
+        tabIndex={-1}
+        className={styles.modal}
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby={messageId}
+      >
         <div className={styles.iconBadge} aria-hidden="true">
           <AlertTriangle size={24} />
         </div>
-        <p className={styles.message}>{text}</p>
+        <p id={messageId} className={styles.message}>
+          {text}
+        </p>
         <div className={styles.actions}>
           <Button
             variant="danger"

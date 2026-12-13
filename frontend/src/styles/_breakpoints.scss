@@ -21,3 +21,9 @@ $bp-lg: 1024px;
     @content;
   }
 }
+
+@mixin motion-safe {
+  @media (prefers-reduced-motion: no-preference) {
+    @content;
+  }
+}

@@ -20,7 +20,10 @@
   @include hover-pointer {
     &:hover {
       opacity: 1;
-      transform: translateX(-5px);
+
+      @include motion-safe {
+        transform: translateX(-5px);
+      }
     }
   }
 }

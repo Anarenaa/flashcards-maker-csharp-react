@@ -4,6 +4,7 @@ import { setsApi } from "../api/setsApi";
 import { queryKeys } from "../api/queryKeys";
 import { useFlashcards } from "./useFlashcards";
 import { useUrlPagination } from "./useUrlPagination";
+import { scrollToTop } from "../utils/scrollToTop";
 
 const PAGE_SIZE_OPTIONS = [5, 10, 15, 20, 25, "all"];
 
@@ -44,7 +45,7 @@ export function useSetDetails(endpoint, setId) {
       isFirstRender.current = false;
       return;
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   }, [page]);
 
   const handlePageChange = useCallback(

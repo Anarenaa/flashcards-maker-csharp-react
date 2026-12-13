@@ -18,6 +18,7 @@
 }
 
 .matchingItem {
+  width: 100%;
   background: var(--color-surface);
   border: 2px solid var(--color-border-subtle);
   color: var(--color-text);
@@ -25,13 +26,22 @@
   border-radius: var(--space-4);
   cursor: pointer;
   min-height: 70px;
+  font-size: var(--font-size-base);
   line-height: 1.1rem;
   display: flex;
   align-items: center;
   justify-content: center;
+  text-align: center;
   font-weight: var(--font-weight-semibold);
   transition: all var(--transition-base);
   user-select: none;
+
+  @include hover-pointer {
+    &:hover:not(:disabled) {
+      border-color: var(--color-border-hover);
+      background: var(--color-surface-hover);
+    }
+  }
 
   &.selected {
     border-color: var(--color-accent);

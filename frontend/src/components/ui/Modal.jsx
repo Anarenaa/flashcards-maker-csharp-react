@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useId, useRef } from "react";
 import { X } from "lucide-react";
+import { useFocusTrap } from "../../hooks/useFocusTrap";
 import styles from "./Modal.module.scss";
 
 const ModalContext = createContext({ titleId: undefined });
@@ -15,11 +16,10 @@ export const Modal = ({
   const titleId = useId();
   const dialogRef = useRef(null);
 
+  useFocusTrap(dialogRef, isOpen);
+
   useEffect(() => {
     if (!isOpen) return;
-
-    const previouslyFocused = document.activeElement;
-    dialogRef.current?.focus();
 
     const handleKeyDown = (e) => {
       if (e.key === "Escape" && onClose) {
@@ -30,9 +30,6 @@ export const Modal = ({
     document.addEventListener("keydown", handleKeyDown);
     return () => {
       document.removeEventListener("keydown", handleKeyDown);
-      if (previouslyFocused instanceof HTMLElement) {
-        previouslyFocused.focus();
-      }
     };
   }, [isOpen, onClose]);
 

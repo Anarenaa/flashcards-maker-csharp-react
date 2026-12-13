@@ -1,5 +1,6 @@
 import { render, fireEvent, screen } from "@testing-library/react";
 import ToggleSwitch from "../../../components/ui/ToggleSwitch";
+import { expectNoAxeViolations } from "../../axe";
 
 it("should render with basic props (id and checkbox)", () => {
   const { container } = render(<ToggleSwitch id="test-toggle" />);
@@ -71,4 +72,17 @@ it("should successfully support registerProps from React Hook Form", () => {
 
   fireEvent.click(checkbox);
   expect(mockRegister.onChange).toHaveBeenCalled();
+});
+
+it("has no accessibility violations", async () => {
+  const { container } = render(
+    <ToggleSwitch
+      id="a11y-toggle"
+      checked={false}
+      onChange={() => {}}
+      label="Публічний"
+    />,
+  );
+
+  await expectNoAxeViolations(container);
 });

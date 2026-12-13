@@ -73,7 +73,7 @@ export default function SettingsPage() {
 
             <div className={styles.settingRow}>
               <div className={styles.settingInfo}>
-                <label>Приватний профіль</label>
+                <label htmlFor="is-public">Приватний профіль</label>
                 <p>Заборонити іншим бачити інформацію про вас та ваші успіхи</p>
               </div>
               <ToggleSwitch
@@ -86,7 +86,9 @@ export default function SettingsPage() {
 
             <div className={styles.settingRow}>
               <div className={styles.settingInfo}>
-                <label>Режим єдиного користувача</label>
+                <label htmlFor="is-the-only-user">
+                  Режим єдиного користувача
+                </label>
                 <p>
                   Повністю ізолює вас у системі: інші користувачі приховуються,
                   а всі ваші сети автоматично стають приватними

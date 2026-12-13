@@ -4,6 +4,23 @@
   height: 100vh;
 }
 
+.skipLink {
+  position: fixed;
+  top: -100%;
+  left: var(--space-4);
+  z-index: var(--z-modal);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-text);
+  color: var(--color-text-inverse) !important;
+  border-radius: var(--radius-md);
+  font-weight: var(--font-weight-bold);
+  box-shadow: var(--shadow-lg);
+
+  &:focus {
+    top: var(--space-4);
+  }
+}
+
 .contentArea {
   padding: var(--space-8);
   padding-left: 18.5rem;

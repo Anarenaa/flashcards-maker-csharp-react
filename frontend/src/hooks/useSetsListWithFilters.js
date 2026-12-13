@@ -4,6 +4,7 @@ import { setsApi } from "../api/setsApi";
 import { queryKeys } from "../api/queryKeys";
 import { useSetTypes } from "./useSetTypes";
 import { useCategories } from "./useCategories";
+import { scrollToTop } from "../utils/scrollToTop";
 
 export function useSetsListWithFilters(endpoint, isInfinity = false) {
   const [filters, setFilters] = useState({
@@ -88,7 +89,7 @@ export function useSetsListWithFilters(endpoint, isInfinity = false) {
       isFirstRender.current = false;
       return;
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   }, [page]);
 
   const handlePageChange = useCallback(

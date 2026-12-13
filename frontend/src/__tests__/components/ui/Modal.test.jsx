@@ -1,5 +1,6 @@
 import { render, fireEvent, screen } from "@testing-library/react";
 import { Modal } from "../../../components/ui/Modal";
+import { expectNoAxeViolations } from "../../axe";
 
 it("should not render anything when isOpen is false", () => {
   const { container } = render(
@@ -53,4 +54,19 @@ it("should close on Escape key and link aria-labelledby with Modal.Header", () =
 
   fireEvent.keyDown(document, { key: "Escape" });
   expect(handleClose).toHaveBeenCalledTimes(1);
+});
+
+it("has no accessibility violations", async () => {
+  const { container } = render(
+    <Modal isOpen={true} onClose={() => {}} showCloseButton={true}>
+      <Modal.Header>
+        <h2>Заголовок модалки</h2>
+      </Modal.Header>
+      <Modal.Body>
+        <p>Контент модалки</p>
+      </Modal.Body>
+    </Modal>,
+  );
+
+  await expectNoAxeViolations(container);
 });

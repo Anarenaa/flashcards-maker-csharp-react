@@ -8,10 +8,14 @@ export default function PracticeReview({
   isReversed,
 }) {
   return (
-    <div
-      className={`${styles.flashcard} ${isFlipped ? styles.isFlipped : ""}`}
-      onClick={onFlip}
-    >
+    <div className={`${styles.flashcard} ${isFlipped ? styles.isFlipped : ""}`}>
+      <button
+        type="button"
+        className={styles.flipOverlay}
+        onClick={onFlip}
+        aria-pressed={isFlipped}
+        aria-label={isFlipped ? "Показати термін" : "Перевернути картку"}
+      />
       <div className={styles.cardFace}>
         <div className={styles.termContainer}>
           <div className={styles.termText}>{card.term}</div>

@@ -178,7 +178,14 @@ export default function PracticeTestPage() {
       ) : session.currentTask ? (
         <>
           <div className="top-panel">
-            <div className={styles.progressContainer}>
+            <div
+              className={styles.progressContainer}
+              role="progressbar"
+              aria-label="Прогрес практики"
+              aria-valuemin={0}
+              aria-valuemax={session.totalTasks}
+              aria-valuenow={session.currentIndex + 1}
+            >
               <div
                 className={styles.pBarFill}
                 style={{
@@ -186,7 +193,7 @@ export default function PracticeTestPage() {
                 }}
               />
             </div>
-            <div className={styles.cardCounter}>
+            <div className={styles.cardCounter} aria-live="polite">
               {session.currentIndex + 1} / {session.totalTasks}
             </div>
           </div>

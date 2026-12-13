@@ -1,4 +1,5 @@
 import { render, fireEvent, waitFor, screen } from "@testing-library/react";
+import { expectNoAxeViolations } from "../../axe";
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
@@ -113,5 +114,13 @@ describe("User Role Navigation and Profile", () => {
 
     const fallbackAvatar = container.querySelector("nav img");
     expect(fallbackAvatar).not.toBeNull();
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = renderHeader({
+      currentUser: { roles: ["User"], username: "Anastasiia" },
+    });
+
+    await expectNoAxeViolations(container);
   });
 });

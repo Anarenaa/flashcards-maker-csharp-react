@@ -1,4 +1,5 @@
 import { render, fireEvent, waitFor } from "@testing-library/react";
+import { expectNoAxeViolations } from "../../axe";
 import { BrowserRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
@@ -161,5 +162,9 @@ describe("API interaction (MSW)", () => {
       const passwordError = container.querySelector(".text-danger");
       expect(passwordError.textContent).toContain("Неправильний пароль");
     });
+  });
+
+  it("has no accessibility violations", async () => {
+    await expectNoAxeViolations(container);
   });
 });

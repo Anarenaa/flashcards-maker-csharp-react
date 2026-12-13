@@ -8,6 +8,7 @@ export default function PracticeQuiz({
   isReversed,
 }) {
   const correct = card.definition;
+  const isAnswered = Object.keys(flashErrors).length > 0;
 
   return (
     <div className={styles.flashcardStatic}>
@@ -26,6 +27,8 @@ export default function PracticeQuiz({
             return (
               <button
                 key={`${card.id}-${opt}-${idx}`}
+                type="button"
+                disabled={isAnswered}
                 className={`${styles.quizBtn} ${
                   status === "correct"
                     ? styles.quizCorrect

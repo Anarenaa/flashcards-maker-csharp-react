@@ -77,6 +77,7 @@
   .avatarWrapper {
     position: relative;
     cursor: pointer;
+    border-radius: 50%;
     transition: var(--transition-base);
 
     @include respond-max($bp-sm) {
@@ -84,7 +85,8 @@
       cursor: default;
     }
 
-    &:hover .avatarOverlayDesktop {
+    &:hover .avatarOverlayDesktop,
+    &:focus-visible .avatarOverlayDesktop {
       opacity: 1;
     }
   }
@@ -162,7 +164,9 @@
 
     @include hover-pointer {
       &:hover {
-        transform: scale(1.1);
+        @include motion-safe {
+          transform: scale(1.1);
+        }
       }
     }
   }

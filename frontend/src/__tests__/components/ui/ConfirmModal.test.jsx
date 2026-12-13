@@ -1,5 +1,6 @@
 import { render, fireEvent, screen } from "@testing-library/react";
 import ConfirmModal from "../../../components/ui/ConfirmModal";
+import { expectNoAxeViolations } from "../../axe";
 
 it("should render confirmation text and action buttons", () => {
   render(<ConfirmModal onConfirm={() => {}} onCancel={() => {}} />);
@@ -27,4 +28,10 @@ it("should call onCancel when clicking 'No' button", () => {
   fireEvent.click(screen.getByText("Ні"));
 
   expect(handleCancel).toHaveBeenCalledTimes(1);
+});
+
+it("has no accessibility violations", async () => {
+  render(<ConfirmModal onConfirm={() => {}} onCancel={() => {}} />);
+
+  await expectNoAxeViolations(document.body);
 });

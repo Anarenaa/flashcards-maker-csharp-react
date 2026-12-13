@@ -21,6 +21,28 @@ export function useHeaderState() {
     setIsMenuOpen(false);
   }
 
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overflow = "hidden";
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        setIsMenuOpen(false);
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overflow = prevBodyOverflow;
+    };
+  }, [isMenuOpen]);
+
   const toggleMenu = () => setIsMenuOpen((prev) => !prev);
 
   return { isScrolled, isMenuOpen, toggleMenu };

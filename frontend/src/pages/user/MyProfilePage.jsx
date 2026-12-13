@@ -126,14 +126,15 @@ export default function MyProfilePage() {
                 <td className={styles.label}>Нікнейм:</td>
                 <td>
                   {!isEditingName ? (
-                    <span
+                    <button
+                      type="button"
                       id="userNameText"
                       className={styles.infoValueClickable}
                       onClick={() => setIsEditingName(true)}
                       title="Змінити"
                     >
                       {userName}
-                    </span>
+                    </button>
                   ) : (
                     <div className={styles.inlineInputContainer}>
                       <input

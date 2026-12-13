@@ -74,6 +74,7 @@ export default function ContactSupportForm({ isOpen, onClose }) {
           <FormField.Control>
             <input
               type="text"
+              data-autofocus
               placeholder="Коротко опишіть тему звернення"
               {...register("subject")}
             />

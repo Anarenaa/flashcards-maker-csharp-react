@@ -102,6 +102,7 @@ export default function FlashcardContextForm({
             <input
               {...register("sentence")}
               type="text"
+              data-autofocus
               placeholder={`Введіть речення зі словом "${card.term}"`}
             />
           </FormField.Control>

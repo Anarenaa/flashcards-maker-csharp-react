@@ -131,7 +131,10 @@
     &:hover {
       background: var(--color-text);
       color: var(--color-text-inverse);
-      transform: translateY(-2px);
+
+      @include motion-safe {
+        transform: translateY(-2px);
+      }
     }
   }
 }
@@ -155,7 +158,10 @@
     &:hover {
       background: var(--color-surface-hover);
       border-color: var(--color-border-hover);
-      transform: translateY(-2px);
+
+      @include motion-safe {
+        transform: translateY(-2px);
+      }
     }
   }
 }

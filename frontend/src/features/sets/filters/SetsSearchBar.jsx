@@ -5,12 +5,14 @@ import styles from "../SetsFilterPanel.module.scss";
 export default function SetsSearchBar({
   searchText,
   pagination,
+  inputRef,
   onChangeSearch,
   onClearSearch,
 }) {
   return (
     <div className={styles.searchRowTop}>
       <SearchInput
+        inputRef={inputRef}
         value={searchText}
         placeholder="Шукати сети..."
         ariaLabel="Шукати сети"

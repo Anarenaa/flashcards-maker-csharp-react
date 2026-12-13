@@ -1,4 +1,5 @@
 import { render, fireEvent, waitFor, screen } from "@testing-library/react";
+import { expectNoAxeViolations } from "../axe";
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
@@ -207,5 +208,11 @@ describe("API interaction (MSW)", () => {
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith("Акаунт видалити не вдалося.");
     });
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = renderPage();
+
+    await expectNoAxeViolations(container);
   });
 });
