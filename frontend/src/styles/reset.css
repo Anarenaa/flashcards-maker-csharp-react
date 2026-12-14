@@ -87,7 +87,7 @@ h6 {
     scroll-behavior: auto;
   }
 
-  *,
+  *:not(.spinner-icon),
   *::before,
   *::after {
     animation-duration: 0.01ms !important;

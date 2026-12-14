@@ -183,6 +183,12 @@ textarea.error-input {
   color: var(--color-text);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .spinner-icon {
+    animation-duration: 2.5s;
+  }
+}
+
 @keyframes spin {
   from {
     transform: rotate(0deg);
