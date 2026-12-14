@@ -1,6 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import PracticeReview from "./activities/PracticeReview";
+import ReviewActivity from "./activities/ReviewActivity";
 import PracticeQuiz from "./activities/PracticeQuiz";
 import PracticeMatching from "./activities/PracticeMatching";
 import PracticeWriting from "./activities/PracticeWriting";
@@ -16,7 +14,6 @@ const INSTRUCTIONS = {
 export default function PracticeTask({
   task,
   currentIndex,
-  flashcards,
   shuffle,
   saveStep,
   markWrong,
@@ -24,88 +21,25 @@ export default function PracticeTask({
   goToPrev,
   isReversed,
 }) {
-  const [prevTask, setPrevTask] = useState(task);
-  const [isFlipped, setIsFlipped] = useState(false);
-  const [flashErrors, setFlashErrors] = useState({});
-  const [writingInput, setWritingInput] = useState("");
-  const [writingChecked, setWritingChecked] = useState(false);
-
-  if (task !== prevTask) {
-    setPrevTask(task);
-    setIsFlipped(false);
-    setFlashErrors({});
-    setWritingInput("");
-    setWritingChecked(false);
-  }
-
-  const reviewContainerRef = useRef(null);
-  const navTimerRef = useRef(null);
   const cardId = task.card?.id;
 
-  useEffect(() => {
-    return () => {
-      if (navTimerRef.current) {
-        clearTimeout(navTimerRef.current);
-      }
-    };
-  }, []);
-
-  const scheduleReviewNav = useCallback(
-    (action) => {
-      if (navTimerRef.current) return;
-      if (!isFlipped) {
-        action();
-        return;
-      }
-      setIsFlipped(false);
-      navTimerRef.current = setTimeout(() => {
-        navTimerRef.current = null;
-        action();
-      }, 200); // wait for the flip-back CSS transition to finish
-    },
-    [isFlipped],
-  );
-
-  const handleReviewPrev = useCallback(() => {
-    if (currentIndex === 0) return;
-    scheduleReviewNav(goToPrev);
-  }, [currentIndex, goToPrev, scheduleReviewNav]);
-
-  const handleReviewNext = useCallback(() => {
+  const handleQuizAnswer = (isCorrect) => {
     if (!cardId) return;
-    saveStep(cardId, true, 1);
-    scheduleReviewNav(nextTask);
-  }, [cardId, nextTask, saveStep, scheduleReviewNav]);
+    if (!isCorrect) markWrong(cardId);
+    saveStep(cardId, isCorrect, 2);
+    setTimeout(nextTask, 600);
+  };
 
-  useEffect(() => {
-    if (task.assignedMode !== 1) return;
-
-    const handleKeyDown = (e) => {
-      if (e.key === "ArrowLeft") {
-        e.preventDefault();
-        handleReviewPrev();
-      } else if (e.key === "ArrowRight") {
-        e.preventDefault();
-        handleReviewNext();
-      } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-        e.preventDefault();
-        setIsFlipped((prev) => !prev);
-      } else if (e.code === "Space") {
-        if (!e.target?.classList?.contains(styles.btnNavArrow)) {
-          e.preventDefault();
-          setIsFlipped((prev) => !prev);
-        }
-      } else if (e.code === "KeyS" && !e.ctrlKey && !e.metaKey && !e.altKey) {
-        e.preventDefault();
-        reviewContainerRef.current
-          ?.querySelector('button[aria-label="Прослухати вимову"]')
-          ?.click();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [task.assignedMode, handleReviewPrev, handleReviewNext]);
+  const handleWritingComplete = (isCorrect) => {
+    if (!cardId) return;
+    saveStep(cardId, isCorrect, 4);
+    if (!isCorrect) {
+      markWrong(cardId);
+      setTimeout(nextTask, 1800);
+    } else {
+      setTimeout(nextTask, 800);
+    }
+  };
 
   return (
     <>
@@ -115,41 +49,15 @@ export default function PracticeTask({
 
       {task.assignedMode === 1 && (
         <>
-          <div
-            ref={reviewContainerRef}
-            className={styles.reviewContainer}
-            onClickCapture={(e) => {
-              if (e.detail > 0) e.target.closest?.("button")?.blur();
-            }}
-          >
-            <button
-              type="button"
-              aria-label="Попередня картка"
-              disabled={currentIndex === 0}
-              className={`${styles.btnNavArrow} ${currentIndex === 0 ? styles.transparent : ""}`}
-              onClick={handleReviewPrev}
-            >
-              <ArrowLeft aria-hidden="true" />
-            </button>
-
-            <PracticeReview
-              card={task.card}
-              isFlipped={isFlipped}
-              onFlip={() => {
-                setIsFlipped((prev) => !prev);
-              }}
-              isReversed={isReversed}
-            />
-
-            <button
-              type="button"
-              aria-label="Наступна картка"
-              className={styles.btnNavArrow}
-              onClick={handleReviewNext}
-            >
-              <ArrowRight aria-hidden="true" />
-            </button>
-          </div>
+          <ReviewActivity
+            key={cardId}
+            card={task.card}
+            currentIndex={currentIndex}
+            isReversed={isReversed}
+            saveStep={saveStep}
+            nextTask={nextTask}
+            goToPrev={goToPrev}
+          />
 
           <div className={styles.shortcutsHint} aria-hidden="true">
             <span className={styles.shortcutItem}>
@@ -173,16 +81,9 @@ export default function PracticeTask({
 
       {(task.assignedMode === 2 || task.card?.cardActivityType === 2) && (
         <PracticeQuiz
+          key={cardId}
           card={task.card}
-          flashcards={flashcards}
-          shuffle={shuffle}
-          flashErrors={flashErrors}
-          onAnswer={(isCorrect, idx) => {
-            setFlashErrors({ [idx]: isCorrect ? "correct" : "wrong" });
-            if (!isCorrect) markWrong(task.card.id);
-            saveStep(task.card.id, isCorrect, 2);
-            setTimeout(nextTask, 600);
-          }}
+          onAnswer={handleQuizAnswer}
           isReversed={isReversed}
         />
       )}
@@ -198,31 +99,9 @@ export default function PracticeTask({
 
       {(task.assignedMode === 4 || task.card?.cardActivityType === 4) && (
         <PracticeWriting
+          key={cardId}
           card={task.card}
-          inputVal={writingInput}
-          setInputVal={setWritingInput}
-          isChecked={writingChecked}
-          onCheck={() => {
-            const isCorrect =
-              writingInput.trim().toLowerCase() ===
-              task.card.term.toLowerCase();
-            setWritingChecked(true);
-            saveStep(task.card.id, isCorrect, 4);
-            if (!isCorrect) {
-              markWrong(task.card.id);
-              setTimeout(() => {
-                setWritingChecked(false);
-                setWritingInput("");
-                nextTask();
-              }, 1800);
-            } else {
-              setTimeout(() => {
-                setWritingChecked(false);
-                setWritingInput("");
-                nextTask();
-              }, 800);
-            }
-          }}
+          onComplete={handleWritingComplete}
           isReversed={isReversed}
         />
       )}

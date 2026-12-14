@@ -1,6 +1,12 @@
 import styles from "./StatsGrid.module.scss";
 
-export default function StatsGrid({ user, columnCount = 2 }) {
+export default function StatsGrid({
+  setsCount,
+  flashcardsCount,
+  completedSets,
+  masteredCards,
+  columnCount = 2,
+}) {
   return (
     <div
       className={styles.grid}
@@ -8,22 +14,22 @@ export default function StatsGrid({ user, columnCount = 2 }) {
     >
       <div className={styles.card}>
         <span className={styles.label}>Кількість сетів</span>
-        <div className={styles.number}>{user?.setsCount}</div>
+        <div className={styles.number}>{setsCount}</div>
       </div>
 
       <div className={styles.card}>
         <span className={styles.label}>Кількість карток</span>
-        <div className={styles.number}>{user?.flashcardsCount}</div>
+        <div className={styles.number}>{flashcardsCount}</div>
       </div>
 
       <div className={styles.card}>
         <span className={styles.label}>Вивчено cетів</span>
-        <div className={styles.number}>{user?.completedSets}</div>
+        <div className={styles.number}>{completedSets}</div>
       </div>
 
       <div className={styles.card}>
         <span className={styles.label}>Вивчено карток</span>
-        <div className={styles.number}>{user?.masteredCards}</div>
+        <div className={styles.number}>{masteredCards}</div>
       </div>
     </div>
   );

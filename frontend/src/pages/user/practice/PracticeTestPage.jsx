@@ -91,15 +91,12 @@ export default function PracticeTestPage() {
     }
   };
 
-  const handleExitBack = () =>
+  const exitPractice = () => {
+    session.finishAndSave();
     navigate(
       `${endpoint}/${setId}/practice?page=${page}&pageSize=${pageSize}&isReversed=${isReversed}`,
       { replace: true },
     );
-
-  const exitPractice = () => {
-    session.finishAndSave();
-    handleExitBack();
   };
 
   if (
@@ -201,7 +198,6 @@ export default function PracticeTestPage() {
           <PracticeTask
             task={session.currentTask}
             currentIndex={session.currentIndex}
-            flashcards={cards}
             shuffle={session.shuffle}
             saveStep={session.saveStep}
             markWrong={session.markWrong}

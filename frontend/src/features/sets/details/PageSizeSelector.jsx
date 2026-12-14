@@ -26,7 +26,9 @@ export default function PageSizeSelector({ pagination, options, onChange }) {
             key={opt}
             type="button"
             className={`${styles.option} ${pagination.pageSize === opt ? styles.active : ""}`}
-            onClick={() => onChange(opt)}
+            onClick={() => {
+              if (pagination.pageSize !== opt) onChange(opt);
+            }}
           >
             {opt === "all" ? "Усі" : opt}
           </button>

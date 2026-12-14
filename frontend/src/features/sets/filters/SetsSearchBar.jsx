@@ -1,16 +1,34 @@
+import { useRef, useState } from "react";
 import Button from "../../../components/ui/Button";
 import SearchInput from "../../../components/ui/SearchInput";
 import styles from "../SetsFilterPanel.module.scss";
 
 export default function SetsSearchBar({
-  searchText,
-  pagination,
-  inputRef,
-  onChangeSearch,
+  startItem,
+  endItem,
+  totalItems,
+  onSubmitSearch,
   onClearSearch,
 }) {
+  const [searchText, setSearchText] = useState("");
+  const inputRef = useRef(null);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!searchText.trim()) {
+      inputRef.current?.focus();
+      return;
+    }
+    onSubmitSearch(searchText);
+  };
+
+  const handleClear = () => {
+    setSearchText("");
+    onClearSearch();
+  };
+
   return (
-    <div className={styles.searchRowTop}>
+    <form onSubmit={handleSubmit} className={styles.searchRowTop}>
       <SearchInput
         inputRef={inputRef}
         value={searchText}
@@ -18,22 +36,21 @@ export default function SetsSearchBar({
         ariaLabel="Шукати сети"
         onChange={(e) => {
           const value = e.target.value;
+          setSearchText(value);
           if (value.trim() === "") {
             onClearSearch();
-          } else {
-            onChangeSearch(value);
           }
         }}
-        onClear={onClearSearch}
+        onClear={handleClear}
       />
 
       <div className={styles.topPaginationCounter}>
-        {`${pagination.startItem}–${pagination.endItem} з ${pagination.totalItems}`}
+        {`${startItem}–${endItem} з ${totalItems}`}
       </div>
 
       <Button type="submit" variant="contrast" className={styles.btnSearch}>
         Шукати
       </Button>
-    </div>
+    </form>
   );
 }

@@ -12,7 +12,7 @@ export default function Header() {
   const { user: currentUser } = useAuth();
   const isTheOnlyUserMode = useAppStore((s) => s.isTheOnlyUserMode);
   const { logout } = useAuthActions();
-  const { isScrolled, isMenuOpen, toggleMenu } = useHeaderState();
+  const { headerRef, isMenuOpen, toggleMenu } = useHeaderState(styles.scrolled);
 
   const handleLogout = async (e) => {
     e.preventDefault();
@@ -36,8 +36,9 @@ export default function Header() {
 
   return (
     <header
+      ref={headerRef}
       data-open={isMenuOpen ? "true" : "false"}
-      className={`${styles.header} ${isMenuOpen ? styles.open : ""} ${isScrolled ? styles.scrolled : ""}`}
+      className={`${styles.header} ${isMenuOpen ? styles.open : ""}`}
     >
       <div className={styles.flexContainer}>
         <h1 className={styles.title}>

@@ -23,7 +23,9 @@ export default function SetsProgressTabs({ activeProgress, onChange }) {
             role="tab"
             aria-selected={isActive}
             className={`${styles.tabItem} ${isActive ? styles.active : ""}`}
-            onClick={() => onChange(value)}
+            onClick={() => {
+              if (!isActive) onChange(value);
+            }}
           >
             {label}
           </button>

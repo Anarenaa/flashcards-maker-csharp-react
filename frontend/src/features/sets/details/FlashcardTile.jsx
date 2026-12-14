@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useState } from "react";
 import { BookOpen } from "lucide-react";
 import FlashcardContextsModal from "../../flashcards/FlashcardContextsModal";
 import PronounceButton from "../../../components/ui/PronounceButton";
@@ -7,13 +7,7 @@ import FlashcardForm from "../../flashcards/forms/FlashcardForm";
 import ConfirmModal from "../../../components/ui/ConfirmModal";
 import styles from "./FlashcardTile.module.scss";
 
-export default function FlashcardTile({
-  card,
-  setId,
-  isMine,
-  isLanguageType,
-  onDelete,
-}) {
+function FlashcardTile({ card, setId, isMine, isLanguageType, onDelete }) {
   const [isContextModalOpen, setIsContextModalOpen] = useState(false);
   const [isFlashcardFormOpen, setIsFlashcardFormOpen] = useState(false);
   const [deletedCardId, setDeletedCardId] = useState(null);
@@ -38,10 +32,11 @@ export default function FlashcardTile({
             {isLanguageType && (
               <button
                 type="button"
+                aria-label="Переглянути контексти"
                 className={`${styles.context} icon`}
                 onClick={() => setIsContextModalOpen(true)}
               >
-                <BookOpen size={18} />
+                <BookOpen size={18} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -77,3 +72,5 @@ export default function FlashcardTile({
     </>
   );
 }
+
+export default memo(FlashcardTile);

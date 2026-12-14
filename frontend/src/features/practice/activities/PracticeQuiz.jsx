@@ -1,14 +1,17 @@
+import { useState } from "react";
 import PronounceButton from "../../../components/ui/PronounceButton";
 import styles from "./PracticeQuiz.module.scss";
 
-export default function PracticeQuiz({
-  card,
-  flashErrors,
-  onAnswer,
-  isReversed,
-}) {
+export default function PracticeQuiz({ card, onAnswer, isReversed }) {
+  const [flashErrors, setFlashErrors] = useState({});
   const correct = card.definition;
   const isAnswered = Object.keys(flashErrors).length > 0;
+
+  const handleSelect = (opt, idx) => {
+    const isCorrect = opt === correct;
+    setFlashErrors({ [idx]: isCorrect ? "correct" : "wrong" });
+    onAnswer(isCorrect);
+  };
 
   return (
     <div className={styles.flashcardStatic}>
@@ -36,7 +39,7 @@ export default function PracticeQuiz({
                       ? styles.quizWrong
                       : ""
                 }`}
-                onClick={() => onAnswer(opt === correct, idx)}
+                onClick={() => handleSelect(opt, idx)}
               >
                 {opt}
               </button>

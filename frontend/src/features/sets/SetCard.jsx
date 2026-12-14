@@ -1,5 +1,5 @@
+import { memo, useState } from "react";
 import { NavLink, useLocation } from "react-router";
-import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { getCardsCountLabel } from "../../utils/getCardsCountLabel";
 import { formatLocalDate } from "../../utils/formatLocalDate";
@@ -12,7 +12,7 @@ import { setsApi } from "../../api/setsApi";
 import { queryKeys } from "../../api/queryKeys";
 import styles from "./SetCard.module.scss";
 
-export default function SetCard({ set, isMine, withTop = true }) {
+function SetCard({ set, isMine, withTop = true }) {
   const baseLink = isMine ? `/my-sets/${set.id}` : `/sets/${set.id}`;
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
   const [deletingSetId, setDeletingSetId] = useState(null);
@@ -122,3 +122,5 @@ export default function SetCard({ set, isMine, withTop = true }) {
     </>
   );
 }
+
+export default memo(SetCard);

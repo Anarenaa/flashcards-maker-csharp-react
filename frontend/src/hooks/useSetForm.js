@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toFormData } from "axios";
@@ -9,9 +9,6 @@ import { handleServerErrors } from "../utils/formHandlers";
 import { setsApi } from "../api/setsApi";
 import { flashcardsApi } from "../api/flashcardsApi";
 import { queryKeys } from "../api/queryKeys";
-
-const DEFAULT_FILE_LABEL = "Файл не вибрано";
-const DEFAULT_CARDS_COUNT = 10;
 
 const setSchema = z.object({
   name: z
@@ -43,10 +40,6 @@ const setAiSchema = z.object({
 
 export function useSetForm({ initialData, onClose }) {
   const [isAiEnabled, setIsAiEnabled] = useState(false);
-  const [cardsCount, setCardsCount] = useState(DEFAULT_CARDS_COUNT);
-  const [isFileActive, setIsFileActive] = useState(false);
-  const [isLimitActive, setIsLimitActive] = useState(false);
-  const [fileName, setFileName] = useState(DEFAULT_FILE_LABEL);
   const [generatedCards, setGeneratedCards] = useState(null);
 
   const queryClient = useQueryClient();
@@ -88,8 +81,6 @@ export function useSetForm({ initialData, onClose }) {
         },
   });
 
-  const currentSetType = useWatch({ control, name: "type" });
-
   const createSetMutation = useMutation({
     mutationFn: ({ formData, isGenerated }) =>
       setsApi.create(formData, isGenerated),
@@ -112,10 +103,6 @@ export function useSetForm({ initialData, onClose }) {
     mutationFn: (formData) => setsApi.generate(formData),
     onSuccess: (data) => {
       setIsAiEnabled(false);
-      setIsFileActive(false);
-      setIsLimitActive(false);
-      setFileName(DEFAULT_FILE_LABEL);
-      setCardsCount(DEFAULT_CARDS_COUNT);
       reset();
 
       setValue("type", data.setInfo.type);
@@ -146,8 +133,8 @@ export function useSetForm({ initialData, onClose }) {
           toLang: data.toLang,
           fromLang: formattedFromLang,
           prompt: data.prompt,
-          file: isFileActive && data.file instanceof File ? data.file : null,
-          cardsCount: isLimitActive ? data.cardsCount : null,
+          file: data.file instanceof File ? data.file : null,
+          cardsCount: data.cardsCount ?? null,
         };
 
         toFormData(aiPayload, formData);
@@ -180,36 +167,6 @@ export function useSetForm({ initialData, onClose }) {
     }
   };
 
-  const handleToggleFileActive = (checked) => {
-    setIsFileActive(checked);
-    if (!checked) {
-      setValue("file", null);
-      setFileName(DEFAULT_FILE_LABEL);
-    }
-  };
-
-  const handleFileSelect = (file) => {
-    if (!file) {
-      setValue("file", null);
-      setFileName(DEFAULT_FILE_LABEL);
-    } else {
-      setValue("file", file);
-      setFileName(file.name);
-    }
-  };
-
-  const handleToggleLimitActive = (checked) => {
-    setIsLimitActive(checked);
-    setValue("cardsCount", checked ? cardsCount : null);
-  };
-
-  const handleCardsCountChange = (val) => {
-    setCardsCount(val);
-    if (isLimitActive) {
-      setValue("cardsCount", val);
-    }
-  };
-
   const handleSwapLanguages = () => {
     const currentFrom = getValues("fromLang");
     const currentTo = getValues("toLang");
@@ -228,21 +185,14 @@ export function useSetForm({ initialData, onClose }) {
 
   return {
     types,
+    control,
     register,
+    setValue,
     errors,
-    currentSetType,
     isPending,
     isAiEnabled,
     setIsAiEnabled,
-    isFileActive,
-    fileName,
-    isLimitActive,
-    cardsCount,
     generatedCards,
-    handleToggleFileActive,
-    handleFileSelect,
-    handleToggleLimitActive,
-    handleCardsCountChange,
     handleSwapLanguages,
     removeGeneratedCard,
     submitForm: handleSubmit(onSubmit),

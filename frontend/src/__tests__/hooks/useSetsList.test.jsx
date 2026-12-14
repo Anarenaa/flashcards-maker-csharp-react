@@ -46,32 +46,7 @@ it("loads sets, categories and types right after mount", async () => {
   expect(result.current.types).toEqual([{ id: 0, name: "Words" }]);
 });
 
-it("does not fire a request when searchText changes without submit", async () => {
-  let requestCount = 0;
-  server.use(
-    http.get("*/api/sets", ({ request }) => {
-      const url = new URL(request.url);
-      if (url.searchParams.get("searchText")) requestCount += 1;
-      return HttpResponse.json(mockSetsResponse());
-    }),
-  );
-
-  const { result } = renderHook(() => useSetsListWithFilters("/sets"), {
-    wrapper,
-  });
-  await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-  act(() => {
-    result.current.updateFilters({ searchText: "German" }, { reload: false });
-  });
-
-  await new Promise((r) => setTimeout(r, 50));
-
-  expect(result.current.filters.searchText).toBe("German");
-  expect(requestCount).toBe(0);
-});
-
-it("fires exactly one request on submit — not one per letter", async () => {
+it("fires exactly one request on submitSearch", async () => {
   let searchRequests = [];
   server.use(
     http.get("*/api/sets", ({ request }) => {
@@ -88,10 +63,7 @@ it("fires exactly one request on submit — not one per letter", async () => {
   await waitFor(() => expect(result.current.isLoading).toBe(false));
 
   act(() => {
-    result.current.updateFilters({ searchText: "German" }, { reload: false });
-  });
-  act(() => {
-    result.current.handleSubmit({ preventDefault: () => {} });
+    result.current.submitSearch("German");
   });
 
   await waitFor(() => expect(searchRequests).toContain("German"));
@@ -114,12 +86,6 @@ it("clearSearch does not fire a request when no search was ever applied", async 
 
   const countBeforeClear = requestCount;
 
-  act(() => {
-    result.current.updateFilters(
-      { searchText: "something" },
-      { reload: false },
-    );
-  });
   act(() => {
     result.current.clearSearch();
   });
@@ -145,13 +111,7 @@ it("clearSearch fires a request when a search was previously applied", async () 
   await waitFor(() => expect(result.current.isLoading).toBe(false));
 
   act(() => {
-    result.current.updateFilters(
-      { searchText: "something" },
-      { reload: false },
-    );
-  });
-  act(() => {
-    result.current.handleSubmit({ preventDefault: () => {} });
+    result.current.submitSearch("something");
   });
   await waitFor(() => expect(result.current.isLoading).toBe(false));
 

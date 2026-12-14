@@ -1,20 +1,24 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router";
 
-export function useHeaderState() {
-  const [isScrolled, setIsScrolled] = useState(false);
+export function useHeaderState(scrolledClassName) {
+  const headerRef = useRef(null);
   const location = useLocation();
   const [prevPathname, setPrevPathname] = useState(location.pathname);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 0);
+      headerRef.current?.classList.toggle(
+        scrolledClassName,
+        window.scrollY > 0,
+      );
     };
 
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [scrolledClassName]);
 
   if (location.pathname !== prevPathname) {
     setPrevPathname(location.pathname);
@@ -45,5 +49,5 @@ export function useHeaderState() {
 
   const toggleMenu = () => setIsMenuOpen((prev) => !prev);
 
-  return { isScrolled, isMenuOpen, toggleMenu };
+  return { headerRef, isMenuOpen, toggleMenu };
 }

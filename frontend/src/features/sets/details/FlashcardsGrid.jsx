@@ -65,7 +65,7 @@ function FlashcardsGrid({
             setId={setId}
             isMine={isMine}
             isLanguageType={isLanguageType}
-            onDelete={(cardId) => deleteMutation.mutate(cardId)}
+            onDelete={deleteMutation.mutate}
           />
         ))
       )}

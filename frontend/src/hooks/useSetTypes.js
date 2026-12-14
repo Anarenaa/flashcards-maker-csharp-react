@@ -1,11 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { setsApi } from "../api/setsApi";
 import { queryKeys } from "../api/queryKeys";
-
-const EMPTY_TYPES = [];
+import { EMPTY_ARRAY } from "../constants/empty";
 
 export function useSetTypes() {
-  const { data = EMPTY_TYPES } = useQuery({
+  const { data = EMPTY_ARRAY } = useQuery({
     queryKey: queryKeys.sets.types,
     queryFn: setsApi.getTypes,
     staleTime: Infinity,

@@ -12,8 +12,7 @@ export default function SetHeader({
   onBack,
   backLabel,
   isMine,
-  onAddCard,
-  onAddCategory,
+  ownerActions,
   onPractice,
 }) {
   const queryClient = useQueryClient();
@@ -72,24 +71,7 @@ export default function SetHeader({
         </div>
 
         <div className={styles.actions}>
-          {isMine && (
-            <>
-              <Button
-                variant="secondary"
-                className={styles.addBtn}
-                onClick={onAddCard}
-              >
-                + Картка
-              </Button>
-              <Button
-                variant="secondary"
-                className={styles.addBtn}
-                onClick={onAddCategory}
-              >
-                + Категорія
-              </Button>
-            </>
-          )}
+          {isMine && ownerActions}
           <Button
             variant="secondary"
             className={styles.btnPractice}

@@ -1,4 +1,3 @@
-import { useRef } from "react";
 import SetsProgressTabs from "./filters/SetsProgressTabs";
 import SetsSearchBar from "./filters/SetsSearchBar";
 import SetsFilters from "./filters/SetsFilters";
@@ -11,17 +10,8 @@ export default function SetsFilterPanel({
   pagination,
   onChange,
   onClearSearch,
-  onSubmit,
+  onSubmitSearch,
 }) {
-  const searchInputRef = useRef(null);
-
-  const handleSubmit = (e) => {
-    if (!filters.searchText.trim()) {
-      searchInputRef.current?.focus();
-    }
-    onSubmit(e);
-  };
-
   return (
     <>
       <SetsProgressTabs
@@ -30,14 +20,12 @@ export default function SetsFilterPanel({
       />
 
       <div className={styles.searchContainer}>
-        <form onSubmit={handleSubmit} className={styles.searchBarForm}>
+        <div className={styles.searchBarForm}>
           <SetsSearchBar
-            searchText={filters.searchText}
-            pagination={pagination}
-            inputRef={searchInputRef}
-            onChangeSearch={(searchText) =>
-              onChange({ searchText }, { reload: false })
-            }
+            startItem={pagination.startItem}
+            endItem={pagination.endItem}
+            totalItems={pagination.totalItems}
+            onSubmitSearch={onSubmitSearch}
             onClearSearch={onClearSearch}
           />
 
@@ -49,7 +37,7 @@ export default function SetsFilterPanel({
             types={types}
             onChange={onChange}
           />
-        </form>
+        </div>
       </div>
     </>
   );

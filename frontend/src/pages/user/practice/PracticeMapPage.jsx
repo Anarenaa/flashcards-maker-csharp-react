@@ -1,8 +1,8 @@
-import { RefreshCcw, Trash } from "lucide-react";
+import { RefreshCcw } from "lucide-react";
 import { PRACTICE_MODES } from "../../../constants/practiceConstants";
 import { usePracticeMap } from "../../../hooks/usePracticeMap";
 import PracticeNode from "../../../features/practice/PracticeNode";
-import ResetProgressModal from "../../../features/practice/ResetProgressModal";
+import ResetProgressTrigger from "../../../features/practice/ResetProgressTrigger";
 import Loader from "../../../components/ui/Loader";
 import BackLink from "../../../components/ui/BackLink";
 import styles from "./PracticeMapPage.module.scss";
@@ -20,8 +20,6 @@ export default function PracticeMapPage() {
     backText,
     isInitialLoading,
     isMapDataLoading,
-    isResetModalOpen,
-    setIsResetModalOpen,
     handleBack,
     handleToggleReverse,
     goBackToSet,
@@ -68,27 +66,12 @@ export default function PracticeMapPage() {
             </div>
           </button>
 
-          <button
-            type="button"
-            onClick={() => setIsResetModalOpen(true)}
-            className={`${styles.btnTopReset} ${styles.btnTop}`}
-          >
-            <span>Скинути прогрес</span>
-            <div className={styles.resetIconBg} aria-hidden="true">
-              <Trash size={16} />
-            </div>
-          </button>
+          <ResetProgressTrigger
+            onConfirmBatch={resetBatchProgress}
+            onConfirmAll={resetAllProgress}
+          />
         </div>
       </div>
-
-      {isResetModalOpen && (
-        <ResetProgressModal
-          isOpen={isResetModalOpen}
-          onConfirmBatch={resetBatchProgress}
-          onConfirmAll={resetAllProgress}
-          onClose={() => setIsResetModalOpen(false)}
-        />
-      )}
 
       <div className={styles.progressHeader}>
         <h2>{setInfo.name}</h2>

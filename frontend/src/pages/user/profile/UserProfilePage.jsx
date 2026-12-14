@@ -128,7 +128,15 @@ export default function UserProfilePage() {
           </p>
         ) : null}
 
-        {user?.isPublic && <StatsGrid user={user} columnCount={4} />}
+        {user?.isPublic && (
+          <StatsGrid
+            setsCount={user.setsCount}
+            flashcardsCount={user.flashcardsCount}
+            completedSets={user.completedSets}
+            masteredCards={user.masteredCards}
+            columnCount={4}
+          />
+        )}
       </div>
     </div>
   );

@@ -1,6 +1,8 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { flashcardsApi } from "../api/flashcardsApi";
 import { queryKeys } from "../api/queryKeys";
+import { EMPTY_ARRAY } from "../constants/empty";
+import { usePaginationMeta } from "./usePaginationMeta";
 
 export function useFlashcards(
   setId,
@@ -18,16 +20,8 @@ export function useFlashcards(
     ),
   });
 
-  const cards = data?.items ?? [];
-  const pagination = {
-    currentPage: data?.currentPage ?? 1,
-    pageSize,
-    totalItems: data?.totalItems ?? 0,
-    startItem: data?.startItem ?? 0,
-    endItem: data?.endItem ?? 0,
-    hasPrev: data?.hasPreviousPage ?? false,
-    hasNext: data?.hasNextPage ?? false,
-  };
+  const cards = data?.items ?? EMPTY_ARRAY;
+  const pagination = usePaginationMeta(data, pageSize);
 
   return {
     cards,

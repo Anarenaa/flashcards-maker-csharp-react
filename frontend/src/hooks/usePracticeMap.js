@@ -1,4 +1,3 @@
-import { useState } from "react";
 import {
   useParams,
   useSearchParams,
@@ -25,7 +24,6 @@ export function usePracticeMap() {
   const location = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [isResetModalOpen, setIsResetModalOpen] = useState(false);
 
   const isMySet = location.pathname.startsWith("/my-sets");
   const endpoint = isMySet ? "/my-sets" : "/sets";
@@ -92,7 +90,6 @@ export function usePracticeMap() {
         queryKey: queryKeys.sets.progressAll(setId),
       });
       queryClient.invalidateQueries({ queryKey: queryKeys.sets.all });
-      setIsResetModalOpen(false);
     },
     onError: () => {
       toast.error("Не вдалося скинути прогрес.", {
@@ -137,13 +134,12 @@ export function usePracticeMap() {
     isInitialLoading: isCardsLoading || !setInfo,
     isMapDataLoading:
       isProgressLoading || isLimitsLoading || !progressData || !limits,
-    isResetModalOpen,
-    setIsResetModalOpen,
     handleBack,
     handleToggleReverse,
     goBackToSet,
-    resetBatchProgress: () => resetMutation.mutate(),
-    resetAllProgress: () => resetMutation.mutate("all"),
+    resetBatchProgress: (onSuccess) =>
+      resetMutation.mutate(undefined, { onSuccess }),
+    resetAllProgress: (onSuccess) => resetMutation.mutate("all", { onSuccess }),
     isUnlocked,
     getModeName,
   };

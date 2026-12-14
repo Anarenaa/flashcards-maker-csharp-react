@@ -2,8 +2,10 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { setsApi } from "../api/setsApi";
 import { queryKeys } from "../api/queryKeys";
+import { EMPTY_ARRAY } from "../constants/empty";
 import { useSetTypes } from "./useSetTypes";
 import { useCategories } from "./useCategories";
+import { usePaginationMeta } from "./usePaginationMeta";
 import { scrollToTop } from "../utils/scrollToTop";
 
 export function useSetsListWithFilters(endpoint, isInfinity = false) {
@@ -15,30 +17,25 @@ export function useSetsListWithFilters(endpoint, isInfinity = false) {
     progress: "",
   });
 
-  // Committed search text used in queryKey; updated only on submit or clear.
-  const [appliedSearchText, setAppliedSearchText] = useState("");
-
   const [page, setPage] = useState(1);
   const pageSize = 20;
 
   const categories = useCategories();
   const types = useSetTypes();
 
-  const queryFilters = { ...filters, searchText: appliedSearchText };
-
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
-    queryKey: queryKeys.sets.list(endpoint, queryFilters, page),
+    queryKey: queryKeys.sets.list(endpoint, filters, page),
     queryFn: ({ signal }) =>
       setsApi.getList(
         endpoint,
         {
           page,
           perPage: pageSize,
-          searchText: queryFilters.searchText || null,
-          categoryId: queryFilters.categoryId || null,
-          setType: queryFilters.setType || null,
-          fromLangCode: queryFilters.fromLangCode || null,
-          progress: queryFilters.progress || null,
+          searchText: filters.searchText || null,
+          categoryId: filters.categoryId || null,
+          setType: filters.setType || null,
+          fromLangCode: filters.fromLangCode || null,
+          progress: filters.progress || null,
         },
         signal,
       ),
@@ -46,42 +43,29 @@ export function useSetsListWithFilters(endpoint, isInfinity = false) {
     staleTime: isInfinity ? Infinity : undefined,
   });
 
-  const sets = data?.items ?? [];
-  const pagination = {
-    currentPage: data?.currentPage ?? 1,
-    pageSize,
-    totalItems: data?.totalItems ?? 0,
-    startItem: data?.startItem ?? 0,
-    endItem: data?.endItem ?? 0,
-    hasPrev: data?.hasPreviousPage ?? false,
-    hasNext: data?.hasNextPage ?? false,
-  };
+  const sets = data?.items ?? EMPTY_ARRAY;
+  const pagination = usePaginationMeta(data, pageSize);
 
-  const updateFilters = useCallback((patch, opts = {}) => {
+  const updateFilters = useCallback((patch) => {
     setFilters((prev) => ({ ...prev, ...patch }));
-
-    if (opts.reload !== false) {
-      setPage(1);
-    }
+    setPage(1);
   }, []);
 
-  const handleSubmit = useCallback(
-    (e) => {
-      e.preventDefault();
-      setAppliedSearchText(filters.searchText);
+  const submitSearch = useCallback(
+    (nextText) => {
+      if (filters.searchText === nextText) return;
+      setFilters((prev) => ({ ...prev, searchText: nextText }));
       setPage(1);
     },
     [filters.searchText],
   );
 
   const clearSearch = useCallback(() => {
-    setFilters((prev) => ({ ...prev, searchText: "" }));
-
-    if (appliedSearchText !== "") {
-      setAppliedSearchText("");
+    if (filters.searchText !== "") {
+      setFilters((prev) => ({ ...prev, searchText: "" }));
       setPage(1);
     }
-  }, [appliedSearchText]);
+  }, [filters.searchText]);
 
   const isFirstRender = useRef(true);
   useEffect(() => {
@@ -115,8 +99,8 @@ export function useSetsListWithFilters(endpoint, isInfinity = false) {
     filters,
     pagination,
     updateFilters,
+    submitSearch,
     clearSearch,
-    handleSubmit,
     handlePageChange,
   };
 }

@@ -34,8 +34,12 @@ it("should render set info, categories, and action buttons correctly", () => {
       onBack={() => {}}
       backLabel="Back"
       isMine={true}
-      onAddCard={() => {}}
-      onAddCategory={() => {}}
+      ownerActions={
+        <>
+          <button type="button">+ Картка</button>
+          <button type="button">+ Категорія</button>
+        </>
+      }
       onPractice={() => {}}
     />,
   );
@@ -91,7 +95,7 @@ it("should disable practice button when flashcardsCount is 0", () => {
   expect(practiceBtn).toBeDisabled();
 });
 
-it("should call onAddCard, onAddCategory, and onPractice callbacks when respective buttons are clicked", () => {
+it("should render ownerActions and call onPractice when clicked", () => {
   const handleAddCard = vi.fn();
   const handleAddCategory = vi.fn();
   const handlePractice = vi.fn();
@@ -108,8 +112,16 @@ it("should call onAddCard, onAddCategory, and onPractice callbacks when respecti
       onBack={() => {}}
       backLabel="Back"
       isMine={true}
-      onAddCard={handleAddCard}
-      onAddCategory={handleAddCategory}
+      ownerActions={
+        <>
+          <button type="button" onClick={handleAddCard}>
+            + Картка
+          </button>
+          <button type="button" onClick={handleAddCategory}>
+            + Категорія
+          </button>
+        </>
+      }
       onPractice={handlePractice}
     />,
   );
@@ -160,8 +172,12 @@ it("should send remove category request when clicking category remove button", a
       onBack={() => {}}
       backLabel="Back"
       isMine={true}
-      onAddCard={() => {}}
-      onAddCategory={() => {}}
+      ownerActions={
+        <>
+          <button type="button">+ Картка</button>
+          <button type="button">+ Категорія</button>
+        </>
+      }
       onPractice={() => {}}
     />,
   );

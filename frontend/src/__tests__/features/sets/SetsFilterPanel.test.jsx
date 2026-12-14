@@ -18,7 +18,7 @@ const defaultProps = {
   pagination: { startItem: 1, endItem: 20, totalItems: 100 },
   onChange: vi.fn(),
   onClearSearch: vi.fn(),
-  onSubmit: vi.fn(),
+  onSubmitSearch: vi.fn(),
 };
 
 beforeEach(() => vi.clearAllMocks());
@@ -31,51 +31,43 @@ it("clicking a tab calls onChange with the progress value", () => {
   });
 });
 
-it("typing in the search input calls onChange with reload: false", () => {
+it("typing in the search input keeps draft local without calling onChange", () => {
   render(<SetsFilterPanel {...defaultProps} />);
   const input = screen.getByPlaceholderText("Шукати сети...");
 
   fireEvent.change(input, { target: { value: "Німецька" } });
 
-  expect(defaultProps.onChange).toHaveBeenCalledWith(
-    { searchText: "Німецька" },
-    { reload: false },
-  );
+  expect(input).toHaveValue("Німецька");
+  expect(defaultProps.onChange).not.toHaveBeenCalled();
+  expect(defaultProps.onSubmitSearch).not.toHaveBeenCalled();
 });
 
 it("clearing the field to empty calls onClearSearch instead of onChange", () => {
-  render(
-    <SetsFilterPanel
-      {...defaultProps}
-      filters={{ ...defaultProps.filters, searchText: "abc" }}
-    />,
-  );
+  render(<SetsFilterPanel {...defaultProps} />);
   const input = screen.getByPlaceholderText("Шукати сети...");
 
+  fireEvent.change(input, { target: { value: "abc" } });
   fireEvent.change(input, { target: { value: "" } });
 
   expect(defaultProps.onClearSearch).toHaveBeenCalledTimes(1);
   expect(defaultProps.onChange).not.toHaveBeenCalled();
 });
 
-it("shows the clear ('X') icon only when searchText is not empty", () => {
-  const { rerender } = render(<SetsFilterPanel {...defaultProps} />);
+it("shows the clear ('X') icon only when search input is not empty", () => {
+  render(<SetsFilterPanel {...defaultProps} />);
   expect(
     screen.queryByRole("button", { name: "Очистити пошук" }),
   ).not.toBeInTheDocument();
 
-  rerender(
-    <SetsFilterPanel
-      {...defaultProps}
-      filters={{ ...defaultProps.filters, searchText: "щось" }}
-    />,
-  );
+  const input = screen.getByPlaceholderText("Шукати сети...");
+  fireEvent.change(input, { target: { value: "щось" } });
+
   expect(
     screen.getByRole("button", { name: "Очистити пошук" }),
   ).toBeInTheDocument();
 });
 
-it("changing the category select calls onChange without reload: false (i.e. reloads immediately)", () => {
+it("changing the category select calls onChange immediately", () => {
   render(<SetsFilterPanel {...defaultProps} />);
   fireEvent.change(screen.getByDisplayValue("Усі категорії"), {
     target: { value: "1" },
@@ -83,10 +75,13 @@ it("changing the category select calls onChange without reload: false (i.e. relo
   expect(defaultProps.onChange).toHaveBeenCalledWith({ categoryId: "1" });
 });
 
-it("submitting the form calls onSubmit", () => {
+it("submitting the form calls onSubmitSearch with the current draft", () => {
   render(<SetsFilterPanel {...defaultProps} />);
+  fireEvent.change(screen.getByPlaceholderText("Шукати сети..."), {
+    target: { value: "German" },
+  });
   fireEvent.click(screen.getByText("Шукати"));
-  expect(defaultProps.onSubmit).toHaveBeenCalledTimes(1);
+  expect(defaultProps.onSubmitSearch).toHaveBeenCalledWith("German");
 });
 
 it("shows the item count from pagination", () => {

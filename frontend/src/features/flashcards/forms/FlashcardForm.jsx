@@ -1,14 +1,14 @@
-import { Loader2, Lightbulb } from "lucide-react";
 import { Modal } from "../../../components/ui/Modal.jsx";
 import Button from "../../../components/ui/Button.jsx";
 import FormField from "../../../components/ui/FormField.jsx";
 import z from "zod";
-import { useForm, useWatch } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { handleServerErrors } from "../../../utils/formHandlers.js";
 import { flashcardsApi } from "../../../api/flashcardsApi";
 import { queryKeys } from "../../../api/queryKeys";
+import DefinitionHintButton from "./DefinitionHintButton.jsx";
 import styles from "./FlashcardForm.module.scss";
 
 const flashcardSchema = z.object({
@@ -50,7 +50,6 @@ export default function FlashcardForm({
           definition: "",
         },
   });
-  const termValue = useWatch({ control, name: "term" });
 
   const createMutation = useMutation({
     mutationFn: (formData) => flashcardsApi.create(setId, formData),
@@ -64,13 +63,6 @@ export default function FlashcardForm({
 
       const lastPage = Math.ceil(((totalItems ?? 0) + 1) / pageSize);
       handlePageChange(lastPage);
-    },
-  });
-
-  const hintMutation = useMutation({
-    mutationFn: (term) => flashcardsApi.getHint(setId, term),
-    onSuccess: (hintText) => {
-      setValue("definition", hintText);
     },
   });
 
@@ -124,26 +116,11 @@ export default function FlashcardForm({
             <FormField.Control>
               <textarea {...register("definition")} />
             </FormField.Control>
-            <button
-              type="button"
-              className={`${styles.hintButton} icon`}
-              title="Підказка"
-              aria-label="Згенерувати підказку визначення"
-              onClick={() => hintMutation.mutate(termValue)}
-              disabled={
-                !termValue || termValue.trim() === "" || hintMutation.isPending
-              }
-            >
-              {hintMutation.isPending ? (
-                <Loader2
-                  size={20}
-                  className="spinner-icon"
-                  aria-hidden="true"
-                />
-              ) : (
-                <Lightbulb size={20} aria-hidden="true" />
-              )}
-            </button>
+            <DefinitionHintButton
+              control={control}
+              setId={setId}
+              onHintLoaded={(hintText) => setValue("definition", hintText)}
+            />
           </div>
           <FormField.Error />
         </FormField>

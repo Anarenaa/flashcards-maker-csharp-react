@@ -2,7 +2,9 @@ import { useState, useCallback, useRef, useEffect } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { setsApi } from "../api/setsApi";
 import { queryKeys } from "../api/queryKeys";
+import { EMPTY_ARRAY } from "../constants/empty";
 import { scrollToTop } from "../utils/scrollToTop";
+import { usePaginationMeta } from "./usePaginationMeta";
 
 export function useSetsListWithoutFilters(endpoint, pageSize = 20) {
   const [page, setPage] = useState(1);
@@ -14,16 +16,8 @@ export function useSetsListWithoutFilters(endpoint, pageSize = 20) {
     placeholderData: keepPreviousData,
   });
 
-  const sets = data?.items ?? [];
-  const pagination = {
-    currentPage: data?.currentPage ?? 1,
-    pageSize,
-    totalItems: data?.totalItems ?? 0,
-    startItem: data?.startItem ?? 0,
-    endItem: data?.endItem ?? 0,
-    hasPrev: data?.hasPreviousPage ?? false,
-    hasNext: data?.hasNextPage ?? false,
-  };
+  const sets = data?.items ?? EMPTY_ARRAY;
+  const pagination = usePaginationMeta(data, pageSize);
 
   const isFirstRender = useRef(true);
   useEffect(() => {

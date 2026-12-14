@@ -4,6 +4,7 @@ import FormField from "../../../components/ui/FormField";
 import ToggleSwitch from "../../../components/ui/ToggleSwitch";
 import { useSetForm } from "../../../hooks/useSetForm";
 import SetLanguageFields from "./SetLanguageFields";
+import SetAiPromptField from "./SetAiPromptField";
 import SetAiControls from "./SetAiControls";
 import GeneratedCardsPreview from "./GeneratedCardsPreview";
 import styles from "./SetForm.module.scss";
@@ -16,21 +17,14 @@ export default function SetForm({
 }) {
   const {
     types,
+    control,
     register,
+    setValue,
     errors,
-    currentSetType,
     isPending,
     isAiEnabled,
     setIsAiEnabled,
-    isFileActive,
-    fileName,
-    isLimitActive,
-    cardsCount,
     generatedCards,
-    handleToggleFileActive,
-    handleFileSelect,
-    handleToggleLimitActive,
-    handleCardsCountChange,
     handleSwapLanguages,
     removeGeneratedCard,
     submitForm,
@@ -59,7 +53,7 @@ export default function SetForm({
           {(!generatedCards || isAiEnabled) && (
             <SetLanguageFields
               types={types}
-              currentSetType={currentSetType}
+              control={control}
               register={register}
               onSwapLanguages={handleSwapLanguages}
             />
@@ -109,32 +103,13 @@ export default function SetForm({
 
           {isAiEnabled && (
             <>
-              <FormField id="set-promt-input" error={errors.prompt?.message}>
-                <FormField.Label required>Промт для генерації</FormField.Label>
-                <FormField.Control>
-                  <textarea
-                    {...register("prompt")}
-                    placeholder={
-                      Number(currentSetType) === 0
-                        ? "Наприклад: Корисні розмовні фрази для замовлення їжі в ресторані, рівня B1"
-                        : "Наприклад: Основні поняття та терміни з біології про клітинне дихання"
-                    }
-                  />
-                </FormField.Control>
-                <FormField.Error />
-              </FormField>
-
-              <SetAiControls
-                isFileActive={isFileActive}
-                fileName={fileName}
-                isLimitActive={isLimitActive}
-                cardsCount={cardsCount}
+              <SetAiPromptField
+                control={control}
                 register={register}
-                onToggleFileActive={handleToggleFileActive}
-                onFileSelect={handleFileSelect}
-                onToggleLimitActive={handleToggleLimitActive}
-                onCardsCountChange={handleCardsCountChange}
+                error={errors.prompt?.message}
               />
+
+              <SetAiControls register={register} setValue={setValue} />
 
               <Button
                 type="submit"

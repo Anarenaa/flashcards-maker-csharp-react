@@ -1,4 +1,5 @@
 import { ArrowLeftRight } from "lucide-react";
+import { useWatch } from "react-hook-form";
 import { LANGUAGES } from "../../../constants/languages";
 import FormField from "../../../components/ui/FormField";
 import Select from "../../../components/ui/Select";
@@ -6,10 +7,11 @@ import styles from "./SetForm.module.scss";
 
 export default function SetLanguageFields({
   types,
-  currentSetType,
+  control,
   register,
   onSwapLanguages,
 }) {
+  const currentSetType = useWatch({ control, name: "type" });
   const isLanguageType = Number(currentSetType) === 0;
 
   return (

@@ -1,24 +1,22 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { KeyboardIcon } from "lucide-react";
 import Keyboard from "react-simple-keyboard";
 import "react-simple-keyboard/build/css/index.css";
 import { useVirtualKeyboard } from "../../../hooks/useVirtualKeyboard";
 import styles from "./PracticeWriting.module.scss";
 
-export default function PracticeWriting({
-  card,
-  inputVal,
-  setInputVal,
-  isChecked,
-  onCheck,
-  isReversed,
-}) {
-  // ---------------------------------------------------------------------
-  // Answer check state
-  // ---------------------------------------------------------------------
+export default function PracticeWriting({ card, onComplete, isReversed }) {
+  const [inputVal, setInputVal] = useState("");
+  const [isChecked, setIsChecked] = useState(false);
 
   const correctTerm = card.term;
   const isCorrect = inputVal.trim().toLowerCase() === correctTerm.toLowerCase();
+
+  const onCheck = useCallback(() => {
+    if (isChecked) return;
+    setIsChecked(true);
+    onComplete(isCorrect);
+  }, [isChecked, isCorrect, onComplete]);
 
   // ---------------------------------------------------------------------
   // Physical input focus
