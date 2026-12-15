@@ -61,7 +61,7 @@ export default function SetsPageLayout({
           isMine={isMine}
           loadingText={loadingText}
           emptyText={shouldShowEmptyText ? emptyText : null}
-          extraCard={isMine && filters.progress === "" ? extraCard : null}
+          extraCard={isMine && !hasActiveFilters ? extraCard : null}
         />
       )}
 

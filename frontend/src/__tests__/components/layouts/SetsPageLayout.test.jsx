@@ -226,7 +226,7 @@ describe("SetsPageLayout — My sets (isMine=true)", () => {
     expect(await screen.findByText("Nothing found")).toBeInTheDocument();
   });
 
-  it("the '+' card only shows on the 'all sets' tab", async () => {
+  it("hides the '+' card when any filter is active (tab or category)", async () => {
     const user = userEvent.setup();
     renderWithProviders(
       <SetsPageLayout
@@ -239,6 +239,25 @@ describe("SetsPageLayout — My sets (isMine=true)", () => {
     await screen.findByText("German A1");
     expect(
       screen.getByRole("button", { name: "Створити новий сет" }),
+    ).toBeInTheDocument();
+
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Категорія" }),
+      "1",
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.queryByRole("button", { name: "Створити новий сет" }),
+      ).not.toBeInTheDocument();
+    });
+
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Категорія" }),
+      "",
+    );
+    expect(
+      await screen.findByRole("button", { name: "Створити новий сет" }),
     ).toBeInTheDocument();
 
     await user.click(screen.getByRole("tab", { name: "Вивчені" }));
