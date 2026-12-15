@@ -1,11 +1,12 @@
 # Flashcards Maker — Frontend
 
-React 19 SPA client for **Flashcards Maker**.
+React 19 + TypeScript SPA client for **Flashcards Maker**.
 
 ## Tech Stack
 
+- **Language / Typing:** TypeScript (`strict: true`, zero `any`, `@typescript-eslint/no-explicit-any: "error"`, shared domain types in `src/types/models.ts`)
 - **UI / Routing:** React 19, React Router v7 (Data Mode — `createBrowserRouter`, `RouterProvider`, `ErrorBoundary`, `React.lazy` + `Suspense`)
-- **Server State:** TanStack Query v5 + Axios (domain API modules in `src/api/`, centralized `queryKeys.js`)
+- **Server State:** TanStack Query v5 + Axios (domain API modules in `src/api/`, centralized `queryKeys.ts`)
 - **Client UI State:** Zustand (`persist` in `localStorage`) + React Context (`AuthProvider`)
 - **Forms & Validation:** React Hook Form + Zod
 - **Styling:** SCSS Modules (`*.module.scss`) + 2-tier Design Tokens (`src/styles/tokens.css`)
@@ -51,7 +52,7 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  App["App<br/>(QueryClientProvider + Toaster + AuthProvider)"] --> Router["RouterProvider (routes.js + RouteErrorPage)"]
+  App["App<br/>(QueryClientProvider + Toaster + AuthProvider)"] --> Router["RouterProvider (routes.ts + RouteErrorPage)"]
 
   Router --> Guest["GuestOnlyLayout"]
   Router --> Protected["ProtectedLayout (Suspense + lazy)"]
@@ -154,9 +155,9 @@ flowchart TD
 - **Targeted Optimizations:**
   - **State colocation:** search draft moved into `SetsSearchBar`; profile form separated from `StatsGrid` into `ProfileForm`; `useWatch` subscriptions isolated in `DefinitionHintButton`, `SetLanguageFields`, and `SetAiPromptField`; independent AI controls split into `AiFileControl` / `AiLimitControl`; modal states moved into dedicated triggers (`CreateSetCard`, `AddFlashcardTrigger`, `AddCategoryTrigger`, `ResetProgressTrigger`, `AddContextTrigger`, `ContextActions`, `SettingsPage` sections); scroll class in `useHeaderState` toggled via `ref` with `{ passive: true }`.
   - **`React.memo` on heavy lists:** `SetsGrid`, `SetCard`, `FlashcardsGrid`, `FlashcardTile`, `PaginationFooter`.
-  - **Stable references:** shared `EMPTY_ARRAY` (`src/constants/empty.js`) and `usePaginationMeta` (`src/hooks/usePaginationMeta.js`), memoized `createSetCard` in `MySetsPage`, stable `deleteMutation.mutate` in `FlashcardsGrid`.
-  - **Route code splitting** via `React.lazy` + `Suspense` in `routes.js` and `ProtectedLayout`.
-- **Accessibility:** focus traps (`useFocusTrap`) in `Modal` / `ConfirmModal`, `prefers-reduced-motion` (`@mixin motion-safe` + `scrollToTop`), skip link, keyboard navigation for practice activities and forms, and automated `axe-core` checks (`src/__tests__/axe.js`) across component and page tests.
+  - **Stable references:** shared `EMPTY_ARRAY` (`src/constants/empty.ts`) and `usePaginationMeta` (`src/hooks/usePaginationMeta.ts`), memoized `createSetCard` in `MySetsPage`, stable `deleteMutation.mutate` in `FlashcardsGrid`.
+  - **Route code splitting** via `React.lazy` + `Suspense` in `routes.ts` and `ProtectedLayout`.
+- **Accessibility:** focus traps (`useFocusTrap`) in `Modal` / `ConfirmModal`, `prefers-reduced-motion` (`@mixin motion-safe` + `scrollToTop`), skip link, keyboard navigation for practice activities and forms, and automated `axe-core` checks (`src/__tests__/axe.ts`) across component and page tests.
 
 ---
 
@@ -165,7 +166,8 @@ flowchart TD
 Run inside the `frontend/` directory:
 
 - `npm run dev` — start local dev server (`http://localhost:5173`)
+- `npm run typecheck` — run TypeScript type checking (`tsc --noEmit`)
 - `npm run lint` — run ESLint checks
 - `npm run format` / `npm run format:check` — format / verify code with Prettier
 - `npm test -- --run` — run Vitest test suite once
-- `npm run build` — build production bundle into `dist/`
+- `npm run build` — run typecheck and build production bundle into `dist/`
