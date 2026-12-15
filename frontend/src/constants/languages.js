@@ -5,5 +5,5 @@ export const LANGUAGES = [
   { code: "fr", fullCode: "french", name: "Французька" },
   { code: "es", fullCode: "spanish", name: "Іспанська" },
   { code: "it", fullCode: "italian", name: "Італійська" },
-  { code: "pl", fullCode: "polish", name: "Польська" }
+  { code: "pl", fullCode: "polish", name: "Польська" },
 ];

@@ -1,21 +1,50 @@
-import React from "react";
-import { ModalWrapper } from "../../components/Shared/ModalWrapper";
-import "./ResetProgressModal.scss"; 
+import { Trash2 } from "lucide-react";
+import { Modal } from "../../components/ui/Modal";
+import Button from "../../components/ui/Button";
+import styles from "./ResetProgressModal.module.scss";
 
-export default function ResetProgressModal({ isOpen, onConfirmBatch, onConfirmAll, onClose }) {
+export default function ResetProgressModal({
+  isOpen,
+  onConfirmBatch,
+  onConfirmAll,
+  onClose,
+}) {
   return (
-    <ModalWrapper isOpen={isOpen} onClose={onClose} showCloseButton={true} isCentered={true} >
-        <h3 className="title">Скидання прогресу</h3>
-        <p className="reset-progress-question">Бажаєте скинути прогрес лише для даних карток чи для всього сету?</p>
-        
-        <div className="modal-actions">
-          <button onClick={onConfirmBatch} className="primary-button">
-            Тільки для цих карток
-          </button>
-          <button onClick={onConfirmAll} className="primary-button">
-            Для всього сету
-          </button>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      showCloseButton={true}
+      isCentered={true}
+      size="md"
+    >
+      <div className={styles.wrapper}>
+        <div className={styles.iconBadge} aria-hidden="true">
+          <Trash2 size={24} />
         </div>
-    </ModalWrapper>
+        <Modal.Header>
+          <h2 className={`title ${styles.title}`}>Скидання прогресу</h2>
+        </Modal.Header>
+        <p className={styles.question}>
+          Бажаєте скинути прогрес лише для даних карток чи для всього сету?
+        </p>
+
+        <div className={styles.actions}>
+          <Button
+            variant="secondary"
+            className={styles.actionBtn}
+            onClick={onConfirmBatch}
+          >
+            Тільки для цих карток
+          </Button>
+          <Button
+            variant="danger"
+            className={styles.actionBtn}
+            onClick={onConfirmAll}
+          >
+            Для всього сету
+          </Button>
+        </div>
+      </div>
+    </Modal>
   );
 }

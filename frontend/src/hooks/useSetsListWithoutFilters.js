@@ -1,35 +1,23 @@
 import { useState, useCallback, useRef, useEffect } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import api from "../services/api";
+import { setsApi } from "../api/setsApi";
+import { queryKeys } from "../api/queryKeys";
+import { EMPTY_ARRAY } from "../constants/empty";
+import { scrollToTop } from "../utils/scrollToTop";
+import { usePaginationMeta } from "./usePaginationMeta";
 
 export function useSetsListWithoutFilters(endpoint, pageSize = 20) {
   const [page, setPage] = useState(1);
 
-  const { data, isLoading, isFetching, isError } = useQuery({
-    queryKey: ["sets-pagination", endpoint, page],
+  const { data, isLoading, isFetching, isError, refetch } = useQuery({
+    queryKey: queryKeys.sets.paginated(endpoint, page),
     queryFn: ({ signal }) =>
-      api
-        .get(endpoint, {
-          signal,
-          params: {
-            page,
-            perPage: pageSize,
-          },
-        })
-        .then((res) => res.data),
+      setsApi.getList(endpoint, { page, perPage: pageSize }, signal),
     placeholderData: keepPreviousData,
   });
 
-  const sets = data?.items ?? [];
-  const pagination = {
-    currentPage: data?.currentPage ?? 1,
-    pageSize,
-    totalItems: data?.totalItems ?? 0,
-    startItem: data?.startItem ?? 0,
-    endItem: data?.endItem ?? 0,
-    hasPrev: data?.hasPreviousPage ?? false,
-    hasNext: data?.hasNextPage ?? false,
-  };
+  const sets = data?.items ?? EMPTY_ARRAY;
+  const pagination = usePaginationMeta(data, pageSize);
 
   const isFirstRender = useRef(true);
   useEffect(() => {
@@ -37,7 +25,7 @@ export function useSetsListWithoutFilters(endpoint, pageSize = 20) {
       isFirstRender.current = false;
       return;
     }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    scrollToTop();
   }, [page]);
 
   const handlePageChange = useCallback(
@@ -49,7 +37,7 @@ export function useSetsListWithoutFilters(endpoint, pageSize = 20) {
         return prevPage;
       });
     },
-    [pagination.hasPrev, pagination.hasNext]
+    [pagination.hasPrev, pagination.hasNext],
   );
 
   return {
@@ -57,6 +45,7 @@ export function useSetsListWithoutFilters(endpoint, pageSize = 20) {
     isLoading,
     isFetching,
     isError,
+    refetch,
     pagination,
     handlePageChange,
   };

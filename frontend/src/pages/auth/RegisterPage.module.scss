@@ -1,0 +1,69 @@
+@use "../../styles/breakpoints" as *;
+
+.registerCard {
+  max-width: 36rem;
+}
+
+.fieldsGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: var(--space-2) var(--space-8);
+  margin-bottom: var(--space-2);
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 20%;
+    bottom: 10%;
+    left: 50%;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      transparent,
+      var(--color-border) 25%,
+      var(--color-border) 75%,
+      transparent
+    );
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  > :global(.form-field) {
+    margin-bottom: var(--space-1);
+  }
+
+  @include respond-max(600px) {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+
+    &::after {
+      display: none;
+    }
+  }
+}
+
+.usernameField {
+  order: 1;
+}
+
+.passwordField {
+  order: 2;
+
+  @include respond-max(600px) {
+    order: 3;
+  }
+}
+
+.emailField {
+  order: 3;
+
+  @include respond-max(600px) {
+    order: 2;
+  }
+}
+
+.confirmPasswordField {
+  order: 4;
+}

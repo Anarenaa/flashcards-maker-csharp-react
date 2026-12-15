@@ -2,80 +2,54 @@ import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { SimpleKeyboardLayouts } from "simple-keyboard-layouts";
 import { LANGUAGES } from "../constants/languages";
 
-/**
- * Drives an on-screen virtual keyboard bound to a text input, in sync with
- * the card's language and reversed/normal practice direction.
- *
- * Handles:
- * - resolving the correct layout for the card's language
- * - keeping the keyboard's internal buffer in sync with physical typing
- * - shift / caps lock state
- * - key press -> input value updates, inserted at the caret position
- * - restoring the caret position after each programmatic value change
- *   (the browser resets it to the end whenever .value is set via code)
- */
-export function useVirtualKeyboard(card, isReversed, inputVal, setInputVal, onCheck, inputRef) {
-  // ---------------------------------------------------------------------
-  // Refs
-  // ---------------------------------------------------------------------
+const keyboardLayouts = new SimpleKeyboardLayouts();
 
+export function useVirtualKeyboard(
+  card,
+  isReversed,
+  inputVal,
+  setInputVal,
+  onCheck,
+  inputRef,
+) {
   const keyboardRef = useRef(null);
-
-  // Lazily create a single SimpleKeyboardLayouts instance instead of
-  // recreating it on every render.
-  const keyboardLayoutsRef = useRef(null);
-  if (!keyboardLayoutsRef.current) {
-    keyboardLayoutsRef.current = new SimpleKeyboardLayouts();
-  }
-
   const cursorPosRef = useRef(inputVal.length);
   const isProgrammaticEditRef = useRef(false);
 
-  // ---------------------------------------------------------------------
-  // State
-  // ---------------------------------------------------------------------
-
+  const [prevCardId, setPrevCardId] = useState(card.id);
   const [showKeyboard, setShowKeyboard] = useState(false);
   const [keyboardLayoutName, setKeyboardLayoutName] = useState("default");
-  // Separate from keyboardLayoutName: caps lock persists across keys,
-  // while shift is a one-shot modifier.
   const [isCapsLocked, setIsCapsLocked] = useState(false);
 
-  // ---------------------------------------------------------------------
-  // Effects
-  // ---------------------------------------------------------------------
+  if (card.id !== prevCardId) {
+    setPrevCardId(card.id);
+    setKeyboardLayoutName("default");
+    setIsCapsLocked(false);
+  }
 
-  // Keep the on-screen keyboard's internal buffer in sync when the user
-  // types with a physical keyboard (react-simple-keyboard has its own
-  // internal input state, separate from our controlled `inputVal`).
   useEffect(() => {
     keyboardRef.current?.setInput(inputVal);
   }, [inputVal]);
 
-  // Reset shift/caps state whenever we move to a new card.
   useEffect(() => {
-    setKeyboardLayoutName("default");
-    setIsCapsLocked(false);
     cursorPosRef.current = 0;
   }, [card.id]);
 
-
   useLayoutEffect(() => {
     if (!isProgrammaticEditRef.current || !inputRef?.current) return;
-    inputRef.current.setSelectionRange(cursorPosRef.current, cursorPosRef.current);
+    if (document.activeElement === inputRef.current) {
+      inputRef.current.setSelectionRange(
+        cursorPosRef.current,
+        cursorPosRef.current,
+      );
+    }
     isProgrammaticEditRef.current = false;
   }, [inputVal, inputRef]);
-
-  // ---------------------------------------------------------------------
-  // Derived values
-  // ---------------------------------------------------------------------
 
   const langCode = isReversed ? card.toLang : card.fromLang;
   const langEntry = LANGUAGES.find((el) => el.code === langCode);
   const keyboardLangName = langEntry?.fullCode ?? "english";
-
-  // simple-keyboard-layouts returns { layout: { default: [...], shift: [...] } }
-  const layout = keyboardLayoutsRef.current.get(keyboardLangName)?.layout;
+  const layout = keyboardLayouts.get(keyboardLangName)?.layout;
 
   // ---------------------------------------------------------------------
   // Caret-aware text editing
@@ -88,23 +62,19 @@ export function useVirtualKeyboard(card, isReversed, inputVal, setInputVal, onCh
 
   const insertAtCursor = (text) => {
     isProgrammaticEditRef.current = true;
-    setInputVal((prevVal) => {
-      const pos = cursorPosRef.current;
-      const nextVal = prevVal.slice(0, pos) + text + prevVal.slice(pos);
-      cursorPosRef.current = pos + text.length;
-      return nextVal;
-    });
+    const pos = Math.min(cursorPosRef.current, inputVal.length);
+    const nextVal = inputVal.slice(0, pos) + text + inputVal.slice(pos);
+    cursorPosRef.current = pos + text.length;
+    setInputVal(nextVal);
   };
 
   const deleteAtCursor = () => {
+    const pos = Math.min(cursorPosRef.current, inputVal.length);
+    if (pos === 0) return;
     isProgrammaticEditRef.current = true;
-    setInputVal((prevVal) => {
-      const pos = cursorPosRef.current;
-      if (pos === 0) return prevVal; // nothing to delete
-      const nextVal = prevVal.slice(0, pos - 1) + prevVal.slice(pos);
-      cursorPosRef.current = pos - 1;
-      return nextVal;
-    });
+    const nextVal = inputVal.slice(0, pos - 1) + inputVal.slice(pos);
+    cursorPosRef.current = pos - 1;
+    setInputVal(nextVal);
   };
 
   // ---------------------------------------------------------------------
@@ -161,14 +131,46 @@ export function useVirtualKeyboard(card, isReversed, inputVal, setInputVal, onCh
     }
   };
 
+  useEffect(() => {
+    if (!showKeyboard) return;
+
+    const handlePhysicalKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setShowKeyboard(false);
+        inputRef?.current?.focus();
+      } else if (e.key === "Shift") {
+        setKeyboardLayoutName("shift");
+      } else if (e.key === "CapsLock") {
+        const capsOn = e.getModifierState("CapsLock");
+        setIsCapsLocked(capsOn);
+        setKeyboardLayoutName(capsOn ? "shift" : "default");
+      }
+    };
+
+    const handlePhysicalKeyUp = (e) => {
+      if (e.key === "Shift") {
+        const capsOn = e.getModifierState("CapsLock");
+        setIsCapsLocked(capsOn);
+        setKeyboardLayoutName(capsOn ? "shift" : "default");
+      }
+    };
+
+    window.addEventListener("keydown", handlePhysicalKeyDown);
+    window.addEventListener("keyup", handlePhysicalKeyUp);
+    return () => {
+      window.removeEventListener("keydown", handlePhysicalKeyDown);
+      window.removeEventListener("keyup", handlePhysicalKeyUp);
+    };
+  }, [showKeyboard, inputRef]);
+
   return {
     keyboardRef,
     showKeyboard,
     setShowKeyboard,
     keyboardLayoutName,
-    keyboardLangName,
     layout,
     handleKeyPress,
-    syncCursorFromDom
+    syncCursorFromDom,
   };
 }

@@ -1,0 +1,73 @@
+.settingsCard {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  padding: var(--space-8) 1.75rem var(--space-6);
+  margin: var(--space-6) 0;
+
+  .title {
+    margin-bottom: var(--space-3);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .settingRow {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-5);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .settingInfo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+
+    label {
+      display: inline-block;
+      font-weight: var(--font-weight-semibold);
+      font-size: 1.1rem;
+      color: var(--color-text);
+    }
+
+    p {
+      font-size: var(--font-size-sm);
+      opacity: 0.6;
+      color: var(--color-text);
+    }
+  }
+}
+
+.feedbackBtn {
+  width: 100%;
+  background-color: var(--color-surface);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.dangerCard {
+  .title {
+    color: var(--color-danger);
+  }
+
+  .settingRow {
+    @media (max-width: 513px) {
+      flex-direction: column;
+      align-items: start;
+    }
+  }
+
+  button {
+    width: auto;
+
+    @media (max-width: 513px) {
+      width: 100%;
+    }
+  }
+}

@@ -1,0 +1,28 @@
+.stepper {
+  position: relative;
+
+  input {
+    padding-left: var(--space-8);
+    padding-right: var(--space-8);
+    text-align: center;
+    min-width: 100px;
+    max-width: 120px;
+    font-weight: var(--font-weight-medium);
+  }
+}
+
+.decrementBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  left: 0;
+  padding-left: var(--space-2);
+}
+
+.incrementBtn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  right: 0;
+  padding-right: var(--space-2);
+}

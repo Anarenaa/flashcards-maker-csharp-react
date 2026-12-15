@@ -1,17 +1,22 @@
 import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import api from "../services/api";
+import { practiceApi } from "../api/practiceApi";
+import { queryKeys } from "../api/queryKeys";
 
 const shuffle = (arr) => [...arr].sort(() => Math.random() - 0.5);
 
-/**
- * The entire logic of the practice session: starting the session on the backend,
- * building the task queue (taskQueue), navigating through it, saving
- * results, and finally saving progress.
- *
- * The component using the hook remains "dumb" — it simply renders
- * what the hook provides.
- */
+function createTaskQueue(cards, mode) {
+  const tasks =
+    mode === 3
+      ? Array.from({ length: Math.ceil(cards.length / 5) }, (_, i) => ({
+          assignedMode: 3,
+          batch: cards.slice(i * 5, i * 5 + 5),
+        }))
+      : shuffle(cards).map((card) => ({ assignedMode: mode, card }));
+
+  return mode === 3 ? tasks : shuffle(tasks);
+}
+
 export function usePracticeSession({
   setId,
   cards: initialFlashcards,
@@ -19,23 +24,24 @@ export function usePracticeSession({
   globalMode,
   isReversed,
 }) {
+  const [prevSessionData, setPrevSessionData] = useState(null);
   const [taskQueue, setTaskQueue] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isRestart, setIsRestart] = useState(false);
-  // Set is a collection with unique values
   const [wrongIds, setWrongIds] = useState(new Set());
   const [isFinished, setIsFinished] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
   const [cardsToProcess, setCardsToProcess] = useState([]);
   const resultsRef = useRef([]);
 
   const queryClient = useQueryClient();
 
   const saveMutation = useMutation({
-    mutationFn: (data) => api.post("/practice/results", data),
+    mutationFn: (data) => practiceApi.saveResults(data),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["set-progress", setId] });
-      queryClient.invalidateQueries({ queryKey: ["sets"] });
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.sets.progressAll(setId),
+      });
+      queryClient.invalidateQueries({ queryKey: queryKeys.sets.all });
     },
   });
 
@@ -46,74 +52,62 @@ export function usePracticeSession({
     isError: isSessionError,
     refetch: retryStartSession,
   } = useQuery({
-    queryKey: [
-      "practice-session",
+    queryKey: queryKeys.practice.session(
       setId,
       globalMode,
       isReversed,
       initialFlashcards.map((c) => c.id).join(","),
-    ],
+    ),
     queryFn: () =>
-      api
-        .post(`/sets/${setId}/sessions`, initialFlashcards, {
-          params: { mode: globalMode, isReversed },
-        })
-        .then((res) => res.data),
+      practiceApi.startSession(setId, initialFlashcards, {
+        mode: globalMode,
+        isReversed,
+      }),
     enabled: !isCardsLoading && initialFlashcards.length > 0,
     staleTime: Infinity,
   });
 
-  // Populates taskQueue. For matching (mode 3), cards are grouped into batches of 5
-  // per task; for other modes, each card constitutes a separate task.
-  const buildQueue = (cards, mode) => {
-    const tasks =
-      mode === 3
-        ? Array.from({ length: Math.ceil(cards.length / 5) }, (_, i) => ({
-            assignedMode: 3,
-            batch: cards.slice(i * 5, i * 5 + 5),
-          }))
-        : shuffle(cards).map((card) => ({ assignedMode: mode, card }));
+  if (sessionData && sessionData !== prevSessionData) {
+    setPrevSessionData(sessionData);
 
-    setTaskQueue(mode === 3 ? tasks : shuffle(tasks));
-    setCurrentIndex(0);
-  };
-
-  useEffect(() => {
-    if (isCardsLoading || isSessionLoading) {
-      setIsLoaded(false);
-      return;
-    }
-
-    if (initialFlashcards.length === 0) {
-      setIsLoaded(true);
+    if (sessionData.completed) {
       setIsFinished(true);
-      return;
-    }
-
-    if (sessionData) {
-      if (sessionData.completed) {
-        setIsFinished(true);
-        setIsLoaded(true);
-        return;
-      }
-
+    } else {
       const cards = sessionData.flashcards || [];
       const mode = sessionData.selectedActivity ?? globalMode;
 
       setIsFinished(false);
       setCurrentIndex(0);
       setWrongIds(new Set());
-      resultsRef.current = [];
-      setTaskQueue([]);
       setIsRestart(false);
       setCardsToProcess(cards);
-      buildQueue(cards, mode);
-      setIsLoaded(true);
+      setTaskQueue(createTaskQueue(cards, mode));
     }
-  }, [isCardsLoading, isSessionLoading, sessionData, globalMode]);
+  }
+
+  useEffect(() => {
+    resultsRef.current = [];
+  }, [sessionData]);
+
+  const buildQueue = (cards, mode) => {
+    setTaskQueue(createTaskQueue(cards, mode));
+    setCurrentIndex(0);
+  };
+
+  const hasNoCards = !isCardsLoading && initialFlashcards.length === 0;
+  const isReady =
+    !isCardsLoading &&
+    !isSessionLoading &&
+    !isSessionFetching &&
+    (hasNoCards || Boolean(sessionData));
+  const effectiveIsFinished = hasNoCards || isFinished;
 
   const saveStep = (id, correct, mode) => {
-    resultsRef.current.push({ FlashcardId: id, IsCorrect: correct, ReviewType: globalMode === 5 ? 5 : mode });
+    resultsRef.current.push({
+      FlashcardId: id,
+      IsCorrect: correct,
+      ReviewType: globalMode === 5 ? 5 : mode,
+    });
   };
 
   const nextTask = () => {
@@ -123,7 +117,7 @@ export function usePracticeSession({
         saveMutation.mutate(resultsRef.current);
       }
     } else {
-      setCurrentIndex(i => i + 1);
+      setCurrentIndex((i) => Math.min(taskQueue.length - 1, i + 1));
     }
   };
 
@@ -131,7 +125,7 @@ export function usePracticeSession({
 
   const retry = () => {
     const wrongCards = cardsToProcess.filter((c) => wrongIds.has(c.id));
-    
+
     setWrongIds(new Set());
     resultsRef.current = [];
     setIsFinished(false);
@@ -154,7 +148,7 @@ export function usePracticeSession({
   };
 
   const finishAndSave = () => {
-    if (resultsRef.current.length > 0 && !isFinished) 
+    if (resultsRef.current.length > 0 && !isFinished)
       saveMutation.mutate(resultsRef.current);
   };
   const retrySave = () => {
@@ -164,12 +158,12 @@ export function usePracticeSession({
   };
 
   return {
-    isReady: isLoaded && !isSessionFetching,
+    isReady,
     isError: isSessionError,
     currentTask: taskQueue[currentIndex],
     currentIndex,
     totalTasks: taskQueue.length,
-    isFinished,
+    isFinished: effectiveIsFinished,
     wrongCount: wrongIds.size,
     isSaving: saveMutation.isPending,
     saveError: saveMutation.isError,
@@ -178,10 +172,10 @@ export function usePracticeSession({
     saveStep,
     markWrong,
     nextTask,
-    goToPrev: () => currentIndex > 0 && setCurrentIndex((i) => i - 1),
+    goToPrev: () => setCurrentIndex((i) => Math.max(0, i - 1)),
     retry,
     restart,
     finishAndSave,
-    retrySave
+    retrySave,
   };
 }

@@ -1,0 +1,82 @@
+@use "../../styles/breakpoints" as *;
+
+.node {
+  display: flex;
+  align-items: center;
+  position: relative;
+  margin-bottom: var(--space-10);
+
+  @media (max-width: 868px) {
+    margin-bottom: var(--space-3);
+  }
+
+  .circle {
+    width: 8.5rem;
+    height: 8.5rem;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--font-weight-extrabold);
+    transition: 0.4s;
+    z-index: var(--z-raised);
+    border: 4px solid transparent;
+    text-align: center;
+    padding: 0.625rem;
+    color: var(--color-text);
+    font-size: inherit;
+
+    &.unlocked {
+      background: var(--color-text);
+      color: var(--color-bg);
+      box-shadow: 0 0 30px
+        color-mix(in srgb, var(--palette-black) 30%, transparent);
+
+      @include hover-pointer {
+        &:hover {
+          box-shadow: 0 0 28px
+            color-mix(in srgb, var(--color-text) 40%, transparent);
+
+          @include motion-safe {
+            transform: scale(1.07);
+          }
+        }
+      }
+    }
+
+    &.locked {
+      background-color: var(--color-surface);
+      color: var(--color-text);
+      opacity: 0.4;
+      border-color: var(--color-border);
+    }
+
+    .lockedLabel {
+      position: absolute;
+      bottom: -1.75rem;
+      font-size: 0.85rem;
+      opacity: 0.8;
+      white-space: nowrap;
+
+      @media (max-width: 868px) {
+        display: none;
+      }
+    }
+  }
+
+  .line {
+    width: 3vw;
+    height: 4px;
+    background: var(--color-border);
+    z-index: var(--z-base);
+
+    @media (max-width: 868px) {
+      display: none;
+    }
+
+    &.active {
+      background: var(--color-accent);
+      opacity: 0.6;
+    }
+  }
+}

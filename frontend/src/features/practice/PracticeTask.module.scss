@@ -1,0 +1,95 @@
+@use "../../styles/breakpoints" as *;
+
+.instructionText {
+  margin-bottom: var(--space-4);
+  font-size: var(--font-size-xl);
+  opacity: 0.6;
+  font-weight: var(--font-weight-normal);
+  text-transform: uppercase;
+  color: var(--color-text);
+}
+
+.reviewContainer {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-6);
+
+  @include respond-max($bp-md) {
+    gap: var(--space-3);
+  }
+}
+
+.btnNavArrow {
+  flex-shrink: 0;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border: 2px solid var(--color-border-subtle);
+  font-size: var(--font-size-xl);
+  transition: var(--transition-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  @include respond-max($bp-md) {
+    width: 44px;
+    height: 44px;
+  }
+
+  @include hover-pointer {
+    &:hover:not(:disabled) {
+      border-color: var(--color-border-hover);
+      background: var(--color-surface-hover);
+    }
+  }
+
+  &.transparent {
+    opacity: 0;
+    cursor: default;
+  }
+}
+
+.shortcutsHint {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  opacity: 0.75;
+
+  @include respond-max($bp-md) {
+    display: none;
+  }
+}
+
+.shortcutDivider {
+  opacity: 0.35;
+}
+
+.shortcutItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.4rem;
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius-xs);
+    background: transparent;
+    border: 1px solid var(--color-border-subtle);
+    color: var(--color-text);
+    font-family: inherit;
+    font-size: var(--font-size-2xs);
+    font-weight: var(--font-weight-medium);
+  }
+}

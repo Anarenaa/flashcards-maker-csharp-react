@@ -1,32 +1,27 @@
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
-import api from "../services/api";
+import { flashcardsApi } from "../api/flashcardsApi";
+import { queryKeys } from "../api/queryKeys";
+import { EMPTY_ARRAY } from "../constants/empty";
+import { usePaginationMeta } from "./usePaginationMeta";
 
-export function useFlashcards( setId, page, pageSize, flashcardsCount, { keepPrevious = true } = {}) {
+export function useFlashcards(
+  setId,
+  page,
+  pageSize,
+  flashcardsCount,
+  { keepPrevious = true } = {},
+) {
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
-    queryKey: ["setCards", setId, page, pageSize],
-    queryFn: () =>
-      api
-        .get(`sets/${setId}/flashcards`, {
-          params: {
-            page,
-            pageSize: pageSize === "all" ? 0 : pageSize,
-          },
-        })
-        .then((res) => res.data),
+    queryKey: queryKeys.flashcards.list(setId, page, pageSize),
+    queryFn: () => flashcardsApi.getBySet(setId, { page, pageSize }),
     placeholderData: keepPrevious ? keepPreviousData : undefined,
-    enabled: Boolean(setId && (flashcardsCount === undefined || flashcardsCount > 0)),
+    enabled: Boolean(
+      setId && (flashcardsCount === undefined || flashcardsCount > 0),
+    ),
   });
 
-  const cards = data?.items ?? [];
-  const pagination = {
-    currentPage: data?.currentPage ?? 1,
-    pageSize,
-    totalItems: data?.totalItems ?? 0,
-    startItem: data?.startItem ?? 0,
-    endItem: data?.endItem ?? 0,
-    hasPrev: data?.hasPreviousPage ?? false,
-    hasNext: data?.hasNextPage ?? false,
-  };
+  const cards = data?.items ?? EMPTY_ARRAY;
+  const pagination = usePaginationMeta(data, pageSize);
 
   return {
     cards,

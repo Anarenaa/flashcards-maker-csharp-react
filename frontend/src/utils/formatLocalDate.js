@@ -1,7 +1,7 @@
 export function formatLocalDate(dateString, { withTime = true } = {}) {
   if (!dateString) return "";
   const isoString = dateString.endsWith("Z") ? dateString : dateString + "Z";
-  
+
   const options = {
     year: "numeric",
     month: "2-digit",

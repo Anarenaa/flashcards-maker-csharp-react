@@ -1,12 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
-import api from "../services/api";
+import { categoriesApi } from "../api/categoriesApi";
+import { queryKeys } from "../api/queryKeys";
+import { EMPTY_ARRAY } from "../constants/empty";
 
-const EMPTY_TYPES = []; // stable reference — avoids a fresh [] literal on every render while data is still loading
-
-export function useCategories(){
-  const { data = EMPTY_TYPES } = useQuery({
-    queryKey: ["categories"],
-    queryFn: () => api.get("/categories").then((res) => res.data),
+export function useCategories() {
+  const { data = EMPTY_ARRAY } = useQuery({
+    queryKey: queryKeys.categories.all,
+    queryFn: categoriesApi.getAll,
     staleTime: 5 * 60 * 1000,
   });
 
