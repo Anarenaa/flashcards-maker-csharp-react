@@ -151,3 +151,32 @@ it("handlePageChange respects hasPrev/hasNext boundaries", async () => {
 
   expect(result.current.pagination.currentPage).toBe(1);
 });
+
+it("resetFilters clears category, type, and language while preserving search and progress", async () => {
+  const { result } = renderHook(() => useSetsListWithFilters("/sets"), {
+    wrapper,
+  });
+  await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+  act(() => {
+    result.current.updateFilters({
+      progress: "inprogress",
+      categoryId: "1",
+      setType: "0",
+      fromLangCode: "de",
+    });
+    result.current.submitSearch("German");
+  });
+
+  act(() => {
+    result.current.resetFilters();
+  });
+
+  expect(result.current.filters).toEqual({
+    searchText: "German",
+    categoryId: "",
+    setType: "",
+    fromLangCode: "",
+    progress: "inprogress",
+  });
+});

@@ -98,3 +98,15 @@
     flex-direction: column;
   }
 }
+
+.btnResetFilters {
+  flex-shrink: 0;
+  width: 2.85rem;
+  height: 2.85rem;
+  padding: 0;
+  border-radius: var(--radius-sm);
+
+  @include respond-max(629px) {
+    width: 100%;
+  }
+}

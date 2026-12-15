@@ -11,7 +11,12 @@ export default function SetsFilterPanel({
   onChange,
   onClearSearch,
   onSubmitSearch,
+  onResetFilters,
 }) {
+  const hasResettableFilters = Boolean(
+    filters.categoryId || filters.setType || filters.fromLangCode,
+  );
+
   return (
     <>
       <SetsProgressTabs
@@ -36,6 +41,8 @@ export default function SetsFilterPanel({
             categories={categories}
             types={types}
             onChange={onChange}
+            hasResettableFilters={hasResettableFilters}
+            onResetFilters={onResetFilters}
           />
         </div>
       </div>

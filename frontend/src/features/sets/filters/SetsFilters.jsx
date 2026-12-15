@@ -1,5 +1,7 @@
+import { FunnelX } from "lucide-react";
 import { LANGUAGES } from "../../../constants/languages";
 import Select from "../../../components/ui/Select";
+import Button from "../../../components/ui/Button";
 import styles from "../SetsFilterPanel.module.scss";
 
 export default function SetsFilters({
@@ -9,6 +11,8 @@ export default function SetsFilters({
   categories,
   types,
   onChange,
+  hasResettableFilters = false,
+  onResetFilters,
 }) {
   return (
     <div className={styles.searchRowBottom}>
@@ -50,6 +54,17 @@ export default function SetsFilters({
           </option>
         ))}
       </Select>
+
+      <Button
+        variant="secondary"
+        className={styles.btnResetFilters}
+        onClick={onResetFilters}
+        disabled={!hasResettableFilters}
+        title="Скинути фільтри"
+        aria-label="Скинути фільтри"
+      >
+        <FunnelX size={18} aria-hidden="true" />
+      </Button>
     </div>
   );
 }

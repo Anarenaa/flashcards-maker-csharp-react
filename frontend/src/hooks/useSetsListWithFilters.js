@@ -67,6 +67,16 @@ export function useSetsListWithFilters(endpoint, isInfinity = false) {
     }
   }, [filters.searchText]);
 
+  const resetFilters = useCallback(() => {
+    setFilters((prev) => ({
+      ...prev,
+      categoryId: "",
+      setType: "",
+      fromLangCode: "",
+    }));
+    setPage(1);
+  }, []);
+
   const isFirstRender = useRef(true);
   useEffect(() => {
     if (isFirstRender.current) {
@@ -101,6 +111,7 @@ export function useSetsListWithFilters(endpoint, isInfinity = false) {
     updateFilters,
     submitSearch,
     clearSearch,
+    resetFilters,
     handlePageChange,
   };
 }

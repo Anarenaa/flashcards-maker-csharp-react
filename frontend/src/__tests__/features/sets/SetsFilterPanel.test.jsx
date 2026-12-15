@@ -20,6 +20,7 @@ const defaultProps = {
   onChange: vi.fn(),
   onClearSearch: vi.fn(),
   onSubmitSearch: vi.fn(),
+  onResetFilters: vi.fn(),
 };
 
 beforeEach(() => vi.clearAllMocks());
@@ -114,4 +115,32 @@ it("focuses the search input without submitting when empty", async () => {
 it("shows the item count from pagination", () => {
   render(<SetsFilterPanel {...defaultProps} />);
   expect(screen.getByText("1–20 з 100")).toBeInTheDocument();
+});
+
+it("enables reset button only for non-progress filters and calls onResetFilters", async () => {
+  const user = userEvent.setup();
+  const { rerender } = render(
+    <SetsFilterPanel
+      {...defaultProps}
+      filters={{ ...defaultProps.filters, progress: "inprogress" }}
+    />,
+  );
+
+  const resetBtn = screen.getByRole("button", { name: "Скинути фільтри" });
+  expect(resetBtn).toBeDisabled();
+
+  rerender(
+    <SetsFilterPanel
+      {...defaultProps}
+      filters={{
+        ...defaultProps.filters,
+        progress: "inprogress",
+        categoryId: "1",
+      }}
+    />,
+  );
+
+  expect(resetBtn).toBeEnabled();
+  await user.click(resetBtn);
+  expect(defaultProps.onResetFilters).toHaveBeenCalledTimes(1);
 });

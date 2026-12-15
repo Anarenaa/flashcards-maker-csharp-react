@@ -26,6 +26,7 @@ export default function SetsPageLayout({
     updateFilters,
     submitSearch,
     clearSearch,
+    resetFilters,
     handlePageChange,
   } = useSetsListWithFilters(endpoint, isInfinity);
 
@@ -45,6 +46,7 @@ export default function SetsPageLayout({
         onChange={updateFilters}
         onClearSearch={clearSearch}
         onSubmitSearch={submitSearch}
+        onResetFilters={resetFilters}
       />
 
       {isError ? (
