@@ -9,6 +9,11 @@
   width: 100%;
   max-width: 30rem;
   padding: var(--space-2) var(--space-2) 0;
+
+  .header {
+    justify-content: center;
+    margin-bottom: 0;
+  }
 }
 
 .iconBadge {
@@ -28,6 +33,7 @@
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-bold);
   color: var(--color-text);
+  text-align: center;
 }
 
 .question {
