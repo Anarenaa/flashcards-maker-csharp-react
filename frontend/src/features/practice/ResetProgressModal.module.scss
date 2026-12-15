@@ -9,6 +9,11 @@
   width: 100%;
   max-width: 30rem;
   padding: var(--space-2) var(--space-2) 0;
+
+  .header {
+    justify-content: center;
+    margin-bottom: 0;
+  }
 }
 
 .iconBadge {
@@ -21,11 +26,6 @@
   background: var(--color-danger-soft);
   border: 1px solid color-mix(in srgb, var(--color-danger) 35%, transparent);
   color: var(--color-danger);
-}
-
-.header {
-  justify-content: center;
-  margin-bottom: 0;
 }
 
 .title {
