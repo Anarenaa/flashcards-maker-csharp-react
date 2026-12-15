@@ -13,12 +13,8 @@ import { queryKeys } from "../../api/queryKeys";
 import type { EntityId, FlashcardSet } from "../../types/models";
 import styles from "./SetCard.module.scss";
 
-type SetCardItem = FlashcardSet & {
-  avatarUrl?: string | null;
-};
-
 export interface SetCardProps {
-  set: SetCardItem;
+  set: FlashcardSet;
   isMine?: boolean;
   withTop?: boolean;
 }

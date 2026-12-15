@@ -1,15 +1,13 @@
 import { useMemo } from "react";
-import type { PageSize, PaginatedResponse } from "../types/models";
+import type {
+  PageSize,
+  PaginatedResponse,
+  PaginationMeta,
+} from "../types/models";
 
-export interface PaginationMetaWithPageSize {
-  currentPage: number;
+export type PaginationMetaWithPageSize = PaginationMeta & {
   pageSize: PageSize;
-  totalItems: number;
-  startItem: number;
-  endItem: number;
-  hasPrev: boolean;
-  hasNext: boolean;
-}
+};
 
 export function usePaginationMeta<T>(
   data: PaginatedResponse<T> | undefined,

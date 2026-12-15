@@ -61,8 +61,19 @@ export interface FlashcardSet {
   userId?: EntityId;
   userName?: string;
   userAvatarUrl?: string | null;
+  avatarUrl?: string | null;
   categories?: Category[];
   createdAt?: string;
+  lastUpdatedAt?: string | null;
+}
+
+export interface SetPayload {
+  type: number;
+  name: string;
+  description: string;
+  isPublic: boolean;
+  toLang: string;
+  fromLang?: string;
 }
 
 export interface FlashcardContext {
@@ -92,15 +103,15 @@ export interface GeneratedFlashcardDraft {
 export interface GenerateSetResponse {
   name?: string;
   description?: string;
-  setInfo?: {
-    type?: number;
-    toLang?: string | null;
+  setInfo: {
+    type: number;
+    toLang: string;
     fromLang?: string | null;
-    name?: string;
+    name: string;
     description?: string | null;
-    isPublic?: boolean;
+    isPublic: boolean;
   };
-  flashcards?: GeneratedFlashcardDraft[];
+  flashcards: GeneratedFlashcardDraft[];
   cards?: GeneratedFlashcardDraft[];
 }
 

@@ -2,19 +2,14 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { practiceApi } from "../api/practiceApi";
 import { queryKeys } from "../api/queryKeys";
-import type { EntityId, Flashcard, PracticeResultItem } from "../types/models";
+import type {
+  EntityId,
+  Flashcard,
+  PracticeResultItem,
+  PracticeSessionResponse,
+} from "../types/models";
 
-export interface PracticeSessionResponse {
-  completed?: boolean;
-  flashcards?: Flashcard[];
-  selectedActivity?: number;
-}
-
-export interface PracticeSessionResultPayload {
-  FlashcardId: number;
-  IsCorrect: boolean;
-  ReviewType: number;
-}
+export type { PracticeSessionResponse };
 
 export type PracticeQueueTask =
   | { assignedMode: 3; batch: Flashcard[] }
@@ -60,13 +55,12 @@ export function usePracticeSession({
   const [wrongIds, setWrongIds] = useState<Set<number>>(() => new Set());
   const [isFinished, setIsFinished] = useState(false);
   const [cardsToProcess, setCardsToProcess] = useState<Flashcard[]>([]);
-  const resultsRef = useRef<PracticeSessionResultPayload[]>([]);
+  const resultsRef = useRef<PracticeResultItem[]>([]);
 
   const queryClient = useQueryClient();
 
   const saveMutation = useMutation({
-    mutationFn: (data: PracticeSessionResultPayload[]) =>
-      practiceApi.saveResults(data as unknown as PracticeResultItem[]),
+    mutationFn: (data: PracticeResultItem[]) => practiceApi.saveResults(data),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.sets.progressAll(setId),
@@ -88,11 +82,11 @@ export function usePracticeSession({
       isReversed,
       initialFlashcards.map((c) => c.id).join(","),
     ),
-    queryFn: async (): Promise<PracticeSessionResponse> =>
-      (await practiceApi.startSession(setId ?? "", initialFlashcards, {
+    queryFn: () =>
+      practiceApi.startSession(setId ?? "", initialFlashcards, {
         mode: globalMode,
         isReversed,
-      })) as unknown as PracticeSessionResponse,
+      }),
     enabled: !isCardsLoading && initialFlashcards.length > 0,
     staleTime: Infinity,
   });

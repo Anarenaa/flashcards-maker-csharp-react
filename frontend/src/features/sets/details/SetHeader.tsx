@@ -9,12 +9,8 @@ import Button from "../../../components/ui/Button";
 import type { EntityId, FlashcardSet } from "../../../types/models";
 import styles from "./SetHeader.module.scss";
 
-type SetHeaderInfo = FlashcardSet & {
-  lastUpdatedAt?: string | null;
-};
-
 export interface SetHeaderProps {
-  setInfo?: SetHeaderInfo;
+  setInfo?: FlashcardSet;
   onBack: () => void;
   backLabel?: string;
   isMine?: boolean;

@@ -6,15 +6,11 @@ import { useAppStore } from "../../stores/useAppStore";
 import { useAuth } from "../../providers/authContext";
 import { useAuthActions } from "../../hooks/useAuthActions";
 import { useHeaderState } from "../../hooks/useHeaderState";
-import type { UserProfile } from "../../types/models";
 import Button from "../ui/Button";
 import styles from "./Header.module.scss";
 
-type CurrentUser = UserProfile & { roles?: string[] };
-
 export default function Header() {
-  const { user } = useAuth();
-  const currentUser: CurrentUser | null = user;
+  const { user: currentUser } = useAuth();
   const isTheOnlyUserMode = useAppStore((s) => s.isTheOnlyUserMode);
   const { logout } = useAuthActions();
   const { headerRef, isMenuOpen, toggleMenu } = useHeaderState(styles.scrolled);

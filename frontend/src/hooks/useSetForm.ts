@@ -13,6 +13,7 @@ import type {
   EntityId,
   FlashcardSet,
   GeneratedFlashcardDraft,
+  SetPayload,
   SetTypeOption,
 } from "../types/models";
 
@@ -44,40 +45,15 @@ const setAiSchema = z.object({
     .nullable(),
 });
 
-export interface SetFormValues {
-  type: number;
-  name: string;
-  description: string;
-  isPublic: boolean;
-  toLang: string;
-  fromLang?: string;
+export interface SetFormValues extends SetPayload {
   prompt?: string;
   file?: File | null;
   cardsCount?: number | null;
 }
 
-interface GeneratedSetApiResponse {
-  setInfo: {
-    type: number;
-    toLang: string;
-    fromLang?: string | null;
-    name: string;
-    description?: string | null;
-    isPublic: boolean;
-  };
-  flashcards: GeneratedFlashcardDraft[];
-}
-
-type SetTypeItem = SetTypeOption & { id?: number };
-
 export interface UseSetFormParams {
   initialData?: FlashcardSet | null;
   onClose: () => void;
-}
-
-function getSetTypeId(item: SetTypeItem | undefined): number {
-  if (!item) return 0;
-  return item.id ?? item.value ?? 0;
 }
 
 const manualResolver = zodResolver(setSchema);
@@ -90,7 +66,7 @@ export function useSetForm({ initialData, onClose }: UseSetFormParams) {
   >(null);
 
   const queryClient = useQueryClient();
-  const types: SetTypeItem[] = useSetTypes().slice().reverse();
+  const types: SetTypeOption[] = useSetTypes().slice().reverse();
 
   const defaultToLang = "uk";
   const defaultFromLang = "en";
@@ -135,7 +111,7 @@ export function useSetForm({ initialData, onClose }: UseSetFormParams) {
           fromLang: initialData.fromLang ?? undefined,
         }
       : {
-          type: getSetTypeId(types[0]),
+          type: types[0]?.id ?? 0,
           name: "",
           description: "",
           isPublic: false,
@@ -154,7 +130,7 @@ export function useSetForm({ initialData, onClose }: UseSetFormParams) {
     }: {
       formData: SetFormValues;
       isGenerated: boolean;
-    }) => setsApi.create(formData as unknown as FormData, isGenerated),
+    }) => setsApi.create(formData, isGenerated),
   });
 
   const createFlashcardsBatchMutation = useMutation({
@@ -169,7 +145,7 @@ export function useSetForm({ initialData, onClose }: UseSetFormParams) {
 
   const updateMutation = useMutation({
     mutationFn: ({ id, formData }: { id: EntityId; formData: SetFormValues }) =>
-      setsApi.update(id, formData as unknown as FormData),
+      setsApi.update(id, formData),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.sets.all });
       reset();
@@ -178,8 +154,7 @@ export function useSetForm({ initialData, onClose }: UseSetFormParams) {
   });
 
   const generateMutation = useMutation({
-    mutationFn: async (formData: FormData): Promise<GeneratedSetApiResponse> =>
-      (await setsApi.generate(formData)) as unknown as GeneratedSetApiResponse,
+    mutationFn: (formData: FormData) => setsApi.generate(formData),
     onSuccess: (data) => {
       setIsAiEnabled(false);
       reset();

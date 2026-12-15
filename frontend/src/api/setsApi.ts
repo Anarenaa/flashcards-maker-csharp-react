@@ -5,6 +5,7 @@ import type {
   GenerateSetResponse,
   PaginatedResponse,
   PracticeProgressResponse,
+  SetPayload,
   SetTypeOption,
 } from "../types/models";
 
@@ -25,14 +26,14 @@ export const setsApi = {
     api.get<SetTypeOption[]>("/sets/types").then((res) => res.data),
 
   create: (
-    data: FormData | Record<string, unknown>,
+    data: FormData | SetPayload,
     isGenerated?: boolean,
   ): Promise<FlashcardSet> =>
     api
       .post<FlashcardSet>("/my-sets", data, { params: { isGenerated } })
       .then((res) => res.data),
 
-  update: (id: EntityId, data: FormData | Record<string, unknown>) =>
+  update: (id: EntityId, data: FormData | SetPayload) =>
     api.put(`/my-sets/${id}`, data),
 
   remove: (id: EntityId) => api.delete(`/my-sets/${id}`),
