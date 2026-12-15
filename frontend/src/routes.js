@@ -9,6 +9,7 @@ import EmailSentPage from "./pages/auth/reset-password/EmailSentPage";
 import ChangePasswordPage from "./pages/auth/reset-password/ChangePasswordPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import NotAllowedPage from "./pages/NotAllowedPage";
+import RouteErrorPage from "./pages/RouteErrorPage";
 
 const AppLayout = lazy(() => import("./components/layouts/AppLayout"));
 const ExploreSetsPage = lazy(() => import("./pages/user/ExploreSetsPage"));
@@ -32,38 +33,43 @@ const UserSetsPage = lazy(() => import("./pages/user/profile/UserSetsPage"));
 
 export const routes = [
   {
-    Component: GuestOnlyLayout,
-    children: [
-      { path: "/", Component: HomePage },
-      { path: "register", Component: RegisterPage },
-      { path: "login", Component: LoginPage },
-      { path: "verify-email", Component: VerifyEmailPage },
-      { path: "email-sent", Component: EmailSentPage },
-      { path: "change-password", Component: ChangePasswordPage },
-    ],
-  },
-  {
-    Component: ProtectedLayout,
+    ErrorBoundary: RouteErrorPage,
     children: [
       {
-        Component: AppLayout,
+        Component: GuestOnlyLayout,
         children: [
-          { path: "main", Component: ExploreSetsPage },
-          { path: "my-sets", Component: MySetsPage },
-          { path: "my-profile", Component: MyProfilePage },
-          { path: "settings", Component: SettingsPage },
+          { path: "/", Component: HomePage },
+          { path: "register", Component: RegisterPage },
+          { path: "login", Component: LoginPage },
+          { path: "verify-email", Component: VerifyEmailPage },
+          { path: "email-sent", Component: EmailSentPage },
+          { path: "change-password", Component: ChangePasswordPage },
         ],
       },
-      { path: "sets/:id", Component: SetDetailsPage },
-      { path: "sets/:id/practice", Component: PracticeMapPage },
-      { path: "sets/:id/practice/test", Component: PracticeTestPage },
-      { path: "my-sets/:id", Component: MySetDetailsPage },
-      { path: "my-sets/:id/practice", Component: PracticeMapPage },
-      { path: "my-sets/:id/practice/test", Component: PracticeTestPage },
-      { path: "users/:id", Component: UserProfilePage },
-      { path: "users/:id/sets", Component: UserSetsPage },
+      {
+        Component: ProtectedLayout,
+        children: [
+          {
+            Component: AppLayout,
+            children: [
+              { path: "main", Component: ExploreSetsPage },
+              { path: "my-sets", Component: MySetsPage },
+              { path: "my-profile", Component: MyProfilePage },
+              { path: "settings", Component: SettingsPage },
+            ],
+          },
+          { path: "sets/:id", Component: SetDetailsPage },
+          { path: "sets/:id/practice", Component: PracticeMapPage },
+          { path: "sets/:id/practice/test", Component: PracticeTestPage },
+          { path: "my-sets/:id", Component: MySetDetailsPage },
+          { path: "my-sets/:id/practice", Component: PracticeMapPage },
+          { path: "my-sets/:id/practice/test", Component: PracticeTestPage },
+          { path: "users/:id", Component: UserProfilePage },
+          { path: "users/:id/sets", Component: UserSetsPage },
+        ],
+      },
+      { path: "not-allowed", Component: NotAllowedPage },
+      { path: "*", Component: NotFoundPage },
     ],
   },
-  { path: "not-allowed", Component: NotAllowedPage },
-  { path: "*", Component: NotFoundPage },
 ];

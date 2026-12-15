@@ -35,6 +35,8 @@ export function usePracticeMap() {
     setInfo,
     cards: flashcards,
     isLoading: isCardsLoading,
+    isError: isSetError,
+    refetch: refetchSet,
     pagination,
   } = useSetDetails(endpoint, setId);
 
@@ -47,7 +49,12 @@ export function usePracticeMap() {
 
   const flashcardIds = flashcards.map((f) => f.id);
 
-  const { data: progressData, isLoading: isProgressLoading } = useQuery({
+  const {
+    data: progressData,
+    isLoading: isProgressLoading,
+    isError: isProgressError,
+    refetch: refetchProgress,
+  } = useQuery({
     queryKey: queryKeys.sets.progress(setId, flashcardIds),
     queryFn: () => {
       const isAll =
@@ -63,11 +70,24 @@ export function usePracticeMap() {
 
   const progress = progressData?.progress ?? 0;
 
-  const { data: limits, isLoading: isLimitsLoading } = useQuery({
+  const {
+    data: limits,
+    isLoading: isLimitsLoading,
+    isError: isLimitsError,
+    refetch: refetchLimits,
+  } = useQuery({
     queryKey: queryKeys.practice.limits,
     queryFn: practiceApi.getLimits,
     staleTime: Infinity,
   });
+
+  const isError = isSetError || isProgressError || isLimitsError;
+
+  const refetch = () => {
+    if (isSetError) refetchSet();
+    if (isProgressError) refetchProgress();
+    if (isLimitsError) refetchLimits();
+  };
 
   const handleToggleReverse = () => {
     setSearchParams(
@@ -131,9 +151,13 @@ export function usePracticeMap() {
     isReversed,
     progress,
     backText: backNav.text,
-    isInitialLoading: isCardsLoading || !setInfo,
+    isInitialLoading: isCardsLoading || (!isSetError && !setInfo),
     isMapDataLoading:
-      isProgressLoading || isLimitsLoading || !progressData || !limits,
+      isProgressLoading ||
+      isLimitsLoading ||
+      (!isError && (!progressData || !limits)),
+    isError,
+    refetch,
     handleBack,
     handleToggleReverse,
     goBackToSet,

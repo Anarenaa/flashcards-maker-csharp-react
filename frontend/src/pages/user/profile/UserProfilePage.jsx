@@ -7,6 +7,7 @@ import { queryKeys } from "../../../api/queryKeys";
 import StatsGrid from "../../../features/profile/StatsGrid";
 import DefaultAvatar from "../../../features/profile/DefaultAvatar";
 import Loader from "../../../components/ui/Loader";
+import ErrorState from "../../../components/ui/ErrorState";
 import BackLink from "../../../components/ui/BackLink";
 import Button from "../../../components/ui/Button";
 import styles from "./UserProfilePage.module.scss";
@@ -19,6 +20,7 @@ export default function UserProfilePage() {
     data: user,
     isLoading,
     isError,
+    refetch,
   } = useQuery({
     queryKey: queryKeys.users.detail(id),
     queryFn: () => usersApi.getUserProfile(id),
@@ -30,12 +32,16 @@ export default function UserProfilePage() {
 
   if (isError) {
     return (
-      <div className={`${styles.userProfilePage} ${styles.errorState}`}>
-        <p>Не вдалося завантажити сторінку користувача.</p>
-        <Button variant="primary" onClick={() => navigate("/main")}>
-          Повернутися назад
-        </Button>
-      </div>
+      <ErrorState
+        fullHeight
+        message="Не вдалося завантажити сторінку користувача."
+        onRetry={refetch}
+        secondaryAction={
+          <Button variant="secondary" onClick={() => navigate("/main")}>
+            Повернутися назад
+          </Button>
+        }
+      />
     );
   }
 

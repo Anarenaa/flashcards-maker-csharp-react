@@ -3,6 +3,7 @@ import { createMemoryRouter, RouterProvider } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../setupTests";
+import { expectNoAxeViolations } from "./axe";
 import { AuthContext } from "../providers/authContext";
 import { routes } from "../routes";
 import { useAppStore } from "../stores/useAppStore";
@@ -85,5 +86,46 @@ describe("App routes guards and fallback pages", () => {
     expect(
       screen.getByRole("heading", { name: "Доступ заборонено" }),
     ).toBeInTheDocument();
+  });
+
+  it("renders root ErrorBoundary when a route throws an unexpected error", async () => {
+    const consoleError = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+
+    const BrokenRoute = () => {
+      throw new Error("Boom");
+    };
+
+    const router = createMemoryRouter(
+      [
+        {
+          ErrorBoundary: routes[0].ErrorBoundary,
+          children: [{ path: "/boom", Component: BrokenRoute }],
+        },
+      ],
+      { initialEntries: ["/boom"] },
+    );
+
+    const { container } = render(
+      <AuthContext.Provider value={{ isAuth: true, user: null }}>
+        <RouterProvider router={router} />
+      </AuthContext.Provider>,
+    );
+
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Щось пішло не так" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Оновити сторінку" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "На головну" })).toHaveAttribute(
+      "href",
+      "/main",
+    );
+
+    await expectNoAxeViolations(container);
+    consoleError.mockRestore();
   });
 });

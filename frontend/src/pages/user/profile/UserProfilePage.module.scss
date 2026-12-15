@@ -13,18 +13,6 @@
   width: 100%;
   max-width: 1200px;
 
-  &.errorState {
-    max-width: 450px;
-    margin: var(--space-8) auto;
-    text-align: center;
-
-    p {
-      font-weight: var(--font-weight-medium);
-      font-size: var(--font-size-lg);
-      margin-bottom: var(--space-4);
-    }
-  }
-
   .privatePlaceholder {
     font-size: var(--font-size-lg);
     font-weight: var(--font-weight-medium);

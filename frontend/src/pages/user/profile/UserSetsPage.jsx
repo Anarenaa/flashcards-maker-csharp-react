@@ -1,6 +1,7 @@
 import { useNavigate, useParams } from "react-router";
 import { useSetsListWithoutFilters } from "../../../hooks/useSetsListWithoutFilters";
 import Loader from "../../../components/ui/Loader";
+import ErrorState from "../../../components/ui/ErrorState";
 import BackLink from "../../../components/ui/BackLink";
 import Button from "../../../components/ui/Button";
 import SetsGrid from "../../../features/sets/SetsGrid";
@@ -11,8 +12,15 @@ export default function UserProfilePage() {
   const { id } = useParams();
   const navigate = useNavigate();
 
-  const { sets, isLoading, isFetching, isError, pagination, handlePageChange } =
-    useSetsListWithoutFilters(`sets/public/${id}`, 12);
+  const {
+    sets,
+    isLoading,
+    isFetching,
+    isError,
+    refetch,
+    pagination,
+    handlePageChange,
+  } = useSetsListWithoutFilters(`sets/public/${id}`, 12);
 
   const userName = sets[0]?.userName;
 
@@ -22,12 +30,16 @@ export default function UserProfilePage() {
 
   if (isError) {
     return (
-      <div className={styles.errorState}>
-        <p>Не вдалося завантажити сети користувача.</p>
-        <Button variant="primary" onClick={() => navigate(`/users/${id}`)}>
-          Повернутися назад
-        </Button>
-      </div>
+      <ErrorState
+        fullHeight
+        message="Не вдалося завантажити сети користувача."
+        onRetry={refetch}
+        secondaryAction={
+          <Button variant="secondary" onClick={() => navigate(`/users/${id}`)}>
+            Повернутися назад
+          </Button>
+        }
+      />
     );
   }
 

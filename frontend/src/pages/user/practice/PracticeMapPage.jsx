@@ -4,6 +4,8 @@ import { usePracticeMap } from "../../../hooks/usePracticeMap";
 import PracticeNode from "../../../features/practice/PracticeNode";
 import ResetProgressTrigger from "../../../features/practice/ResetProgressTrigger";
 import Loader from "../../../components/ui/Loader";
+import ErrorState from "../../../components/ui/ErrorState";
+import Button from "../../../components/ui/Button";
 import BackLink from "../../../components/ui/BackLink";
 import styles from "./PracticeMapPage.module.scss";
 
@@ -20,6 +22,8 @@ export default function PracticeMapPage() {
     backText,
     isInitialLoading,
     isMapDataLoading,
+    isError,
+    refetch,
     handleBack,
     handleToggleReverse,
     goBackToSet,
@@ -31,6 +35,21 @@ export default function PracticeMapPage() {
 
   if (isInitialLoading) {
     return <Loader scale={1.2} fullHeight={true} />;
+  }
+
+  if (isError) {
+    return (
+      <ErrorState
+        fullHeight
+        message="Не вдалося завантажити мапу практики."
+        onRetry={refetch}
+        secondaryAction={
+          <Button variant="secondary" onClick={goBackToSet}>
+            Назад до сету
+          </Button>
+        }
+      />
+    );
   }
 
   if (flashcards.length === 0) {

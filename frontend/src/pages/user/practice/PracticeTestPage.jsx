@@ -5,13 +5,14 @@ import {
   useLocation,
   useNavigate,
 } from "react-router";
-import { AlertCircle } from "lucide-react";
 import { useFlashcards } from "../../../hooks/useFlashcards";
 import { usePracticeSession } from "../../../hooks/usePracticeSession";
 import { useUrlPagination } from "../../../hooks/useUrlPagination";
 import PracticeSummary from "../../../features/practice/PracticeSummary";
 import PracticeTask from "../../../features/practice/PracticeTask";
 import Loader from "../../../components/ui/Loader";
+import ErrorState from "../../../components/ui/ErrorState";
+import Button from "../../../components/ui/Button";
 import BackLink from "../../../components/ui/BackLink";
 import styles from "./PracticeTestPage.module.scss";
 
@@ -108,35 +109,32 @@ export default function PracticeTestPage() {
 
   if (isCardsError) {
     return (
-      <div className={`${styles.practiceLoader} error-container`}>
-        <AlertCircle size={32} />
-        <p>Не вдалося завантажити картки для практики.</p>
-        <div>
-          <button onClick={() => refetchCards()} className="btn-nav-arrow">
-            Спробувати знову
-          </button>
-          <button onClick={exitPractice} className={styles.btnExitTop}>
+      <ErrorState
+        fullHeight
+        message="Не вдалося завантажити картки для практики."
+        onRetry={refetchCards}
+        secondaryAction={
+          <Button variant="secondary" onClick={exitPractice}>
             До мапи
-          </button>
-        </div>
-      </div>
+          </Button>
+        }
+      />
     );
   }
 
   if (session.isError) {
     return (
-      <div className={`${styles.practiceLoader} error-container`}>
-        <AlertCircle size={32} />
-        <p>Не вдалося завантажити сесію практики. Спробуйте ще раз.</p>
-        <div>
-          <button onClick={session.retryStartSession} className="btn-nav-arrow">
-            Повторити
-          </button>
-          <button onClick={exitPractice} className={styles.btnExitTop}>
+      <ErrorState
+        fullHeight
+        message="Не вдалося завантажити сесію практики. Спробуйте ще раз."
+        onRetry={session.retryStartSession}
+        retryLabel="Повторити"
+        secondaryAction={
+          <Button variant="secondary" onClick={exitPractice}>
             До мапи
-          </button>
-        </div>
-      </div>
+          </Button>
+        }
+      />
     );
   }
 
@@ -147,18 +145,17 @@ export default function PracticeTestPage() {
       </div>
       {session.isFinished ? (
         session.saveError ? (
-          <div className={`${styles.practiceLoader} error-container`}>
-            <AlertCircle size={32} />
-            <p>Не вдалося зберегти результати практики.</p>
-            <div>
-              <button onClick={session.retrySave} className="btn-nav-arrow">
-                Спробувати зберегти знову
-              </button>
-              <button onClick={exitPractice} className={styles.btnExitTop}>
+          <ErrorState
+            fullHeight
+            message="Не вдалося зберегти результати практики."
+            onRetry={session.retrySave}
+            retryLabel="Спробувати зберегти знову"
+            secondaryAction={
+              <Button variant="secondary" onClick={exitPractice}>
                 До мапи
-              </button>
-            </div>
-          </div>
+              </Button>
+            }
+          />
         ) : (
           <PracticeSummary
             wrongCount={session.wrongCount}

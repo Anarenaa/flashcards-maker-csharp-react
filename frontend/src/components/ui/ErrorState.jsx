@@ -6,6 +6,7 @@ export default function ErrorState({
   message = "Не вдалося завантажити дані. Спробуйте ще раз.",
   onRetry,
   retryLabel = "Спробувати знову",
+  secondaryAction,
   fullHeight = false,
 }) {
   return (
@@ -15,15 +16,20 @@ export default function ErrorState({
     >
       <AlertCircle className={styles.icon} size={36} aria-hidden="true" />
       <p className={styles.message}>{message}</p>
-      {onRetry && (
-        <Button
-          variant="secondary"
-          className={styles.retryBtn}
-          onClick={onRetry}
-        >
-          <RotateCw size={16} aria-hidden="true" />
-          {retryLabel}
-        </Button>
+      {(onRetry || secondaryAction) && (
+        <div className={styles.actions}>
+          {onRetry && (
+            <Button
+              variant="secondary"
+              className={styles.retryBtn}
+              onClick={onRetry}
+            >
+              <RotateCw size={16} aria-hidden="true" />
+              {retryLabel}
+            </Button>
+          )}
+          {secondaryAction}
+        </div>
       )}
     </div>
   );
