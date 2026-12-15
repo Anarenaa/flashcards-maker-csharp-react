@@ -20,8 +20,8 @@ export default defineConfig(({ mode }) => {
     test: {
       globals: true,
       environment: "jsdom",
-      setupFiles: "./src/setupTests.jsx",
-      include: ["src/**/*.{test,spec}.{js,jsx}"],
+      setupFiles: "./src/setupTests.tsx",
+      include: ["src/**/*.{test,spec}.{ts,tsx}"],
     },
   };
 });

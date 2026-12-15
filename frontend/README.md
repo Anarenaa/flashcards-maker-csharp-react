@@ -1,32 +1,33 @@
 # Flashcards Maker — Frontend
 
-React 19 SPA клієнт для **Flashcards Maker**.
+React 19 + TypeScript SPA client for **Flashcards Maker**.
 
-## Стек
+## Tech Stack
 
-- **UI / Routing:** React 19, React Router v7 (Data Mode — `createBrowserRouter`, `RouterProvider`, `React.lazy` + `Suspense`)
-- **Server State:** TanStack Query v5 + Axios (доменні API-модулі в `src/api/`, централізований `queryKeys.js`)
-- **Client UI State:** Zustand (`persist` у `localStorage`) + React Context (`AuthProvider`)
+- **Language / Typing:** TypeScript (`strict: true`, zero `any`, `@typescript-eslint/no-explicit-any: "error"`, shared domain types in `src/types/models.ts`)
+- **UI / Routing:** React 19, React Router v7 (Data Mode — `createBrowserRouter`, `RouterProvider`, `ErrorBoundary`, `React.lazy` + `Suspense`)
+- **Server State:** TanStack Query v5 + Axios (domain API modules in `src/api/`, centralized `queryKeys.ts`)
+- **Client UI State:** Zustand (`persist` in `localStorage`) + React Context (`AuthProvider`)
 - **Forms & Validation:** React Hook Form + Zod
-- **Styling:** SCSS Modules (`*.module.scss`) + 2-рівневі Design Tokens (`src/styles/tokens.css`)
-- **Testing & Quality:** Vitest, React Testing Library, MSW, `axe-core` (WCAG 2.2 AA), ESLint, Prettier, GitHub Actions CI
+- **Styling:** SCSS Modules (`*.module.scss`) + 2-tier Design Tokens (`src/styles/tokens.css`)
+- **Testing & Quality:** Vitest, React Testing Library, `user-event`, MSW, `axe-core` (WCAG 2.2 AA), ESLint, Prettier, GitHub Actions CI
 
 ---
 
-## Архітектура: провайдери, стор і дерево компонентів
+## Architecture: Providers, Store & Component Tree
 
-### 1. Глобальний стан (без prop drilling)
+### 1. Global State (No Prop Drilling)
 
 ```mermaid
 flowchart LR
-  subgraph Global["Джерела глобального стану"]
+  subgraph Global["Global State Sources"]
     Auth["AuthProvider<br/>useAuth(): isAuth, user"]
     Zustand["useAppStore (Zustand + persist)<br/>isTheOnlyUserMode"]
     TQ["TanStack Query Cache<br/>sets, flashcards, categories, practice"]
   end
 
-  subgraph Consumers["Споживачі"]
-    Guards["GuestOnlyLayout / ProtectedLayout<br/>NotFoundPage / NotAllowedPage"]
+  subgraph Consumers["Consumers"]
+    Guards["GuestOnlyLayout / ProtectedLayout<br/>NotFoundPage / NotAllowedPage / RouteErrorPage"]
     Header["Header"]
     Profile["MyProfilePage"]
     SettingsPub["PublicitySettingRow"]
@@ -47,11 +48,11 @@ flowchart LR
   TQ -->|"useQuery / useMutation"| DataLayouts
 ```
 
-### 2. Дерево компонентів та передача пропсів
+### 2. Component Tree & Data Flow
 
 ```mermaid
 flowchart TD
-  App["App<br/>(QueryClientProvider + Toaster + AuthProvider)"] --> Router["RouterProvider (routes.js)"]
+  App["App<br/>(QueryClientProvider + Toaster + AuthProvider)"] --> Router["RouterProvider (routes.ts + RouteErrorPage)"]
 
   Router --> Guest["GuestOnlyLayout"]
   Router --> Protected["ProtectedLayout (Suspense + lazy)"]
@@ -124,48 +125,49 @@ flowchart TD
 
 ---
 
-## Розподіл стану
+## State Management Breakdown
 
-| Тип стану           | Інструмент                                 | Приклади в проєкті                                                                                            |
+| State Type          | Tool                                       | Examples in Project                                                                                           |
 | ------------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
-| **Server state**    | TanStack Query (`src/api/`)                | Профіль користувача (`user`, `user.isPublic`), сети, картки, контексти, категорії, прогрес практики           |
-| **Auth context**    | React Context (`AuthProvider` / `useAuth`) | Глобальний доступ до `{ isAuth, user }` без prop drilling у guards, `Header`, `MyProfilePage`, `SettingsPage` |
-| **Client UI state** | Zustand + `persist` (`useAppStore`)        | `isTheOnlyUserMode` (режим єдиного користувача — зберігається лише на клієнті в `localStorage`)               |
-| **URL state**       | React Router (`useSearchParams`)           | Пагінація деталей сету (`page`, `pageSize`), режим практики (`mode`, `isReversed`), `returnUrl`               |
-| **Local state**     | `useState` / `useForm`                     | Відкриття модалок, поля форм, активне меню, стан завдань у тренажері                                          |
+| **Server state**    | TanStack Query (`src/api/`)                | User profile (`user`, `user.isPublic`), sets, flashcards, contexts, categories, practice progress & limits    |
+| **Auth context**    | React Context (`AuthProvider` / `useAuth`) | Global `{ isAuth, user }` access without prop drilling in route guards, `Header`, `MyProfilePage`, `Settings` |
+| **Client UI state** | Zustand + `persist` (`useAppStore`)        | `isTheOnlyUserMode` (single-user mode persisted locally in `localStorage`)                                    |
+| **URL state**       | React Router (`useSearchParams`)           | Set details pagination (`page`, `pageSize`), practice mode (`mode`, `isReversed`), `returnUrl`                |
+| **Local state**     | `useState` / `useForm`                     | Modal open flags, form fields, active dropdown menus, practice activity state                                 |
 
 ---
 
-## Оптимізація продуктивності та доступність (WCAG 2.2)
+## Performance Optimization & Accessibility (WCAG 2.2)
 
-- **Профілювання (Chrome Performance Trace «до» та React DevTools Profiler «після»):**
-  - **Сценарій:** набір пошукового запиту в полі пошуку на сторінці списку сетів (`SetsPageLayout`, ~20 карток).
-  - **Причини «до»:** чернетка `searchText` зберігалась у `useSetsListWithFilters` (рівень сторінки), а об'єкт `pagination`, `extraCard` і порожні масиви `[]` створювались заново на кожен рендер, інвалідуючи `React.memo(SetsGrid)`.
+- **Profiling (Chrome Performance Trace "before" vs. React DevTools Profiler "after"):**
+  - **Scenario:** typing a search query in the sets filter bar (`SetsPageLayout`, ~20 cards).
+  - **Root causes "before":** the `searchText` draft lived in `useSetsListWithFilters` (page level), while `pagination`, `extraCard`, and fallback `[]` arrays were recreated on every render, invalidating `React.memo(SetsGrid)`.
 
-| Метрика                            | До (Chrome Trace)          | Після (React Profiler)                          |
-| ---------------------------------- | -------------------------- | ----------------------------------------------- |
-| `SetsGrid` (набір тексту в пошуку) | 10 рендерів (**982.7 ms**) | **0 рендерів (0 ms)**                           |
-| `SetCard` (набір тексту в пошуку)  | 20+ карток (**103.9 ms**)  | **0 рендерів (0 ms)**                           |
-| `SetsPageLayout` / фільтри (пошук) | На кожен символ            | **0 рендерів** (тільки `SetsSearchBar`)         |
-| Час коміту на 1 символ (dev-режим) | до **262 ms**              | **2.9–6.0 ms** (сумарно 40.4 ms / 8 символів)   |
-| `FlashcardsGrid` (деталі сету)     | 3 рендери (**153.9 ms**)   | **0 рендерів (0 ms)** при модалках і категоріях |
-| `FlashcardTile` (деталі сету)      | 8 рендерів (**97.1 ms**)   | **0 рендерів (0 ms)** при модалках і категоріях |
+| Metric                               | Before (Chrome Trace)     | After (React Profiler)                         |
+| ------------------------------------ | ------------------------- | ---------------------------------------------- |
+| `SetsGrid` (typing in search)        | 10 renders (**982.7 ms**) | **0 renders (0 ms)**                           |
+| `SetCard` (typing in search)         | 20+ cards (**103.9 ms**)  | **0 renders (0 ms)**                           |
+| `SetsPageLayout` / filters (search)  | Every keystroke           | **0 renders** (`SetsSearchBar` only)           |
+| Commit time per keystroke (dev mode) | up to **262 ms**          | **2.9–6.0 ms** (40.4 ms total / 8 keystrokes)  |
+| `FlashcardsGrid` (set details)       | 3 renders (**153.9 ms**)  | **0 renders (0 ms)** on modal/category actions |
+| `FlashcardTile` (set details)        | 8 renders (**97.1 ms**)   | **0 renders (0 ms)** on modal/category actions |
 
-- **Точкові оптимізації:**
-  - **Локалізація стану (state colocation):** чернетка пошуку перенесена в `SetsSearchBar`, форма профілю відокремлена від `StatsGrid` у `ProfileForm`, підписки `useWatch` ізольовані в `DefinitionHintButton`, `SetLanguageFields` та `SetAiPromptField`, незалежні ШІ-контроли винесені в `AiFileControl` / `AiLimitControl`, стани модалок перенесені в тригери (`CreateSetCard`, `AddFlashcardTrigger`, `AddCategoryTrigger`, `ResetProgressTrigger`, `AddContextTrigger`, `ContextActions`, секції `SettingsPage`), скрол-клас у `useHeaderState` перемикається через `ref` з `{ passive: true }`.
-  - **`React.memo` для важких списків:** `SetsGrid`, `SetCard`, `FlashcardsGrid`, `FlashcardTile`, `PaginationFooter`.
-  - **Стабільні посилання:** спільні `EMPTY_ARRAY` (`src/constants/empty.js`) та `usePaginationMeta` (`src/hooks/usePaginationMeta.js`), мемоїзований `createSetCard` у `MySetsPage`, стабільний `deleteMutation.mutate` у `FlashcardsGrid`.
-  - **Code splitting** маршрутів через `React.lazy` + `Suspense` у `routes.js` та `ProtectedLayout`.
-- **Доступність:** фокус-пастки (`useFocusTrap`) у `Modal` / `ConfirmModal`, `prefers-reduced-motion` (`@mixin motion-safe` + `scrollToTop`), skip-link, клавіатурне керування тренажером і формами, автоматичні `axe-core` перевірки (`src/__tests__/axe.js`) у тестах компонентів і сторінок.
+- **Targeted Optimizations:**
+  - **State colocation:** search draft moved into `SetsSearchBar`; profile form separated from `StatsGrid` into `ProfileForm`; `useWatch` subscriptions isolated in `DefinitionHintButton`, `SetLanguageFields`, and `SetAiPromptField`; independent AI controls split into `AiFileControl` / `AiLimitControl`; modal states moved into dedicated triggers (`CreateSetCard`, `AddFlashcardTrigger`, `AddCategoryTrigger`, `ResetProgressTrigger`, `AddContextTrigger`, `ContextActions`, `SettingsPage` sections); scroll class in `useHeaderState` toggled via `ref` with `{ passive: true }`.
+  - **`React.memo` on heavy lists:** `SetsGrid`, `SetCard`, `FlashcardsGrid`, `FlashcardTile`, `PaginationFooter`.
+  - **Stable references:** shared `EMPTY_ARRAY` (`src/constants/empty.ts`) and `usePaginationMeta` (`src/hooks/usePaginationMeta.ts`), memoized `createSetCard` in `MySetsPage`, stable `deleteMutation.mutate` in `FlashcardsGrid`.
+  - **Route code splitting** via `React.lazy` + `Suspense` in `routes.ts` and `ProtectedLayout`.
+- **Accessibility:** focus traps (`useFocusTrap`) in `Modal` / `ConfirmModal`, `prefers-reduced-motion` (`@mixin motion-safe` + `scrollToTop`), skip link, keyboard navigation for practice activities and forms, and automated `axe-core` checks (`src/__tests__/axe.ts`) across component and page tests.
 
 ---
 
-## Команди
+## Scripts
 
-Виконувати в теці `frontend/`:
+Run inside the `frontend/` directory:
 
-- `npm run dev` — локальний dev-сервер (http://localhost:5173)
-- `npm run lint` — перевірка ESLint
-- `npm run format` / `npm run format:check` — форматування Prettier
-- `npm test -- --run` — одноразовий запуск тестів Vitest
-- `npm run build` — production-збірка в `dist/`
+- `npm run dev` — start local dev server (`http://localhost:5173`)
+- `npm run typecheck` — run TypeScript type checking (`tsc --noEmit`)
+- `npm run lint` — run ESLint checks
+- `npm run format` / `npm run format:check` — format / verify code with Prettier
+- `npm test -- --run` — run Vitest test suite once
+- `npm run build` — run typecheck and build production bundle into `dist/`
