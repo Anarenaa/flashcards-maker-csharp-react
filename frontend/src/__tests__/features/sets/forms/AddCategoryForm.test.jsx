@@ -1,4 +1,5 @@
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { server } from "../../../../setupTests";
@@ -20,26 +21,26 @@ vi.mock("../../../../hooks/useCategories", () => ({
   ],
 }));
 
-it("should render categories select and disabled submit button initially", () => {
-  const { container } = renderWithProviders(
-    <AddCategoryForm isOpen={true} onClose={() => {}} setId={1} />,
+it("renders categories select and disabled submit button initially", () => {
+  renderWithProviders(
+    <AddCategoryForm isOpen={true} onClose={vi.fn()} setId={1} />,
   );
 
-  const select = container.querySelector('select[name="category"]');
-  const submitBtn = container.querySelector('button[type="submit"]');
-
-  expect(select).not.toBeNull();
-  expect(submitBtn).toBeDisabled();
+  expect(
+    screen.getByRole("combobox", { name: "Оберіть категорію" }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Зберегти" })).toBeDisabled();
 });
 
-it("should enable submit button when category is selected and successfully submit data", async () => {
+it("enables submit when a category is selected and sends POST request", async () => {
+  const user = userEvent.setup();
   const mockOnClose = vi.fn();
-  const { container } = renderWithProviders(
+  renderWithProviders(
     <AddCategoryForm isOpen={true} onClose={mockOnClose} setId={1} />,
   );
 
-  const select = container.querySelector('select[name="category"]');
-  const submitBtn = container.querySelector('button[type="submit"]');
+  const select = screen.getByRole("combobox", { name: "Оберіть категорію" });
+  const submitBtn = screen.getByRole("button", { name: "Зберегти" });
 
   let apiCalled = false;
   server.use(
@@ -52,10 +53,10 @@ it("should enable submit button when category is selected and successfully submi
     }),
   );
 
-  fireEvent.change(select, { target: { value: "10" } });
-  expect(submitBtn).not.toBeDisabled();
+  await user.selectOptions(select, "10");
+  expect(submitBtn).toBeEnabled();
 
-  fireEvent.click(submitBtn);
+  await user.click(submitBtn);
 
   await waitFor(() => {
     expect(apiCalled).toBe(true);

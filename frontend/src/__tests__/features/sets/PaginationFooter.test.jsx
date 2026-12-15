@@ -1,4 +1,5 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import PaginationFooter from "../../../features/sets/PaginationFooter";
 
 const basePagination = {
@@ -9,15 +10,15 @@ const basePagination = {
   hasNext: true,
 };
 
-it("does not render when totalItems <= pageSize", () => {
-  const { container } = render(
+it("does not render navigation when totalItems <= pageSize", () => {
+  render(
     <PaginationFooter
       pagination={{ ...basePagination, totalItems: 15 }}
       onPageChange={vi.fn()}
     />,
   );
 
-  expect(container.firstChild).toBeNull();
+  expect(screen.queryByRole("button")).not.toBeInTheDocument();
 });
 
 it("shows the current page number", () => {
@@ -36,10 +37,11 @@ it("disables the 'prev' button when hasPrev is false", () => {
   );
   const buttons = screen.getAllByRole("button");
   expect(buttons[0]).toBeDisabled();
-  expect(buttons[1]).not.toBeDisabled();
+  expect(buttons[1]).toBeEnabled();
 });
 
-it("calls onPageChange with the correct direction", () => {
+it("calls onPageChange with the correct direction", async () => {
+  const user = userEvent.setup();
   const onPageChange = vi.fn();
   render(
     <PaginationFooter
@@ -49,9 +51,9 @@ it("calls onPageChange with the correct direction", () => {
   );
 
   const buttons = screen.getAllByRole("button");
-  fireEvent.click(buttons[0]);
+  await user.click(buttons[0]);
   expect(onPageChange).toHaveBeenCalledWith("prev");
 
-  fireEvent.click(buttons[1]);
+  await user.click(buttons[1]);
   expect(onPageChange).toHaveBeenCalledWith("next");
 });

@@ -21,7 +21,9 @@ export default function ResetProgressModal({
         <div className={styles.iconBadge} aria-hidden="true">
           <Trash2 size={24} />
         </div>
-        <h3 className={`title ${styles.title}`}>Скидання прогресу</h3>
+        <Modal.Header>
+          <h2 className={`title ${styles.title}`}>Скидання прогресу</h2>
+        </Modal.Header>
         <p className={styles.question}>
           Бажаєте скинути прогрес лише для даних карток чи для всього сету?
         </p>

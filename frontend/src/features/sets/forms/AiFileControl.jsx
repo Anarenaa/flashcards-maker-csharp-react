@@ -4,7 +4,7 @@ import styles from "./SetForm.module.scss";
 
 const DEFAULT_FILE_LABEL = "Файл не вибрано";
 
-export default function AiFileControl({ register, setValue }) {
+export default function AiFileControl({ setValue }) {
   const [isFileActive, setIsFileActive] = useState(false);
   const [fileName, setFileName] = useState(DEFAULT_FILE_LABEL);
 
@@ -53,8 +53,7 @@ export default function AiFileControl({ register, setValue }) {
         <input
           type="file"
           disabled={!isFileActive}
-          accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.docx,.doc,"
-          {...register("file")}
+          accept=".png,.jpg,.jpeg,.webp,.pdf,.txt,.docx,.doc"
           onChange={(e) => handleFileSelect(e.target.files[0])}
         />
         <span className={!isFileActive ? styles.disabled : ""}>

@@ -1,7 +1,7 @@
-import { render, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import FlashcardTile from "../../../../features/sets/details/FlashcardTile";
-import styles from "../../../../features/sets/details/FlashcardTile.module.scss";
 
 const renderWithProviders = (ui) => {
   const queryClient = new QueryClient({
@@ -12,29 +12,31 @@ const renderWithProviders = (ui) => {
   );
 };
 
-// Mock complex child components for isolation
 vi.mock("../../../../components/ui/PronounceButton", () => ({
-  default: () => <button data-testid="pronounce-btn">Pronounce</button>,
+  default: () => (
+    <button type="button" aria-label="Прослухати вимову">
+      Pronounce
+    </button>
+  ),
 }));
 
 vi.mock("../../../../features/flashcards/FlashcardContextsModal", () => ({
   default: ({ isOpen }) =>
-    isOpen ? <div data-testid="context-modal">Context Modal</div> : null,
+    isOpen ? <div role="dialog">Context Modal</div> : null,
 }));
 
 vi.mock("../../../../features/flashcards/forms/FlashcardForm", () => ({
-  default: ({ isOpen }) =>
-    isOpen ? <div data-testid="edit-card-form">Edit Form</div> : null,
+  default: ({ isOpen }) => (isOpen ? <div role="dialog">Edit Form</div> : null),
 }));
 
 vi.mock("../../../../components/ui/ConfirmModal", () => ({
   default: ({ onConfirm, onCancel }) => (
-    <div data-testid="confirm-modal">
-      <button data-testid="confirm-del" onClick={onConfirm}>
-        Confirm
+    <div role="dialog">
+      <button type="button" onClick={onConfirm}>
+        Так
       </button>
-      <button data-testid="cancel-del" onClick={onCancel}>
-        Cancel
+      <button type="button" onClick={onCancel}>
+        Ні
       </button>
     </div>
   ),
@@ -42,12 +44,12 @@ vi.mock("../../../../components/ui/ConfirmModal", () => ({
 
 vi.mock("../../../../components/ui/ActionsDropdown", () => ({
   default: ({ onEdit, onDelete }) => (
-    <div data-testid="actions-dropdown">
-      <button data-testid="edit-action" onClick={onEdit}>
-        Edit
+    <div>
+      <button type="button" onClick={onEdit}>
+        Редагувати
       </button>
-      <button data-testid="delete-action" onClick={onDelete}>
-        Delete
+      <button type="button" onClick={onDelete}>
+        Видалити
       </button>
     </div>
   ),
@@ -60,8 +62,8 @@ const mockCard = {
   fromLang: "en",
 };
 
-it("should render card term, definition, and pronounce button correctly", () => {
-  const { container } = renderWithProviders(
+it("renders card term, definition, and pronounce button", () => {
+  renderWithProviders(
     <FlashcardTile
       card={mockCard}
       setId={10}
@@ -70,47 +72,50 @@ it("should render card term, definition, and pronounce button correctly", () => 
     />,
   );
 
-  expect(container.querySelector("h3").textContent).toBe("Test Term");
-  expect(container.querySelector("p").textContent).toBe("Тестове визначення");
   expect(
-    container.querySelector('[data-testid="pronounce-btn"]'),
-  ).not.toBeNull();
+    screen.getByRole("heading", { name: "Test Term" }),
+  ).toBeInTheDocument();
+  expect(screen.getByText("Тестове визначення")).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "Прослухати вимову" }),
+  ).toBeInTheDocument();
 });
 
-it("should show context button when isLanguageType is true", () => {
-  const { container } = renderWithProviders(
+it("shows context button only when isLanguageType is true and opens contexts modal", async () => {
+  const user = userEvent.setup();
+  const { rerender } = renderWithProviders(
     <FlashcardTile
       card={mockCard}
       setId={10}
       isMine={false}
-      isLanguageType={true}
+      isLanguageType={false}
     />,
   );
-
-  expect(container.querySelector(`.${styles.context}`)).not.toBeNull();
-});
-
-it("should open context modal when clicking context button", () => {
-  const { container } = renderWithProviders(
-    <FlashcardTile
-      card={mockCard}
-      setId={10}
-      isMine={false}
-      isLanguageType={true}
-    />,
-  );
-
-  expect(container.querySelector('[data-testid="context-modal"]')).toBeNull();
-
-  fireEvent.click(container.querySelector(`.${styles.context}`));
 
   expect(
-    container.querySelector('[data-testid="context-modal"]'),
-  ).not.toBeNull();
+    screen.queryByRole("button", { name: "Переглянути контексти" }),
+  ).not.toBeInTheDocument();
+
+  rerender(
+    <QueryClientProvider client={new QueryClient()}>
+      <FlashcardTile
+        card={mockCard}
+        setId={10}
+        isMine={false}
+        isLanguageType={true}
+      />
+    </QueryClientProvider>,
+  );
+
+  await user.click(
+    screen.getByRole("button", { name: "Переглянути контексти" }),
+  );
+  expect(screen.getByRole("dialog")).toHaveTextContent("Context Modal");
 });
 
-it("should render actions and open edit form when isMine is true", () => {
-  const { container } = renderWithProviders(
+it("renders actions and opens edit form when isMine is true", async () => {
+  const user = userEvent.setup();
+  renderWithProviders(
     <FlashcardTile
       card={mockCard}
       setId={10}
@@ -119,22 +124,18 @@ it("should render actions and open edit form when isMine is true", () => {
     />,
   );
 
-  expect(
-    container.querySelector('[data-testid="actions-dropdown"]'),
-  ).not.toBeNull();
-  expect(container.querySelector('[data-testid="edit-card-form"]')).toBeNull();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-  fireEvent.click(container.querySelector('[data-testid="edit-action"]'));
+  await user.click(screen.getByRole("button", { name: "Редагувати" }));
 
-  expect(
-    container.querySelector('[data-testid="edit-card-form"]'),
-  ).not.toBeNull();
+  expect(screen.getByRole("dialog")).toHaveTextContent("Edit Form");
 });
 
-it("should open confirmation modal and delete card successfully", async () => {
+it("opens confirmation modal and calls onDelete on confirmation", async () => {
+  const user = userEvent.setup();
   const onDelete = vi.fn();
 
-  const { container } = renderWithProviders(
+  renderWithProviders(
     <FlashcardTile
       card={mockCard}
       setId={10}
@@ -144,15 +145,11 @@ it("should open confirmation modal and delete card successfully", async () => {
     />,
   );
 
-  expect(container.querySelector('[data-testid="confirm-modal"]')).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Видалити" }));
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
 
-  fireEvent.click(container.querySelector('[data-testid="delete-action"]'));
-  expect(
-    container.querySelector('[data-testid="confirm-modal"]'),
-  ).not.toBeNull();
-
-  fireEvent.click(container.querySelector('[data-testid="confirm-del"]'));
+  await user.click(screen.getByRole("button", { name: "Так" }));
 
   expect(onDelete).toHaveBeenCalledWith(1);
-  expect(container.querySelector('[data-testid="confirm-modal"]')).toBeNull();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });

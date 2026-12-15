@@ -1,4 +1,5 @@
-import { render, fireEvent, waitFor, screen } from "@testing-library/react";
+import { render, waitFor, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import api from "../../../api/client";
 import PronounceButton from "../../../components/ui/PronounceButton";
 
@@ -27,14 +28,18 @@ afterEach(() => {
   playMock.mockClear();
 });
 
-it("should render pronunciation button with Volume icon", () => {
+it("should render pronunciation button with accessible name", async () => {
   render(<PronounceButton word="hello" lang="en" />);
-  expect(
-    screen.getByRole("button", { name: "Прослухати вимову" }),
-  ).toBeInTheDocument();
+  const btn = screen.getByRole("button", { name: "Прослухати вимову" });
+
+  expect(btn).toBeInTheDocument();
+  await waitFor(() => {
+    expect(btn).not.toHaveAttribute("title");
+  });
 });
 
 it("should use browser speech synthesis when language is supported", async () => {
+  const user = userEvent.setup();
   render(<PronounceButton word="hello" lang="en" />);
   const btn = screen.getByRole("button", { name: "Прослухати вимову" });
 
@@ -42,12 +47,13 @@ it("should use browser speech synthesis when language is supported", async () =>
     expect(btn).not.toHaveAttribute("title");
   });
 
-  fireEvent.click(btn);
+  await user.click(btn);
 
   expect(window.speechSynthesis.speak).toHaveBeenCalled();
 });
 
 it("should fallback to backend TTS when language is not supported", async () => {
+  const user = userEvent.setup();
   const postSpy = vi.spyOn(api, "post").mockResolvedValue({
     data: new Blob(["mock-audio"], { type: "audio/mpeg" }),
   });
@@ -59,7 +65,7 @@ it("should fallback to backend TTS when language is not supported", async () => 
     expect(btn).toHaveAttribute("title");
   });
 
-  fireEvent.click(btn);
+  await user.click(btn);
 
   await waitFor(() => {
     expect(postSpy).toHaveBeenCalledWith(

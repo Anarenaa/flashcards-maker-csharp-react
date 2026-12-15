@@ -1,4 +1,5 @@
-import { render, fireEvent, waitFor, screen } from "@testing-library/react";
+import { render, waitFor, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { expectNoAxeViolations } from "../../axe";
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -32,39 +33,42 @@ describe("Base Interaction and API (Logout/Routing)", () => {
     renderHeader({ currentUser: mockUser });
   });
 
-  it("should successfully render application title", () => {
+  it("renders application title", () => {
     expect(
       screen.getByRole("heading", { name: "Flashcards Maker" }),
     ).toBeInTheDocument();
   });
 
-  it("should toggle active state on hamburger menu when clicked", () => {
+  it("toggles hamburger menu open and closed when clicked", async () => {
+    const user = userEvent.setup();
     const burgerButton = screen.getByRole("button", { name: /меню/i });
     expect(burgerButton).toHaveAttribute("aria-expanded", "false");
 
-    fireEvent.click(burgerButton);
+    await user.click(burgerButton);
     expect(burgerButton).toHaveAttribute("aria-expanded", "true");
 
-    fireEvent.click(burgerButton);
+    await user.click(burgerButton);
     expect(burgerButton).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("should automatically close the hamburger menu when a navigation link is clicked", async () => {
+  it("closes hamburger menu when a navigation link is clicked", async () => {
+    const user = userEvent.setup();
     const headerElement = screen.getByRole("banner");
     const burgerButton = screen.getByRole("button", { name: /меню/i });
     expect(headerElement).toHaveAttribute("data-open", "false");
 
-    fireEvent.click(burgerButton);
+    await user.click(burgerButton);
     expect(headerElement).toHaveAttribute("data-open", "true");
 
-    fireEvent.click(screen.getByRole("link", { name: "Мої сети" }));
+    await user.click(screen.getByRole("link", { name: "Мої сети" }));
 
     await waitFor(() => {
       expect(headerElement).toHaveAttribute("data-open", "false");
     });
   });
 
-  it("should successfully call logout API on submit", async () => {
+  it("calls logout API when clicking logout button", async () => {
+    const user = userEvent.setup();
     let apiCalled = false;
 
     server.use(
@@ -74,8 +78,7 @@ describe("Base Interaction and API (Logout/Routing)", () => {
       }),
     );
 
-    const logoutButton = screen.getByRole("button", { name: "Вийти" });
-    fireEvent.submit(logoutButton.closest("form"));
+    await user.click(screen.getByRole("button", { name: "Вийти" }));
 
     await waitFor(() => {
       expect(apiCalled).toBe(true);
@@ -84,7 +87,7 @@ describe("Base Interaction and API (Logout/Routing)", () => {
 });
 
 describe("User Role Navigation and Profile", () => {
-  it("should render links and a custom avatar specifically for the User role", () => {
+  it("renders links and a custom avatar for the User role", () => {
     const mockUser = {
       roles: ["User"],
       username: "Anastasiia",
@@ -93,27 +96,34 @@ describe("User Role Navigation and Profile", () => {
 
     renderHeader({ currentUser: mockUser });
 
-    const linksText = screen
-      .getAllByRole("link")
-      .map((link) => link.textContent.trim());
+    const nav = screen.getByRole("navigation", { name: "Основна навігація" });
+    expect(
+      within(nav).getByRole("link", { name: "Головна" }),
+    ).toBeInTheDocument();
+    expect(
+      within(nav).getByRole("link", { name: "Мої сети" }),
+    ).toBeInTheDocument();
+    expect(
+      within(nav).getByRole("link", { name: /Профіль/i }),
+    ).toBeInTheDocument();
+    expect(
+      within(nav).getByRole("link", { name: "Налаштування" }),
+    ).toBeInTheDocument();
+    expect(
+      within(nav).queryByRole("link", { name: "Скарги" }),
+    ).not.toBeInTheDocument();
 
-    expect(linksText).toContain("Головна");
-    expect(linksText).toContain("Мої сети");
-    expect(linksText).toContain("Профіль");
-    expect(linksText).toContain("Налаштування");
-    expect(linksText).not.toContain("Скарги");
-
-    const avatarImg = screen.getByAltText("Avatar");
-    expect(avatarImg).toHaveAttribute("src", mockUser.avatarUrl);
+    expect(screen.getByAltText("Avatar")).toHaveAttribute(
+      "src",
+      mockUser.avatarUrl,
+    );
   });
 
-  it("should fall back to default profile icon if avatarUrl is missing", () => {
-    const userWithoutAvatar = { roles: ["User"], username: "Anastasiia" };
+  it("falls back to default profile avatar if avatarUrl is missing", () => {
+    renderHeader({ currentUser: { roles: ["User"], username: "Anastasiia" } });
 
-    const { container } = renderHeader({ currentUser: userWithoutAvatar });
-
-    const fallbackAvatar = container.querySelector("nav img");
-    expect(fallbackAvatar).not.toBeNull();
+    const nav = screen.getByRole("navigation", { name: "Основна навігація" });
+    expect(within(nav).getByRole("img")).toBeInTheDocument();
   });
 
   it("has no accessibility violations", async () => {

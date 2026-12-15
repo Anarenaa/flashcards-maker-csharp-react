@@ -1,15 +1,13 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import FlashcardsGrid from "../../../../features/sets/details/FlashcardsGrid";
-import styles from "../../../../features/sets/details/FlashcardsGrid.module.scss";
 
-// Mock child components for isolation
 vi.mock("../../../../features/sets/details/FlashcardTile", () => ({
-  default: ({ card }) => <div data-testid="card-tile">{card.term}</div>,
+  default: ({ card }) => <article>{card.term}</article>,
 }));
 
 vi.mock("../../../../components/ui/Loader", () => ({
-  default: ({ loadingText }) => <div data-testid="loader">{loadingText}</div>,
+  default: ({ loadingText }) => <div role="status">{loadingText}</div>,
 }));
 
 const renderWithProviders = (ui) => {
@@ -21,8 +19,8 @@ const renderWithProviders = (ui) => {
   );
 };
 
-it("should show loader when loading and flashcardsCount > 0", () => {
-  const { container } = renderWithProviders(
+it("shows loader when loading and flashcardsCount > 0", () => {
+  renderWithProviders(
     <FlashcardsGrid
       isLoading={true}
       flashcardsCount={5}
@@ -30,14 +28,11 @@ it("should show loader when loading and flashcardsCount > 0", () => {
     />,
   );
 
-  expect(container.querySelector('[data-testid="loader"]')).not.toBeNull();
-  expect(container.querySelector('[data-testid="loader"]').textContent).toBe(
-    "Custom loading...",
-  );
+  expect(screen.getByRole("status")).toHaveTextContent("Custom loading...");
 });
 
-it("should show empty state message when cards list is empty", () => {
-  const { container } = renderWithProviders(
+it("shows empty state message when cards list is empty", () => {
+  renderWithProviders(
     <FlashcardsGrid
       isLoading={false}
       flashcardsCount={0}
@@ -46,22 +41,21 @@ it("should show empty state message when cards list is empty", () => {
     />,
   );
 
-  expect(container.querySelector(`.${styles.emptyState}`)).not.toBeNull();
-  expect(container.querySelector("p").textContent).toBe("Немає карток");
+  expect(screen.getByText("Немає карток")).toBeInTheDocument();
 });
 
-it("should render list of cards when data is present", () => {
+it("renders list of cards when data is present", () => {
   const mockCards = [
     { id: 1, term: "Apple", definition: "Яблуко" },
     { id: 2, term: "Car", definition: "Машина" },
   ];
 
-  const { container } = renderWithProviders(
+  renderWithProviders(
     <FlashcardsGrid isLoading={false} flashcardsCount={2} cards={mockCards} />,
   );
 
-  const tiles = container.querySelectorAll('[data-testid="card-tile"]');
-  expect(tiles.length).toBe(2);
-  expect(tiles[0].textContent).toBe("Apple");
-  expect(tiles[1].textContent).toBe("Car");
+  const tiles = screen.getAllByRole("article");
+  expect(tiles).toHaveLength(2);
+  expect(tiles[0]).toHaveTextContent("Apple");
+  expect(tiles[1]).toHaveTextContent("Car");
 });

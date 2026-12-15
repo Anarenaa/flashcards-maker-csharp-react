@@ -1,107 +1,87 @@
-import { render, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import PageSizeSelector from "../../../../features/sets/details/PageSizeSelector";
-import styles from "../../../../features/sets/details/PageSizeSelector.module.scss";
 
-it("should render select options, desktop buttons, and pagination counter correctly", () => {
-  const pagination = {
-    pageSize: 10,
-    startItem: 1,
-    endItem: 10,
-    totalItems: 50,
-  };
-  const options = [10, 20, "all"];
+const basePagination = {
+  pageSize: 10,
+  startItem: 1,
+  endItem: 10,
+  totalItems: 50,
+};
 
-  const { container } = render(
+it("renders select options, desktop buttons, and pagination counter", () => {
+  render(
     <PageSizeSelector
-      pagination={pagination}
-      options={options}
-      onChange={() => {}}
+      pagination={basePagination}
+      options={[10, 20, "all"]}
+      onChange={vi.fn()}
     />,
   );
 
-  // Check mobile select
-  const select = container.querySelector("select");
-  expect(select.value).toBe("10");
-
-  // Check desktop buttons (button with number 10 should be active)
-  const buttons = container.querySelectorAll(`.${styles.option}`);
-  expect(buttons.length).toBe(3);
-  expect(buttons[0].classList.contains(styles.active)).toBe(true);
-  expect(buttons[1].classList.contains(styles.active)).toBe(false);
-
-  // Check pagination counter
-  const counter = container.querySelector(`.${styles.counter}`);
-  expect(counter.textContent).toBe("1–10 з 50");
+  expect(
+    screen.getByRole("combobox", { name: "Кількість карток на сторінці" }),
+  ).toHaveValue("10");
+  expect(screen.getByRole("button", { name: "10" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "20" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Усі" })).toBeInTheDocument();
+  expect(screen.getByText("1–10 з 50")).toBeInTheDocument();
 });
 
-it("should call onChange with parsed number when selecting an option from mobile select", () => {
+it("calls onChange with parsed number when selecting from mobile select", async () => {
+  const user = userEvent.setup();
   const handleChange = vi.fn();
-  const pagination = {
-    pageSize: 10,
-    startItem: 1,
-    endItem: 10,
-    totalItems: 50,
-  };
-  const options = [10, 20];
 
-  const { container } = render(
+  render(
     <PageSizeSelector
-      pagination={pagination}
-      options={options}
+      pagination={basePagination}
+      options={[10, 20]}
       onChange={handleChange}
     />,
   );
 
-  const select = container.querySelector("select");
-  fireEvent.change(select, { target: { value: "20" } });
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Кількість карток на сторінці" }),
+    "20",
+  );
 
   expect(handleChange).toHaveBeenCalledWith(20);
 });
 
-it("should call onChange with 'all' when 'all' option is selected", () => {
+it("calls onChange with 'all' when 'all' option is selected", async () => {
+  const user = userEvent.setup();
   const handleChange = vi.fn();
-  const pagination = {
-    pageSize: 10,
-    startItem: 1,
-    endItem: 10,
-    totalItems: 50,
-  };
-  const options = [10, "all"];
 
-  const { container } = render(
+  render(
     <PageSizeSelector
-      pagination={pagination}
-      options={options}
+      pagination={basePagination}
+      options={[10, "all"]}
       onChange={handleChange}
     />,
   );
 
-  const select = container.querySelector("select");
-  fireEvent.change(select, { target: { value: "all" } });
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Кількість карток на сторінці" }),
+    "all",
+  );
 
   expect(handleChange).toHaveBeenCalledWith("all");
 });
 
-it("should call onChange with option value when clicking desktop button", () => {
+it("calls onChange when clicking an inactive desktop button and ignores active one", async () => {
+  const user = userEvent.setup();
   const handleChange = vi.fn();
-  const pagination = {
-    pageSize: 10,
-    startItem: 1,
-    endItem: 10,
-    totalItems: 50,
-  };
-  const options = [10, 20];
 
-  const { container } = render(
+  render(
     <PageSizeSelector
-      pagination={pagination}
-      options={options}
+      pagination={basePagination}
+      options={[10, 20]}
       onChange={handleChange}
     />,
   );
 
-  const buttons = container.querySelectorAll(`.${styles.option}`);
-  fireEvent.click(buttons[1]); // Click on the "20" option
+  await user.click(screen.getByRole("button", { name: "10" }));
+  expect(handleChange).not.toHaveBeenCalled();
 
+  await user.click(screen.getByRole("button", { name: "20" }));
   expect(handleChange).toHaveBeenCalledWith(20);
 });

@@ -27,7 +27,7 @@ function FlashcardTile({ card, setId, isMine, isLanguageType, onDelete }) {
         )}
         <div className={styles.tile}>
           <div className={styles.termRow}>
-            <h3>{card.term}</h3>
+            <h2>{card.term}</h2>
             <PronounceButton word={card.term} lang={card.fromLang} />
             {isLanguageType && (
               <button

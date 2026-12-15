@@ -109,7 +109,7 @@ export default function SetForm({
                 error={errors.prompt?.message}
               />
 
-              <SetAiControls register={register} setValue={setValue} />
+              <SetAiControls setValue={setValue} />
 
               <Button
                 type="submit"

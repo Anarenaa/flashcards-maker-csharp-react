@@ -1,10 +1,10 @@
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { render, waitFor, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { BrowserRouter } from "react-router";
 import { http, HttpResponse } from "msw";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { server } from "../../../setupTests";
 import SetCard from "../../../features/sets/SetCard";
-import styles from "../../../features/sets/SetCard.module.scss";
 
 const renderWithProviders = (ui) => {
   const queryClient = new QueryClient({
@@ -17,15 +17,14 @@ const renderWithProviders = (ui) => {
   );
 };
 
-// SetCard isolation
 vi.mock("../../../components/ui/ActionsDropdown", () => ({
   default: ({ onEdit, onDelete }) => (
-    <div data-testid="actions-dropdown">
-      <button data-testid="edit-btn" onClick={onEdit}>
-        Edit
+    <div>
+      <button type="button" onClick={onEdit}>
+        Редагувати
       </button>
-      <button data-testid="delete-btn" onClick={onDelete}>
-        Delete
+      <button type="button" onClick={onDelete}>
+        Видалити
       </button>
     </div>
   ),
@@ -33,17 +32,17 @@ vi.mock("../../../components/ui/ActionsDropdown", () => ({
 
 vi.mock("../../../features/sets/forms/SetForm", () => ({
   default: ({ isOpen }) =>
-    isOpen ? <div data-testid="edit-modal">Edit Form Modal</div> : null,
+    isOpen ? <div role="dialog">Edit Form Modal</div> : null,
 }));
 
 vi.mock("../../../components/ui/ConfirmModal", () => ({
   default: ({ onConfirm, onCancel }) => (
-    <div data-testid="confirm-modal">
-      <button data-testid="confirm-delete-btn" onClick={onConfirm}>
-        Confirm
+    <div role="dialog">
+      <button type="button" onClick={onConfirm}>
+        Так
       </button>
-      <button data-testid="cancel-delete-btn" onClick={onCancel}>
-        Cancel
+      <button type="button" onClick={onCancel}>
+        Ні
       </button>
     </div>
   ),
@@ -71,110 +70,74 @@ const mockPublicSet = {
   createdAt: "2026-08-02T10:00:00Z",
 };
 
-it("should render mine set correctly with privacy status, actions dropdown, progress, and correct baseLink", () => {
-  const { container } = renderWithProviders(
-    <SetCard set={mockMineSet} isMine={true} />,
-  );
+it("renders user's own set with privacy status, actions, progress, and link", () => {
+  renderWithProviders(<SetCard set={mockMineSet} isMine={true} />);
 
-  expect(container.querySelector(`.${styles.title}`).textContent).toContain(
-    "Мій тестовий сет",
-  );
-  expect(container.querySelector(`.${styles.description}`).textContent).toBe(
-    "Опис мого сету",
-  );
+  expect(screen.getByText("Мій тестовий сет")).toBeInTheDocument();
+  expect(screen.getByText("Опис мого сету")).toBeInTheDocument();
+  expect(screen.getByText(/Публічний/i)).toBeInTheDocument();
+  expect(screen.getByText("50%")).toBeInTheDocument();
   expect(
-    container.querySelector(`.${styles.privacyStatus}`).textContent,
-  ).toContain("Публічний");
-  expect(container.textContent).toContain("50%");
-  expect(container.querySelector(`.${styles.progressFill}`).style.width).toBe(
-    "50%",
+    screen.getByRole("button", { name: "Редагувати" }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("link")).toHaveAttribute(
+    "href",
+    "/my-sets/1?page=1&pageSize=10",
   );
-
-  expect(
-    container.querySelector('[data-testid="actions-dropdown"]'),
-  ).not.toBeNull();
-
-  const link = container.querySelector(`a.${styles.card}`);
-  expect(link.getAttribute("href")).toBe("/my-sets/1?page=1&pageSize=10");
 });
 
-it("should render public set of another user with author info, progress, instead of actions", () => {
-  const { container } = renderWithProviders(
-    <SetCard set={mockPublicSet} isMine={false} />,
-  );
+it("renders another user's public set with author info instead of actions", () => {
+  renderWithProviders(<SetCard set={mockPublicSet} isMine={false} />);
 
-  expect(container.querySelector(`.${styles.title}`).textContent).toContain(
-    "Чужий публічний сет",
-  );
+  expect(screen.getByText("Чужий публічний сет")).toBeInTheDocument();
+  expect(screen.getByText("ivan")).toBeInTheDocument();
+  expect(screen.getByText("20%")).toBeInTheDocument();
   expect(
-    container.querySelector(`.${styles.authorName}`).textContent,
-  ).toContain("ivan");
-  expect(container.textContent).toContain("20%");
-  expect(container.querySelector(`.${styles.progressFill}`).style.width).toBe(
-    "20%",
-  );
-
+    screen.queryByRole("button", { name: "Редагувати" }),
+  ).not.toBeInTheDocument();
   expect(
-    container.querySelector('[data-testid="actions-dropdown"]'),
-  ).toBeNull();
-
-  const link = container.querySelector(`a.${styles.card}`);
-  expect(link.getAttribute("href")).toBe("/sets/2?page=1&pageSize=10");
+    screen.getByRole("link", { name: /Чужий публічний сет/i }),
+  ).toHaveAttribute("href", "/sets/2?page=1&pageSize=10");
 });
 
-it("should render sparkle icon when set is generated", () => {
-  const generatedSet = {
-    ...mockMineSet,
-    isGenerated: true,
-  };
-
-  const { container } = renderWithProviders(
-    <SetCard set={generatedSet} isMine={true} />,
+it("renders sparkle indicator when set is AI-generated", () => {
+  renderWithProviders(
+    <SetCard set={{ ...mockMineSet, isGenerated: true }} isMine={true} />,
   );
 
-  const titleElement = container.querySelector(`.${styles.title}`);
-  expect(titleElement.textContent).toContain("✨");
+  expect(screen.getByText(/✨/)).toBeInTheDocument();
 });
 
-it("should open edit modal when clicking edit in actions dropdown", () => {
-  const { container } = renderWithProviders(
-    <SetCard set={mockMineSet} isMine={true} />,
-  );
+it("opens edit modal when clicking edit action", async () => {
+  const user = userEvent.setup();
+  renderWithProviders(<SetCard set={mockMineSet} isMine={true} />);
 
-  expect(container.querySelector('[data-testid="edit-modal"]')).toBeNull();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-  const editBtn = container.querySelector('[data-testid="edit-btn"]');
-  fireEvent.click(editBtn);
+  await user.click(screen.getByRole("button", { name: "Редагувати" }));
 
-  expect(container.querySelector('[data-testid="edit-modal"]')).not.toBeNull();
+  expect(screen.getByRole("dialog")).toHaveTextContent("Edit Form Modal");
 });
 
-it("should open confirmation modal and successfully delete set on confirmation", async () => {
+it("opens confirmation modal and deletes set on confirmation", async () => {
+  const user = userEvent.setup();
+  let deleted = false;
   server.use(
     http.delete("*/api/my-sets/1", () => {
+      deleted = true;
       return new HttpResponse(null, { status: 204 });
     }),
   );
 
-  const { container } = renderWithProviders(
-    <SetCard set={mockMineSet} isMine={true} />,
-  );
+  renderWithProviders(<SetCard set={mockMineSet} isMine={true} />);
 
-  expect(container.querySelector('[data-testid="confirm-modal"]')).toBeNull();
+  await user.click(screen.getByRole("button", { name: "Видалити" }));
+  expect(screen.getByRole("dialog")).toBeInTheDocument();
 
-  const deleteBtn = container.querySelector('[data-testid="delete-btn"]');
-  fireEvent.click(deleteBtn);
-
-  expect(
-    container.querySelector('[data-testid="confirm-modal"]'),
-  ).not.toBeNull();
-
-  const confirmBtn = container.querySelector(
-    '[data-testid="confirm-delete-btn"]',
-  );
-  fireEvent.click(confirmBtn);
+  await user.click(screen.getByRole("button", { name: "Так" }));
 
   await waitFor(() => {
-    expect(container.querySelector('[data-testid="confirm-modal"]')).toBeNull();
+    expect(deleted).toBe(true);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

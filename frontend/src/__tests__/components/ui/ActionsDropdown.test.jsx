@@ -1,57 +1,68 @@
-import { render, fireEvent, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import ActionsDropdown from "../../../components/ui/ActionsDropdown";
 
-it("should render trigger button and keep menu closed initially", () => {
-  render(<ActionsDropdown onEdit={() => {}} onDelete={() => {}} />);
+it("renders trigger button and keeps menu closed initially", () => {
+  render(<ActionsDropdown onEdit={vi.fn()} onDelete={vi.fn()} />);
 
   expect(screen.getByRole("button", { name: "Дії" })).toBeInTheDocument();
   expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 });
 
-it("should toggle menu open and closed when clicking the trigger button", () => {
-  render(<ActionsDropdown onEdit={() => {}} onDelete={() => {}} />);
+it("toggles menu open and closed when clicking trigger button", async () => {
+  const user = userEvent.setup();
+  render(<ActionsDropdown onEdit={vi.fn()} onDelete={vi.fn()} />);
   const triggerBtn = screen.getByRole("button", { name: "Дії" });
 
-  fireEvent.click(triggerBtn);
+  await user.click(triggerBtn);
   expect(screen.getByRole("menu")).toBeInTheDocument();
 
-  fireEvent.click(triggerBtn);
+  await user.click(triggerBtn);
   expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 });
 
-it("should call onEdit and close menu when clicking edit option", () => {
+it("calls onEdit and closes menu when clicking edit option", async () => {
+  const user = userEvent.setup();
   const handleEdit = vi.fn();
-  render(<ActionsDropdown onEdit={handleEdit} onDelete={() => {}} />);
+  render(<ActionsDropdown onEdit={handleEdit} onDelete={vi.fn()} />);
 
-  fireEvent.click(screen.getByRole("button", { name: "Дії" }));
-  fireEvent.click(screen.getByRole("menuitem", { name: /Редагувати/i }));
+  await user.click(screen.getByRole("button", { name: "Дії" }));
+  await user.click(screen.getByRole("menuitem", { name: /Редагувати/i }));
 
   expect(handleEdit).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 });
 
-it("should call onDelete and close menu when clicking delete option", () => {
+it("calls onDelete and closes menu when clicking delete option", async () => {
+  const user = userEvent.setup();
   const handleDelete = vi.fn();
-  render(<ActionsDropdown onEdit={() => {}} onDelete={handleDelete} />);
+  render(<ActionsDropdown onEdit={vi.fn()} onDelete={handleDelete} />);
 
-  fireEvent.click(screen.getByRole("button", { name: "Дії" }));
-  fireEvent.click(screen.getByRole("menuitem", { name: /Видалити/i }));
+  await user.click(screen.getByRole("button", { name: "Дії" }));
+  await user.click(screen.getByRole("menuitem", { name: /Видалити/i }));
 
   expect(handleDelete).toHaveBeenCalledTimes(1);
   expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 });
 
-it("should close menu when clicking outside of component", () => {
+it("closes menu when clicking outside or pressing Escape", async () => {
+  const user = userEvent.setup();
   render(
     <div>
-      <div data-testid="outside">Outside</div>
-      <ActionsDropdown onEdit={() => {}} onDelete={() => {}} />
+      <button type="button">Outside</button>
+      <ActionsDropdown onEdit={vi.fn()} onDelete={vi.fn()} />
     </div>,
   );
 
-  fireEvent.click(screen.getByRole("button", { name: "Дії" }));
+  await user.click(screen.getByRole("button", { name: "Дії" }));
   expect(screen.getByRole("menu")).toBeInTheDocument();
 
-  fireEvent.mouseDown(screen.getByTestId("outside"));
+  await user.click(screen.getByRole("button", { name: "Outside" }));
+  expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+  await user.click(screen.getByRole("button", { name: "Дії" }));
+  expect(screen.getByRole("menu")).toBeInTheDocument();
+
+  await user.keyboard("{Escape}");
   expect(screen.queryByRole("menu")).not.toBeInTheDocument();
 });

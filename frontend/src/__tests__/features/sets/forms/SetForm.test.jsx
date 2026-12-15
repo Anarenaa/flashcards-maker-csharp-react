@@ -1,10 +1,11 @@
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { render, waitFor, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { BrowserRouter } from "react-router";
 import { http, HttpResponse } from "msw";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { server } from "../../../../setupTests";
+import { expectNoAxeViolations } from "../../../axe";
 import SetForm from "../../../../features/sets/forms/SetForm";
-import styles from "../../../../features/sets/forms/SetForm.module.scss";
 
 const renderWithProviders = (ui) => {
   const queryClient = new QueryClient({
@@ -16,6 +17,7 @@ const renderWithProviders = (ui) => {
     </QueryClientProvider>,
   );
 };
+
 vi.mock("../../../../hooks/useSetTypes", () => ({
   useSetTypes: () => [
     { id: 0, name: "Мовні сети" },
@@ -24,74 +26,45 @@ vi.mock("../../../../hooks/useSetTypes", () => ({
 }));
 
 describe("SetForm - Normal Mode & Language Selects", () => {
-  it("should render default fields and default language values correctly", () => {
-    const { container } = renderWithProviders(
-      <SetForm isOpen={true} onClose={() => {}} />,
-    );
+  it("renders default fields and default language values", () => {
+    renderWithProviders(<SetForm isOpen={true} onClose={vi.fn()} />);
 
-    expect(container.querySelector('input[id="set-name-input"]').value).toBe(
-      "",
-    );
-    expect(
-      container.querySelector('textarea[id="set-description-input"]').value,
-    ).toBe("");
-
-    const toLangSelect = container.querySelector('select[id="to-lang-select"]');
-    const fromLangSelect = container.querySelector(
-      'select[id="from-lang-select"]',
-    );
-
-    expect(toLangSelect).not.toBeNull();
-    expect(toLangSelect.value).toBe("uk");
-
-    if (fromLangSelect) {
-      expect(fromLangSelect.value).toBe("en");
-    }
+    expect(screen.getByLabelText(/Назва сету/i)).toHaveValue("");
+    expect(screen.getByLabelText(/Опис сету/i)).toHaveValue("");
+    expect(screen.getByLabelText(/Мова сету/i)).toHaveValue("uk");
   });
 
-  it("should toggle term language select visibility and format languages correctly based on set type", async () => {
-    const { container } = renderWithProviders(
-      <SetForm isOpen={true} onClose={() => {}} />,
-    );
-    const typeSelect = container.querySelector('select[id="set-type-select"]');
+  it("toggles term language select visibility based on set type", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SetForm isOpen={true} onClose={vi.fn()} />);
+    const typeSelect = screen.getByLabelText(/Що вивчаємо/i);
 
-    fireEvent.change(typeSelect, { target: { value: "0" } });
-    expect(
-      container.querySelector('select[id="from-lang-select"]'),
-    ).not.toBeNull();
+    await user.selectOptions(typeSelect, "0");
+    expect(screen.getByLabelText(/Мова термінів/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Мова означень/i)).toBeInTheDocument();
 
-    fireEvent.change(typeSelect, { target: { value: "1" } });
-    expect(container.querySelector('select[id="from-lang-select"]')).toBeNull();
+    await user.selectOptions(typeSelect, "1");
+    expect(screen.queryByLabelText(/Мова термінів/i)).not.toBeInTheDocument();
+    expect(screen.getByLabelText(/Мова сету/i)).toBeInTheDocument();
   });
 
-  it("should show validation errors when submitting invalid data", async () => {
-    const { container } = renderWithProviders(
-      <SetForm isOpen={true} onClose={() => {}} />,
-    );
-    const submitButton = container.querySelector('button[type="submit"]');
+  it("marks name field invalid with accessible description on empty submit", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SetForm isOpen={true} onClose={vi.fn()} />);
 
-    fireEvent.click(submitButton);
+    await user.click(screen.getByRole("button", { name: "Зберегти" }));
 
+    const nameInput = screen.getByLabelText(/Назва сету/i);
     await waitFor(() => {
-      const errorMsg = container.querySelector(".text-danger");
-      expect(errorMsg).not.toBeNull();
-      expect(errorMsg.textContent).toContain("Введіть назву сету");
+      expect(nameInput).toBeInvalid();
+      expect(nameInput).toHaveAccessibleDescription("Введіть назву сету");
     });
   });
 
-  it("should successfully fill all fields and send correct payload", async () => {
+  it("fills all fields and sends correct payload on submit", async () => {
+    const user = userEvent.setup();
     const mockOnClose = vi.fn();
-    const { container } = renderWithProviders(
-      <SetForm isOpen={true} onClose={mockOnClose} />,
-    );
-
-    const typeSelect = container.querySelector('select[id="set-type-select"]');
-    const nameInput = container.querySelector('input[id="set-name-input"]');
-    const toLangSelect = container.querySelector('select[id="to-lang-select"]');
-    const publicCheckbox = container.querySelector(
-      'input[id="is-public-checkbox-input"]',
-    );
-    const submitButton = container.querySelector('button[type="submit"]');
+    renderWithProviders(<SetForm isOpen={true} onClose={mockOnClose} />);
 
     let sentPayload = null;
     server.use(
@@ -101,16 +74,14 @@ describe("SetForm - Normal Mode & Language Selects", () => {
       }),
     );
 
-    const firstTypeId = typeSelect.options[0].value;
-    fireEvent.change(typeSelect, { target: { value: firstTypeId } });
-
-    fireEvent.change(nameInput, {
-      target: { value: "Тестовий сет для перевірки" },
-    });
-    fireEvent.change(toLangSelect, { target: { value: "uk" } });
-    fireEvent.click(publicCheckbox);
-
-    fireEvent.click(submitButton);
+    await user.selectOptions(screen.getByLabelText(/Що вивчаємо/i), "1");
+    await user.type(
+      screen.getByLabelText(/Назва сету/i),
+      "Тестовий сет для перевірки",
+    );
+    await user.selectOptions(screen.getByLabelText(/Мова сету/i), "uk");
+    await user.click(screen.getByRole("switch", { name: "Публічний" }));
+    await user.click(screen.getByRole("button", { name: "Зберегти" }));
 
     await waitFor(() => {
       expect(mockOnClose).toHaveBeenCalled();
@@ -121,39 +92,35 @@ describe("SetForm - Normal Mode & Language Selects", () => {
       });
     });
   });
+
+  it("has no accessibility violations", async () => {
+    const { container } = renderWithProviders(
+      <SetForm isOpen={true} onClose={vi.fn()} />,
+    );
+
+    await expectNoAxeViolations(container);
+  });
 });
 
 describe("SetForm - AI Generation Mode", () => {
-  it("should display AI fields (prompt, file, cardsCount) when AI mode is enabled", () => {
-    const { container } = renderWithProviders(
-      <SetForm isOpen={true} onClose={() => {}} />,
-    );
+  it("displays AI prompt and generate button when AI mode is enabled", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SetForm isOpen={true} onClose={vi.fn()} />);
 
-    const aiToggle = container.querySelector('input[id="ai-checkbox-input"]');
-    fireEvent.click(aiToggle);
+    await user.click(screen.getByRole("switch", { name: "ШІ" }));
 
+    expect(screen.getByLabelText(/Промт для генерації/i)).toBeInTheDocument();
     expect(
-      container.querySelector('textarea[id="set-promt-input"]'),
-    ).not.toBeNull();
-    expect(
-      container.querySelector(`button.${styles.generateButton}`).textContent,
-    ).toContain("Згенерувати");
+      screen.getByRole("button", { name: "Згенерувати" }),
+    ).toBeInTheDocument();
   });
 
-  it("should handle AI generation, show loader, populate form with generated data, and reset AI state properly", async () => {
-    const { container } = renderWithProviders(
-      <SetForm isOpen={true} onClose={() => {}} />,
-    );
+  it("generates cards, populates form with generated data, and exits AI mode", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SetForm isOpen={true} onClose={vi.fn()} />);
 
-    const aiToggle = container.querySelector('input[id="ai-checkbox-input"]');
-    fireEvent.click(aiToggle);
-
-    const promptInput = container.querySelector(
-      'textarea[id="set-promt-input"]',
-    );
-    const generateButton = container.querySelector(
-      `button.${styles.generateButton}`,
-    );
+    const aiToggle = screen.getByRole("switch", { name: "ШІ" });
+    await user.click(aiToggle);
 
     server.use(
       http.post("*/api/my-sets/generate", () => {
@@ -171,42 +138,26 @@ describe("SetForm - AI Generation Mode", () => {
       }),
     );
 
-    fireEvent.change(promptInput, {
-      target: { value: "Зроби словник IT термінів" },
-    });
-    fireEvent.click(generateButton);
+    await user.type(
+      screen.getByLabelText(/Промт для генерації/i),
+      "Зроби словник IT термінів",
+    );
+    await user.click(screen.getByRole("button", { name: "Згенерувати" }));
 
     await waitFor(() => {
-      expect(
-        container.querySelector(`.${styles.generatedCards}`),
-      ).not.toBeNull();
-
-      const nameInputAfter = container.querySelector(
-        'input[id="set-name-input"]',
+      expect(screen.getByText("Test")).toBeInTheDocument();
+      expect(screen.getByLabelText(/Назва сету/i)).toHaveValue(
+        "AI Generated Set",
       );
-      expect(nameInputAfter.value).toBe("AI Generated Set");
-      expect(aiToggle.checked).toBe(false);
+      expect(aiToggle).not.toBeChecked();
     });
   });
-  it("should handle optional AI fields (file and cardsCount) via checkboxes correctly", async () => {
-    const { container } = renderWithProviders(
-      <SetForm isOpen={true} onClose={() => {}} />,
-    );
 
-    const aiToggle = container.querySelector('input[id="ai-checkbox-input"]');
-    fireEvent.click(aiToggle);
+  it("sends cardsCount when limit checkbox is enabled", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SetForm isOpen={true} onClose={vi.fn()} />);
 
-    const promptInput = container.querySelector(
-      'textarea[id="set-promt-input"]',
-    );
-    const generateButton = container.querySelector(
-      `button.${styles.generateButton}`,
-    );
-
-    const checkboxes = container.querySelectorAll(
-      `.${styles.aiControls} input[type="checkbox"]`,
-    );
-    const limitCheckbox = checkboxes[1];
+    await user.click(screen.getByRole("switch", { name: "ШІ" }));
 
     let sentAiPayload = null;
     server.use(
@@ -232,13 +183,14 @@ describe("SetForm - AI Generation Mode", () => {
       }),
     );
 
-    fireEvent.change(promptInput, {
-      target: { value: "Промт для генерації з опціями" },
-    });
-
-    fireEvent.click(limitCheckbox);
-
-    fireEvent.click(generateButton);
+    await user.type(
+      screen.getByLabelText(/Промт для генерації/i),
+      "Промт для генерації з опціями",
+    );
+    await user.click(
+      screen.getByRole("checkbox", { name: "Обмежити кількість карток" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Згенерувати" }));
 
     await waitFor(() => {
       expect(sentAiPayload).not.toBeNull();
@@ -247,25 +199,12 @@ describe("SetForm - AI Generation Mode", () => {
       expect(sentAiPayload.cardsCount).toBe("10");
     });
   });
-  it("should handle file upload when file checkbox is active and cardsCount is null", async () => {
-    const { container } = renderWithProviders(
-      <SetForm isOpen={true} onClose={() => {}} />,
-    );
 
-    const aiToggle = container.querySelector('input[id="ai-checkbox-input"]');
-    fireEvent.click(aiToggle);
+  it("uploads file when file checkbox is active and omits cardsCount", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<SetForm isOpen={true} onClose={vi.fn()} />);
 
-    const promptInput = container.querySelector(
-      'textarea[id="set-promt-input"]',
-    );
-    const generateButton = container.querySelector(
-      `button.${styles.generateButton}`,
-    );
-
-    const checkboxes = container.querySelectorAll(
-      `.${styles.aiControls} input[type="checkbox"]`,
-    );
-    const fileCheckbox = checkboxes[0];
+    await user.click(screen.getByRole("switch", { name: "ШІ" }));
 
     let sentBodyText = null;
     server.use(
@@ -286,18 +225,21 @@ describe("SetForm - AI Generation Mode", () => {
       }),
     );
 
-    fireEvent.change(promptInput, { target: { value: "Згенеруй з файлу" } });
+    await user.type(
+      screen.getByLabelText(/Промт для генерації/i),
+      "Згенеруй з файлу",
+    );
+    await user.click(
+      screen.getByRole("checkbox", { name: "Додати файл для генерації" }),
+    );
 
-    fireEvent.click(fileCheckbox);
-
-    const fileInput = container.querySelector('input[type="file"]');
+    const fileInput = screen.getByLabelText(/Файл не вибрано/i);
     const fakeFile = new File(["dummy content"], "test-notes.txt", {
       type: "text/plain",
     });
 
-    fireEvent.change(fileInput, { target: { files: [fakeFile] } });
-
-    fireEvent.click(generateButton);
+    await user.upload(fileInput, fakeFile);
+    await user.click(screen.getByRole("button", { name: "Згенерувати" }));
 
     await waitFor(() => {
       expect(sentBodyText).not.toBeNull();
@@ -311,7 +253,8 @@ describe("SetForm - AI Generation Mode", () => {
 });
 
 describe("SetForm - Edit Mode (Full Update)", () => {
-  it("should prepopulate fields and send updated payload with all changed properties", async () => {
+  it("prepopulates fields and sends updated payload via PUT", async () => {
+    const user = userEvent.setup();
     const mockInitialSet = {
       id: 5,
       name: "Old Name",
@@ -323,7 +266,7 @@ describe("SetForm - Edit Mode (Full Update)", () => {
     };
 
     const mockOnClose = vi.fn();
-    const { container } = renderWithProviders(
+    renderWithProviders(
       <SetForm
         isOpen={true}
         onClose={mockOnClose}
@@ -331,23 +274,9 @@ describe("SetForm - Edit Mode (Full Update)", () => {
       />,
     );
 
-    // AI toggle is not present in edit mode
-    const aiToggle = container.querySelector('input[id="ai-checkbox-input"]');
-    expect(aiToggle).toBeNull();
-
-    const nameInput = container.querySelector('input[id="set-name-input"]');
-    const descInput = container.querySelector(
-      'textarea[id="set-description-input"]',
-    );
-    const typeSelect = container.querySelector('select[id="set-type-select"]');
-    const toLangSelect = container.querySelector('select[id="to-lang-select"]');
-    const fromLangSelect = container.querySelector(
-      'select[id="from-lang-select"]',
-    );
-    const publicCheckbox = container.querySelector(
-      'input[id="is-public-checkbox-input"]',
-    );
-    const submitButton = container.querySelector('button[type="submit"]');
+    expect(
+      screen.queryByRole("switch", { name: "ШІ" }),
+    ).not.toBeInTheDocument();
 
     let sentPayload = null;
     server.use(
@@ -357,21 +286,18 @@ describe("SetForm - Edit Mode (Full Update)", () => {
       }),
     );
 
-    // Modify all form fields/props
-    fireEvent.change(nameInput, { target: { value: "Fully Updated Name" } });
-    fireEvent.change(descInput, {
-      target: { value: "Fully Updated Description" },
-    });
-    fireEvent.change(typeSelect, { target: { value: "0" } });
-    fireEvent.change(toLangSelect, { target: { value: "en" } });
+    const nameInput = screen.getByLabelText(/Назва сету/i);
+    const descInput = screen.getByLabelText(/Опис сету/i);
 
-    if (fromLangSelect) {
-      fireEvent.change(fromLangSelect, { target: { value: "uk" } });
-    }
-
-    fireEvent.click(publicCheckbox); // toggle to true
-
-    fireEvent.click(submitButton);
+    await user.clear(nameInput);
+    await user.type(nameInput, "Fully Updated Name");
+    await user.clear(descInput);
+    await user.type(descInput, "Fully Updated Description");
+    await user.selectOptions(screen.getByLabelText(/Що вивчаємо/i), "0");
+    await user.selectOptions(screen.getByLabelText(/Мова означень/i), "en");
+    await user.selectOptions(screen.getByLabelText(/Мова термінів/i), "uk");
+    await user.click(screen.getByRole("switch", { name: "Публічний" }));
+    await user.click(screen.getByRole("button", { name: "Зберегти" }));
 
     await waitFor(() => {
       expect(mockOnClose).toHaveBeenCalled();

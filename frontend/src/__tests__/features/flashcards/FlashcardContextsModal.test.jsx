@@ -1,4 +1,5 @@
-import { render, fireEvent, waitFor, screen } from "@testing-library/react";
+import { render, waitFor, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { http, HttpResponse } from "msw";
@@ -24,12 +25,16 @@ const renderWithRouterAndProviders = (
 };
 
 vi.mock("../../../components/ui/PronounceButton", () => ({
-  default: () => <button data-testid="pronounce-btn">Pronounce</button>,
+  default: () => (
+    <button type="button" aria-label="Прослухати вимову">
+      Pronounce
+    </button>
+  ),
 }));
 
 const mockCard = { id: 5, term: "Apple", fromLang: "en" };
 
-it("should auto-generate contexts when list is empty on load", async () => {
+it("auto-generates contexts when list is empty on load", async () => {
   let generateCalled = false;
   server.use(
     http.get("*/api/sets/10/flashcards/5/contexts", () => {
@@ -51,22 +56,21 @@ it("should auto-generate contexts when list is empty on load", async () => {
     }),
   );
 
-  const { container } = renderWithRouterAndProviders(
+  renderWithRouterAndProviders(
     <FlashcardContextsModal
       isOpen={true}
-      onClose={() => {}}
+      onClose={vi.fn()}
       card={mockCard}
       isSetMine={true}
     />,
   );
 
-  await waitFor(() => {
-    expect(generateCalled).toBe(true);
-    expect(container.textContent).toContain("I like");
-  });
+  expect(await screen.findByText(/I like/i)).toBeInTheDocument();
+  expect(generateCalled).toBe(true);
 });
 
-it("should render fetched contexts list with translation correctly and allow opening add form", async () => {
+it("renders fetched contexts with translation and opens add context form", async () => {
+  const user = userEvent.setup();
   server.use(
     http.get("*/api/sets/10/flashcards/5/contexts", () => {
       return HttpResponse.json(
@@ -83,30 +87,27 @@ it("should render fetched contexts list with translation correctly and allow ope
     }),
   );
 
-  const { container } = renderWithRouterAndProviders(
+  renderWithRouterAndProviders(
     <FlashcardContextsModal
       isOpen={true}
-      onClose={() => {}}
+      onClose={vi.fn()}
       card={mockCard}
       isSetMine={true}
     />,
   );
 
-  await waitFor(() => {
-    expect(container.textContent).toContain("Eat an");
-    expect(container.textContent).toContain("З'їж яблуко.");
-    expect(container.querySelector("hr")).not.toBeNull();
-  });
+  expect(await screen.findByText(/Eat an/i)).toBeInTheDocument();
+  expect(screen.getByText("З'їж яблуко.")).toBeInTheDocument();
+  expect(screen.getByRole("separator")).toBeInTheDocument();
 
-  const addButton = screen.getByRole("button", { name: "Додати контекст" });
-  fireEvent.click(addButton);
+  await user.click(screen.getByRole("button", { name: "Додати контекст" }));
 
-  await waitFor(() => {
-    expect(container.textContent).toContain("Додати контекст");
-  });
+  expect(
+    await screen.findByRole("heading", { name: "Додати контекст" }),
+  ).toBeInTheDocument();
 });
 
-it("should not render translation block if translation is missing", async () => {
+it("does not render translation separator if translation is missing", async () => {
   server.use(
     http.get("*/api/sets/10/flashcards/5/contexts", () => {
       return HttpResponse.json(
@@ -123,24 +124,23 @@ it("should not render translation block if translation is missing", async () => 
     }),
   );
 
-  const { container } = renderWithRouterAndProviders(
+  renderWithRouterAndProviders(
     <FlashcardContextsModal
       isOpen={true}
-      onClose={() => {}}
+      onClose={vi.fn()}
       card={mockCard}
       isSetMine={true}
     />,
   );
 
-  await waitFor(() => {
-    expect(container.textContent).toContain(
-      "Only sentence without translation.",
-    );
-    expect(container.querySelector("hr")).toBeNull();
-  });
+  expect(
+    await screen.findByText("Only sentence without translation."),
+  ).toBeInTheDocument();
+  expect(screen.queryByRole("separator")).not.toBeInTheDocument();
 });
 
-it("should open edit form when clicking edit button on a context block", async () => {
+it("opens edit form when clicking edit button on a context block", async () => {
+  const user = userEvent.setup();
   server.use(
     http.get("*/api/sets/10/flashcards/5/contexts", () => {
       return HttpResponse.json(
@@ -157,27 +157,24 @@ it("should open edit form when clicking edit button on a context block", async (
     }),
   );
 
-  const { container } = renderWithRouterAndProviders(
+  renderWithRouterAndProviders(
     <FlashcardContextsModal
       isOpen={true}
-      onClose={() => {}}
+      onClose={vi.fn()}
       card={mockCard}
       isSetMine={true}
     />,
   );
 
-  await waitFor(() => {
-    expect(container.querySelector('[aria-label="Редагувати"]')).not.toBeNull();
-  });
+  const editBtn = await screen.findByRole("button", { name: "Редагувати" });
+  await user.click(editBtn);
 
-  fireEvent.click(container.querySelector('[aria-label="Редагувати"]'));
-
-  await waitFor(() => {
-    expect(container.textContent).toContain("Редагувати");
-  });
+  expect(
+    await screen.findByRole("heading", { name: "Редагувати" }),
+  ).toBeInTheDocument();
 });
 
-it("should not render add button and action buttons when isSetMine is false", async () => {
+it("hides add and action buttons when isSetMine is false", async () => {
   server.use(
     http.get("*/api/sets/10/flashcards/5/contexts", () => {
       return HttpResponse.json(
@@ -194,25 +191,30 @@ it("should not render add button and action buttons when isSetMine is false", as
     }),
   );
 
-  const { container } = renderWithRouterAndProviders(
+  renderWithRouterAndProviders(
     <FlashcardContextsModal
       isOpen={true}
-      onClose={() => {}}
+      onClose={vi.fn()}
       card={mockCard}
       isSetMine={false}
     />,
   );
 
-  await waitFor(() => {
-    expect(container.textContent).toContain("Other user context.");
-  });
-
-  expect(screen.queryByRole("button", { name: "Додати контекст" })).toBeNull();
-  expect(container.querySelector('[aria-label="Редагувати"]')).toBeNull();
-  expect(container.querySelector('[aria-label="Видалити"]')).toBeNull();
+  expect(await screen.findByText("Other user context.")).toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Додати контекст" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Редагувати" }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole("button", { name: "Видалити" }),
+  ).not.toBeInTheDocument();
 });
 
-it("should open confirmation modal and delete context successfully", async () => {
+it("opens confirmation modal and deletes context on confirmation", async () => {
+  const user = userEvent.setup();
+  let deleted = false;
   server.use(
     http.get("*/api/sets/10/flashcards/5/contexts", () => {
       return HttpResponse.json(
@@ -228,26 +230,24 @@ it("should open confirmation modal and delete context successfully", async () =>
       );
     }),
     http.delete("*/api/sets/10/flashcards/5/contexts/1", () => {
+      deleted = true;
       return new HttpResponse(null, { status: 204 });
     }),
   );
 
-  const { container } = renderWithRouterAndProviders(
+  renderWithRouterAndProviders(
     <FlashcardContextsModal
       isOpen={true}
-      onClose={() => {}}
+      onClose={vi.fn()}
       card={mockCard}
       isSetMine={true}
     />,
   );
 
-  await waitFor(() => {
-    expect(container.querySelector('[aria-label="Видалити"]')).not.toBeNull();
-  });
-
-  fireEvent.click(container.querySelector('[aria-label="Видалити"]'));
+  await user.click(await screen.findByRole("button", { name: "Видалити" }));
+  await user.click(await screen.findByRole("button", { name: "Так" }));
 
   await waitFor(() => {
-    expect(screen.getByRole("button", { name: "Так" })).toBeInTheDocument();
+    expect(deleted).toBe(true);
   });
 });

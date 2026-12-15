@@ -1,8 +1,10 @@
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { render, waitFor, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { BrowserRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../setupTests";
+import { expectNoAxeViolations } from "../../axe";
 import RegisterPage from "../../../pages/auth/RegisterPage";
 
 const renderRegisterPage = () => {
@@ -18,266 +20,206 @@ const renderRegisterPage = () => {
   );
 };
 
-describe("Form and local validation", () => {
-  let container;
-  let usernameInput;
-  let emailInput;
-  let passwordInput;
-  let confirmPasswordInput;
-  let submitButton;
-
-  beforeEach(() => {
-    const rendered = renderRegisterPage();
-    container = rendered.container;
-
-    usernameInput = container.querySelector('input[name="userName"]');
-    emailInput = container.querySelector('input[name="email"]');
-    passwordInput = container.querySelector('input[name="password"]');
-    confirmPasswordInput = container.querySelector(
-      'input[name="confirmPassword"]',
+async function fillRegisterForm(
+  user,
+  {
+    userName = "ananas",
+    email = "ananas@gmail.com",
+    password = "Password123!",
+    confirmPassword = "Password123!",
+  } = {},
+) {
+  if (userName) await user.type(screen.getByLabelText("Нікнейм"), userName);
+  if (email) await user.type(screen.getByLabelText("Email"), email);
+  if (password) await user.type(screen.getByLabelText("Пароль"), password);
+  if (confirmPassword) {
+    await user.type(
+      screen.getByLabelText("Підтвердження паролю"),
+      confirmPassword,
     );
+  }
+}
 
-    submitButton = container.querySelector('button[type="submit"]');
+describe("RegisterPage - Form and local validation", () => {
+  it("loads with empty inputs and no alerts initially", () => {
+    renderRegisterPage();
+
+    expect(screen.getByLabelText("Нікнейм")).toHaveValue("");
+    expect(screen.getByLabelText("Email")).toHaveValue("");
+    expect(screen.getByLabelText("Пароль")).toHaveValue("");
+    expect(screen.getByLabelText("Підтвердження паролю")).toHaveValue("");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("should load with empty inputs and no error messages initially", () => {
-    const errorInputs = container.querySelectorAll(".text-danger");
+  it("displays errors for all empty fields on submit", async () => {
+    const user = userEvent.setup();
+    renderRegisterPage();
 
-    expect(usernameInput.value).toBe("");
-    expect(emailInput.value).toBe("");
-    expect(passwordInput.value).toBe("");
-    expect(confirmPasswordInput.value).toBe("");
-    expect(errorInputs).toHaveLength(0);
-  });
-
-  it("should allow the user to fill out the form fields successfully", () => {
-    fireEvent.change(usernameInput, { target: { value: "ananas" } });
-    fireEvent.change(emailInput, { target: { value: "ananas@gmail.com" } });
-    fireEvent.change(passwordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, {
-      target: { value: "Password123!" },
-    });
-
-    expect(usernameInput.value).toBe("ananas");
-    expect(emailInput.value).toBe("ananas@gmail.com");
-    expect(passwordInput.value).toBe("Password123!");
-    expect(confirmPasswordInput.value).toBe("Password123!");
-  });
-
-  it("should display errors for all empty fields on submit", async () => {
-    fireEvent.click(submitButton);
+    await user.click(screen.getByRole("button", { name: "Зареєструватися" }));
 
     await waitFor(() => {
-      const errorMessages = container.querySelectorAll(".text-danger");
-      expect(errorMessages.length).toBeGreaterThanOrEqual(4);
-
-      const errorTexts = Array.from(errorMessages).map((el) => el.textContent);
-      expect(errorTexts).toContain("Введіть ім'я користувача");
-      expect(errorTexts).toContain("Введіть email");
-      expect(errorTexts).toContain("Введіть пароль");
-      expect(errorTexts).toContain("Підтвердіть пароль");
-    });
-  });
-
-  it("should display error message when user name contains invalid characters", async () => {
-    fireEvent.change(usernameInput, { target: { value: "ананас" } });
-    fireEvent.change(emailInput, { target: { value: "ananas@gmail.com" } });
-
-    fireEvent.change(passwordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, {
-      target: { value: "Password123!" },
-    });
-
-    fireEvent.click(submitButton);
-
-    await waitFor(() => {
-      const errorMessages = container.querySelectorAll(".text-danger");
-      const errorTexts = Array.from(errorMessages).map((el) => el.textContent);
-
-      expect(errorTexts).toContain(
-        "Ім'я користувача може містити лише латинські літери, цифри, крапки та підкреслення",
+      expect(screen.getByLabelText("Нікнейм")).toHaveAccessibleDescription(
+        "Введіть ім'я користувача",
       );
+      expect(screen.getByLabelText("Email")).toHaveAccessibleDescription(
+        "Введіть email",
+      );
+      expect(screen.getByLabelText("Пароль")).toHaveAccessibleDescription(
+        "Введіть пароль",
+      );
+      expect(
+        screen.getByLabelText("Підтвердження паролю"),
+      ).toHaveAccessibleDescription("Підтвердіть пароль");
     });
   });
 
-  it("should display invalid email format error", async () => {
-    fireEvent.change(usernameInput, { target: { value: "ananas" } });
-    fireEvent.change(emailInput, { target: { value: "invalid-email-format" } });
-    fireEvent.change(passwordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, {
-      target: { value: "Password123!" },
-    });
+  it("displays error when username contains invalid characters", async () => {
+    const user = userEvent.setup();
+    renderRegisterPage();
 
-    fireEvent.click(submitButton);
+    await fillRegisterForm(user, { userName: "ананас" });
+    await user.click(screen.getByRole("button", { name: "Зареєструватися" }));
 
-    await waitFor(() => {
-      const errorMessages = container.querySelectorAll(".text-danger");
-      const errorTexts = Array.from(errorMessages).map((el) => el.textContent);
-      expect(errorTexts).toContain("Невірний формат email");
-    });
+    expect(
+      await screen.findByText(
+        "Ім'я користувача може містити лише латинські літери, цифри, крапки та підкреслення",
+      ),
+    ).toBeInTheDocument();
   });
 
-  it("should display error message when passwords do not match", async () => {
-    fireEvent.change(usernameInput, { target: { value: "ananas" } });
-    fireEvent.change(emailInput, { target: { value: "ananas@gmail.com" } });
-    fireEvent.change(passwordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, {
-      target: { value: "Different123!" },
-    });
+  it("displays invalid email format error", async () => {
+    const user = userEvent.setup();
+    renderRegisterPage();
 
-    fireEvent.click(submitButton);
+    await fillRegisterForm(user, { email: "invalid-email-format" });
+    await user.click(screen.getByRole("button", { name: "Зареєструватися" }));
 
-    await waitFor(() => {
-      const errorMessages = container.querySelectorAll(".text-danger");
-      const errorTexts = Array.from(errorMessages).map((el) => el.textContent);
-      expect(errorTexts).toContain("Паролі не збігаються");
-    });
+    expect(
+      await screen.findByText("Невірний формат email"),
+    ).toBeInTheDocument();
   });
-  it("should display error message when password consists only of spaces", async () => {
-    fireEvent.change(usernameInput, { target: { value: "ananas" } });
-    fireEvent.change(emailInput, { target: { value: "ananas@gmail.com" } });
 
-    fireEvent.change(passwordInput, { target: { value: "      " } });
-    fireEvent.change(confirmPasswordInput, { target: { value: "      " } });
+  it("displays error when passwords do not match", async () => {
+    const user = userEvent.setup();
+    renderRegisterPage();
 
-    fireEvent.click(submitButton);
+    await fillRegisterForm(user, { confirmPassword: "Different123!" });
+    await user.click(screen.getByRole("button", { name: "Зареєструватися" }));
 
-    await waitFor(() => {
-      const errorMessages = container.querySelectorAll(".text-danger");
-      const errorTexts = Array.from(errorMessages).map((el) => el.textContent);
+    expect(await screen.findByText("Паролі не збігаються")).toBeInTheDocument();
+  });
 
-      expect(errorTexts).toContain("Пароль не може складатися лише з пробілів");
+  it("displays error when password consists only of spaces", async () => {
+    const user = userEvent.setup();
+    renderRegisterPage();
+
+    await fillRegisterForm(user, {
+      password: "      ",
+      confirmPassword: "      ",
     });
+    await user.click(screen.getByRole("button", { name: "Зареєструватися" }));
+
+    expect(
+      await screen.findByText("Пароль не може складатися лише з пробілів"),
+    ).toBeInTheDocument();
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = renderRegisterPage();
+    await expectNoAxeViolations(container);
   });
 });
 
-describe("API interaction (MSW)", () => {
-  let container;
-  let usernameInput;
-  let emailInput;
-  let passwordInput;
-  let confirmPasswordInput;
-  let submitButton;
-
+describe("RegisterPage - API interaction (MSW)", () => {
   beforeEach(() => {
     window.history.pushState({}, "", "/register");
-    const rendered = renderRegisterPage();
-    container = rendered.container;
-    usernameInput = container.querySelector('input[name="userName"]');
-    emailInput = container.querySelector('input[name="email"]');
-    passwordInput = container.querySelector('input[name="password"]');
-    confirmPasswordInput = container.querySelector(
-      'input[name="confirmPassword"]',
-    );
-    submitButton = container.querySelector('button[type="submit"]');
   });
 
-  it("should successfully register and navigate to /main on 200 OK", async () => {
+  it("registers and navigates to /main on 200 OK", async () => {
+    const user = userEvent.setup();
     server.use(
       http.post("*/api/auth/register", () => {
         return HttpResponse.json({ message: "Реєстрація та вхід успішні" });
       }),
     );
 
-    fireEvent.change(usernameInput, { target: { value: "ananas" } });
-    fireEvent.change(emailInput, { target: { value: "ananas@gmail.com" } });
-    fireEvent.change(passwordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, {
-      target: { value: "Password123!" },
-    });
-
-    fireEvent.click(submitButton);
+    renderRegisterPage();
+    await fillRegisterForm(user);
+    await user.click(screen.getByRole("button", { name: "Зареєструватися" }));
 
     await waitFor(() => {
       expect(window.location.pathname).toBe("/main");
     });
   });
 
-  it("should display error message when username already exists", async () => {
+  it("displays error when username already exists", async () => {
+    const user = userEvent.setup();
     server.use(
       http.post("*/api/auth/register", () => {
         return HttpResponse.json(
-          {
-            UserName: ["Користувач з таким іменем вже існує"],
-          },
+          { UserName: ["Користувач з таким іменем вже існує"] },
           { status: 400 },
         );
       }),
     );
 
-    fireEvent.change(usernameInput, { target: { value: "existing_user" } });
-    fireEvent.change(emailInput, { target: { value: "new_email@gmail.com" } });
-    fireEvent.change(passwordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, {
-      target: { value: "Password123!" },
+    renderRegisterPage();
+    await fillRegisterForm(user, {
+      userName: "existing_user",
+      email: "new_email@gmail.com",
     });
-    fireEvent.click(submitButton);
+    await user.click(screen.getByRole("button", { name: "Зареєструватися" }));
 
-    await waitFor(() => {
-      const errorText = container.querySelector(".text-danger");
-      expect(errorText.textContent).toContain(
-        "Користувач з таким іменем вже існує",
-      );
-    });
+    expect(
+      await screen.findByText("Користувач з таким іменем вже існує"),
+    ).toBeInTheDocument();
   });
 
-  it("should display error message when email already exists", async () => {
+  it("displays error when email already exists", async () => {
+    const user = userEvent.setup();
     server.use(
       http.post("*/api/auth/register", () => {
         return HttpResponse.json(
-          {
-            Email: ["Користувач з таким email вже існує"],
-          },
+          { Email: ["Користувач з таким email вже існує"] },
           { status: 400 },
         );
       }),
     );
 
-    fireEvent.change(usernameInput, { target: { value: "ananas" } });
-    fireEvent.change(emailInput, { target: { value: "existing@gmail.com" } });
-    fireEvent.change(passwordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, {
-      target: { value: "Password123!" },
-    });
-    fireEvent.click(submitButton);
+    renderRegisterPage();
+    await fillRegisterForm(user, { email: "existing@gmail.com" });
+    await user.click(screen.getByRole("button", { name: "Зареєструватися" }));
 
-    await waitFor(() => {
-      const errorText = container.querySelector(".text-danger");
-      expect(errorText.textContent).toContain(
-        "Користувач з таким email вже існує",
-      );
-    });
+    expect(
+      await screen.findByText("Користувач з таким email вже існує"),
+    ).toBeInTheDocument();
   });
 
-  it("should display error message when password lacks a digit", async () => {
+  it("displays error when password lacks a digit", async () => {
+    const user = userEvent.setup();
     server.use(
       http.post("*/api/auth/register", () => {
         return HttpResponse.json(
           {
-            type: "https://tools.ietf.org/html/rfc9110#section-15.5.1",
-            title: "One or more validation errors occurred.",
             status: 400,
             errors: {
               Password: ["Пароль має містити хоча б одну цифру"],
             },
-            traceId: "00-0b12efe8722cacfb1680c98c179c18d2-9e6a79fbe45c77d4-00",
           },
           { status: 400 },
         );
       }),
     );
 
-    fireEvent.change(usernameInput, { target: { value: "ananas" } });
-    fireEvent.change(emailInput, { target: { value: "ananas@gmail.com" } });
-    fireEvent.change(passwordInput, { target: { value: "abcdef" } });
-    fireEvent.change(confirmPasswordInput, { target: { value: "abcdef" } });
-    fireEvent.click(submitButton);
-
-    await waitFor(() => {
-      const errorText = container.querySelector(".text-danger");
-      expect(errorText.textContent).toContain(
-        "Пароль має містити хоча б одну цифру",
-      );
+    renderRegisterPage();
+    await fillRegisterForm(user, {
+      password: "abcdef",
+      confirmPassword: "abcdef",
     });
+    await user.click(screen.getByRole("button", { name: "Зареєструватися" }));
+
+    expect(
+      await screen.findByText("Пароль має містити хоча б одну цифру"),
+    ).toBeInTheDocument();
   });
 });

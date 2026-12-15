@@ -1,89 +1,94 @@
-import { render, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import ResetProgressModal from "../../../features/practice/ResetProgressModal";
+import { expectNoAxeViolations } from "../../axe";
 
 describe("ResetProgressModal", () => {
-  it("should render modal title, question, and action buttons correctly when isOpen is true", () => {
-    const { container } = render(
+  it("renders title, question, and both reset actions when open", () => {
+    render(
       <ResetProgressModal
         isOpen={true}
-        onConfirmBatch={() => {}}
-        onConfirmAll={() => {}}
-        onClose={() => {}}
+        onConfirmBatch={vi.fn()}
+        onConfirmAll={vi.fn()}
+        onClose={vi.fn()}
       />,
     );
 
-    expect(container.querySelector(".title").textContent).toBe(
-      "Скидання прогресу",
-    );
-    expect(container.querySelector("p").textContent).toBe(
-      "Бажаєте скинути прогрес лише для даних карток чи для всього сету?",
-    );
-
-    const buttons = container.querySelectorAll("button");
-
-    const batchBtn = Array.from(buttons).find((b) =>
-      b.textContent.includes("Тільки для цих карток"),
-    );
-    const allBtn = Array.from(buttons).find((b) =>
-      b.textContent.includes("Для всього сету"),
-    );
-
-    expect(batchBtn).toBeDefined();
-    expect(allBtn).toBeDefined();
+    expect(
+      screen.getByRole("heading", { name: "Скидання прогресу" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Бажаєте скинути прогрес лише для даних карток чи для всього сету?",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Тільки для цих карток" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Для всього сету" }),
+    ).toBeInTheDocument();
   });
 
-  it("should not render anything when isOpen is false", () => {
-    const { container } = render(
+  it("does not render dialog when isOpen is false", () => {
+    render(
       <ResetProgressModal
         isOpen={false}
-        onConfirmBatch={() => {}}
-        onConfirmAll={() => {}}
-        onClose={() => {}}
+        onConfirmBatch={vi.fn()}
+        onConfirmAll={vi.fn()}
+        onClose={vi.fn()}
       />,
     );
 
-    expect(container.firstChild).toBeNull();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("should call onConfirmBatch when clicking batch reset button", () => {
+  it("calls onConfirmBatch when clicking batch reset button", async () => {
+    const user = userEvent.setup();
     const handleConfirmBatch = vi.fn();
-    const { container } = render(
+    render(
       <ResetProgressModal
         isOpen={true}
         onConfirmBatch={handleConfirmBatch}
-        onConfirmAll={() => {}}
-        onClose={() => {}}
+        onConfirmAll={vi.fn()}
+        onClose={vi.fn()}
       />,
     );
 
-    const buttons = container.querySelectorAll("button");
-    const batchBtn = Array.from(buttons).find((b) =>
-      b.textContent.includes("Тільки для цих карток"),
+    await user.click(
+      screen.getByRole("button", { name: "Тільки для цих карток" }),
     );
-
-    fireEvent.click(batchBtn);
 
     expect(handleConfirmBatch).toHaveBeenCalledTimes(1);
   });
 
-  it("should call onConfirmAll when clicking all set reset button", () => {
+  it("calls onConfirmAll when clicking full-set reset button", async () => {
+    const user = userEvent.setup();
     const handleConfirmAll = vi.fn();
-    const { container } = render(
+    render(
       <ResetProgressModal
         isOpen={true}
-        onConfirmBatch={() => {}}
+        onConfirmBatch={vi.fn()}
         onConfirmAll={handleConfirmAll}
-        onClose={() => {}}
+        onClose={vi.fn()}
       />,
     );
 
-    const buttons = container.querySelectorAll("button");
-    const allBtn = Array.from(buttons).find((b) =>
-      b.textContent.includes("Для всього сету"),
-    );
-
-    fireEvent.click(allBtn);
+    await user.click(screen.getByRole("button", { name: "Для всього сету" }));
 
     expect(handleConfirmAll).toHaveBeenCalledTimes(1);
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = render(
+      <ResetProgressModal
+        isOpen={true}
+        onConfirmBatch={vi.fn()}
+        onConfirmAll={vi.fn()}
+        onClose={vi.fn()}
+      />,
+    );
+
+    await expectNoAxeViolations(container);
   });
 });

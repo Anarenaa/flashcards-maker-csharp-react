@@ -1,18 +1,20 @@
-import { render, fireEvent, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { Modal } from "../../../components/ui/Modal";
 import { expectNoAxeViolations } from "../../axe";
 
-it("should not render anything when isOpen is false", () => {
-  const { container } = render(
-    <Modal isOpen={false} onClose={() => {}}>
+it("does not render dialog when isOpen is false", () => {
+  render(
+    <Modal isOpen={false} onClose={vi.fn()}>
       <p>Modal Content</p>
     </Modal>,
   );
 
-  expect(container.firstChild).toBeNull();
+  expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 });
 
-it("should render content, correct size, and close button when isOpen is true", () => {
+it("renders content, size attribute, and close button when open", async () => {
+  const user = userEvent.setup();
   const handleClose = vi.fn();
   render(
     <Modal
@@ -30,12 +32,12 @@ it("should render content, correct size, and close button when isOpen is true", 
   expect(dialog).toHaveTextContent("Modal Content");
   expect(dialog).toHaveAttribute("data-size", "sm");
 
-  const closeBtn = screen.getByRole("button", { name: "Закрити" });
-  fireEvent.click(closeBtn);
+  await user.click(screen.getByRole("button", { name: "Закрити" }));
   expect(handleClose).toHaveBeenCalledTimes(1);
 });
 
-it("should close on Escape key and link aria-labelledby with Modal.Header", () => {
+it("closes on Escape key and links accessible name with Modal.Header", async () => {
+  const user = userEvent.setup();
   const handleClose = vi.fn();
   render(
     <Modal isOpen={true} onClose={handleClose}>
@@ -52,13 +54,13 @@ it("should close on Escape key and link aria-labelledby with Modal.Header", () =
   expect(dialog).toHaveTextContent("Тіло");
   expect(dialog).toHaveTextContent("Футер");
 
-  fireEvent.keyDown(document, { key: "Escape" });
+  await user.keyboard("{Escape}");
   expect(handleClose).toHaveBeenCalledTimes(1);
 });
 
 it("has no accessibility violations", async () => {
   const { container } = render(
-    <Modal isOpen={true} onClose={() => {}} showCloseButton={true}>
+    <Modal isOpen={true} onClose={vi.fn()} showCloseButton={true}>
       <Modal.Header>
         <h2>Заголовок модалки</h2>
       </Modal.Header>

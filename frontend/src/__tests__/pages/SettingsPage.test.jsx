@@ -1,4 +1,5 @@
-import { render, fireEvent, waitFor, screen } from "@testing-library/react";
+import { render, waitFor, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { expectNoAxeViolations } from "../axe";
 import { MemoryRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -12,9 +13,6 @@ vi.mock("react-hot-toast", () => ({
   default: { success: vi.fn(), error: vi.fn() },
 }));
 import toast from "react-hot-toast";
-
-const CONFIRM_BUTTON_TEXT = "Так";
-const CANCEL_BUTTON_TEXT = "Ні";
 
 const renderPage = ({ isPublic = false, isTheOnlyUserMode = false } = {}) => {
   useAppStore.setState({ isTheOnlyUserMode });
@@ -40,31 +38,41 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe("Rendering and local state", () => {
-  it("should render all three toggles and both action buttons", () => {
-    const { container } = renderPage();
+describe("SettingsPage - Rendering and local state", () => {
+  it("renders both switches and both action buttons", () => {
+    renderPage();
 
-    expect(container.querySelector("#is-public")).toBeInTheDocument();
-    expect(container.querySelector("#is-the-only-user")).toBeInTheDocument();
-    expect(screen.getByText("Написати нам")).toBeInTheDocument();
-    expect(screen.getByText("Видалити акаунт")).toBeInTheDocument();
+    expect(
+      screen.getByRole("switch", { name: "Приватний профіль" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("switch", { name: "Режим єдиного користувача" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Написати нам" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Видалити акаунт" }),
+    ).toBeInTheDocument();
   });
 
-  it("should reflect the isPublic prop and store isTheOnlyUserMode on initial render", () => {
-    const { container } = renderPage({
-      isPublic: true,
-      isTheOnlyUserMode: true,
-    });
+  it("reflects isPublic and store isTheOnlyUserMode on initial render", () => {
+    renderPage({ isPublic: true, isTheOnlyUserMode: true });
 
-    expect(container.querySelector("#is-public")).toBeChecked();
-    expect(container.querySelector("#is-the-only-user")).toBeChecked();
+    expect(
+      screen.getByRole("switch", { name: "Приватний профіль" }),
+    ).toBeChecked();
+    expect(
+      screen.getByRole("switch", { name: "Режим єдиного користувача" }),
+    ).toBeChecked();
   });
 
-  it("should re-sync the isPublic checkbox when user.isPublic changes in AuthContext", () => {
-    const { container, rerender } = renderPage({ isPublic: false });
+  it("re-syncs the isPublic switch when user.isPublic changes in AuthContext", () => {
+    const { rerender } = renderPage({ isPublic: false });
     const queryClient = new QueryClient();
 
-    expect(container.querySelector("#is-public")).not.toBeChecked();
+    const pubSwitch = screen.getByRole("switch", { name: "Приватний профіль" });
+    expect(pubSwitch).not.toBeChecked();
 
     rerender(
       <MemoryRouter initialEntries={["/settings"]}>
@@ -78,73 +86,91 @@ describe("Rendering and local state", () => {
       </MemoryRouter>,
     );
 
-    expect(container.querySelector("#is-public")).toBeChecked();
+    expect(pubSwitch).toBeChecked();
   });
 
-  it("should open the ContactSupportForm modal when clicking 'Написати нам' button", () => {
+  it("opens ContactSupportForm modal when clicking 'Написати нам'", async () => {
+    const user = userEvent.setup();
     renderPage();
 
-    const supportButton = screen.getByRole("button", { name: /написати нам/i });
-    fireEvent.click(supportButton);
+    await user.click(screen.getByRole("button", { name: "Написати нам" }));
 
-    expect(screen.getByText("Лист до тех. підтримки")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Лист до тех. підтримки" }),
+    ).toBeInTheDocument();
   });
 });
 
-describe("Solo-user mode toggle", () => {
-  it("should open a confirmation modal when enabling solo-user mode, without updating store yet", () => {
-    const { container } = renderPage({ isTheOnlyUserMode: false });
+describe("SettingsPage - Solo-user mode toggle", () => {
+  it("opens a confirmation modal when enabling solo-user mode without updating store yet", async () => {
+    const user = userEvent.setup();
+    renderPage({ isTheOnlyUserMode: false });
 
-    fireEvent.click(container.querySelector("#is-the-only-user"));
+    await user.click(
+      screen.getByRole("switch", { name: "Режим єдиного користувача" }),
+    );
 
+    expect(screen.getByRole("alertdialog")).toBeInTheDocument();
     expect(useAppStore.getState().isTheOnlyUserMode).toBe(false);
   });
 
-  it("should disable solo-user mode in store immediately without a confirmation modal", () => {
-    const { container } = renderPage({ isTheOnlyUserMode: true });
+  it("disables solo-user mode immediately without a confirmation modal", async () => {
+    const user = userEvent.setup();
+    renderPage({ isTheOnlyUserMode: true });
 
-    fireEvent.click(container.querySelector("#is-the-only-user"));
+    await user.click(
+      screen.getByRole("switch", { name: "Режим єдиного користувача" }),
+    );
 
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(useAppStore.getState().isTheOnlyUserMode).toBe(false);
   });
 
-  it("should close the confirmation modal without updating store when cancelled", () => {
-    const { container } = renderPage({ isTheOnlyUserMode: false });
+  it("closes the confirmation modal without updating store when cancelled", async () => {
+    const user = userEvent.setup();
+    renderPage({ isTheOnlyUserMode: false });
 
-    fireEvent.click(container.querySelector("#is-the-only-user"));
-    fireEvent.click(screen.getByText(CANCEL_BUTTON_TEXT));
+    await user.click(
+      screen.getByRole("switch", { name: "Режим єдиного користувача" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Ні" }));
 
+    expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument();
     expect(useAppStore.getState().isTheOnlyUserMode).toBe(false);
   });
 });
 
-describe("API interaction (MSW)", () => {
-  it("should call switch-my-publicity and show a success toast when toggling isPublic", async () => {
+describe("SettingsPage - API interaction (MSW)", () => {
+  it("calls switch-my-publicity and shows success toast when toggling isPublic", async () => {
+    const user = userEvent.setup();
     server.use(
       http.post("*/api/users/switch-my-publicity", () => {
         return HttpResponse.json({}, { status: 200 });
       }),
     );
 
-    const { container } = renderPage({ isPublic: false });
-    fireEvent.click(container.querySelector("#is-public"));
+    renderPage({ isPublic: false });
+    await user.click(screen.getByRole("switch", { name: "Приватний профіль" }));
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith("Публічність змінена успішно");
     });
   });
 
-  it("should confirm solo-user mode, call make-my-sets-private, and update store on success", async () => {
+  it("confirms solo-user mode, calls make-my-sets-private, and updates store", async () => {
+    const user = userEvent.setup();
     server.use(
       http.post("*/api/users/make-my-sets-private", () => {
         return HttpResponse.json({}, { status: 200 });
       }),
     );
 
-    const { container } = renderPage({ isTheOnlyUserMode: false });
+    renderPage({ isTheOnlyUserMode: false });
 
-    fireEvent.click(container.querySelector("#is-the-only-user"));
-    fireEvent.click(screen.getByText(CONFIRM_BUTTON_TEXT));
+    await user.click(
+      screen.getByRole("switch", { name: "Режим єдиного користувача" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Так" }));
 
     await waitFor(() => {
       expect(useAppStore.getState().isTheOnlyUserMode).toBe(true);
@@ -154,17 +180,20 @@ describe("API interaction (MSW)", () => {
     });
   });
 
-  it("should show an error toast and NOT update store if make-my-sets-private fails", async () => {
+  it("shows error toast and does NOT update store if make-my-sets-private fails", async () => {
+    const user = userEvent.setup();
     server.use(
       http.post("*/api/users/make-my-sets-private", () => {
         return HttpResponse.json({}, { status: 500 });
       }),
     );
 
-    const { container } = renderPage({ isTheOnlyUserMode: false });
+    renderPage({ isTheOnlyUserMode: false });
 
-    fireEvent.click(container.querySelector("#is-the-only-user"));
-    fireEvent.click(screen.getByText(CONFIRM_BUTTON_TEXT));
+    await user.click(
+      screen.getByRole("switch", { name: "Режим єдиного користувача" }),
+    );
+    await user.click(screen.getByRole("button", { name: "Так" }));
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(
@@ -174,7 +203,8 @@ describe("API interaction (MSW)", () => {
     });
   });
 
-  it("should successfully trigger account deletion API request", async () => {
+  it("triggers account deletion API request on confirmation", async () => {
+    const user = userEvent.setup();
     let deleteCalled = false;
     server.use(
       http.delete("*/api/users/me", () => {
@@ -185,15 +215,16 @@ describe("API interaction (MSW)", () => {
 
     renderPage();
 
-    fireEvent.click(screen.getByText("Видалити акаунт"));
-    fireEvent.click(screen.getByText(CONFIRM_BUTTON_TEXT));
+    await user.click(screen.getByRole("button", { name: "Видалити акаунт" }));
+    await user.click(screen.getByRole("button", { name: "Так" }));
 
     await waitFor(() => {
       expect(deleteCalled).toBe(true);
     });
   });
 
-  it("should show an error toast if account deletion fails", async () => {
+  it("shows error toast if account deletion fails", async () => {
+    const user = userEvent.setup();
     server.use(
       http.delete("*/api/users/me", () => {
         return HttpResponse.json({}, { status: 500 });
@@ -202,8 +233,8 @@ describe("API interaction (MSW)", () => {
 
     renderPage();
 
-    fireEvent.click(screen.getByText("Видалити акаунт"));
-    fireEvent.click(screen.getByText(CONFIRM_BUTTON_TEXT));
+    await user.click(screen.getByRole("button", { name: "Видалити акаунт" }));
+    await user.click(screen.getByRole("button", { name: "Так" }));
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith("Акаунт видалити не вдалося.");
@@ -212,7 +243,6 @@ describe("API interaction (MSW)", () => {
 
   it("has no accessibility violations", async () => {
     const { container } = renderPage();
-
     await expectNoAxeViolations(container);
   });
 });

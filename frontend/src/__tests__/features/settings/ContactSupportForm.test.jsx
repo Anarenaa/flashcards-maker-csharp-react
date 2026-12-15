@@ -1,7 +1,9 @@
-import { render, fireEvent, waitFor, screen } from "@testing-library/react";
+import { render, waitFor, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../setupTests";
+import { expectNoAxeViolations } from "../../axe";
 import ContactSupportForm from "../../../features/settings/ContactSupportForm";
 
 vi.mock("react-hot-toast", () => ({
@@ -35,18 +37,18 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
-describe("ContactSupportForm Form - Rendering and Validation", () => {
-  it("should not render anything when isOpen is false", () => {
+describe("ContactSupportForm - Rendering and Validation", () => {
+  it("does not render dialog when isOpen is false", () => {
     renderForm({ isOpen: false });
-    expect(
-      screen.queryByText("Лист до тех. підтримки"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("should render title, inputs, and submit button when open", () => {
+  it("renders title, inputs, and submit button when open", () => {
     renderForm();
 
-    expect(screen.getByText("Лист до тех. підтримки")).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Лист до тех. підтримки" }),
+    ).toBeInTheDocument();
     expect(screen.getByLabelText("Тема")).toBeInTheDocument();
     expect(screen.getByLabelText("Текст")).toBeInTheDocument();
     expect(
@@ -54,21 +56,35 @@ describe("ContactSupportForm Form - Rendering and Validation", () => {
     ).toBeInTheDocument();
   });
 
-  it("should show validation errors when submitting an empty form", async () => {
+  it("marks empty fields invalid with accessible descriptions on submit", async () => {
+    const user = userEvent.setup();
     renderForm();
 
-    const submitButton = screen.getByRole("button", { name: "Відправити" });
-    fireEvent.click(submitButton);
+    await user.click(screen.getByRole("button", { name: "Відправити" }));
+
+    const subjectInput = screen.getByLabelText("Тема");
+    const messageInput = screen.getByLabelText("Текст");
 
     await waitFor(() => {
-      expect(screen.getByText("Введіть тему листа")).toBeInTheDocument();
-      expect(screen.getByText("Введіть текст-звернення")).toBeInTheDocument();
+      expect(subjectInput).toBeInvalid();
+      expect(subjectInput).toHaveAccessibleDescription("Введіть тему листа");
+      expect(messageInput).toBeInvalid();
+      expect(messageInput).toHaveAccessibleDescription(
+        "Введіть текст-звернення",
+      );
     });
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = renderForm();
+
+    await expectNoAxeViolations(container);
   });
 });
 
-describe("ContactSupportForm Form - API interaction (MSW)", () => {
-  it("should successfully send the form, call onClose, reset, and show success toast", async () => {
+describe("ContactSupportForm - API interaction (MSW)", () => {
+  it("sends the form, closes modal, and shows success toast", async () => {
+    const user = userEvent.setup();
     server.use(
       http.post("*/api/emails/to-support", () => {
         return HttpResponse.json({}, { status: 200 });
@@ -78,15 +94,12 @@ describe("ContactSupportForm Form - API interaction (MSW)", () => {
     const onClose = vi.fn();
     renderForm({ onClose });
 
-    const subjectInput = screen.getByLabelText("Тема");
-    const messageInput = screen.getByLabelText("Текст");
-    const submitButton = screen.getByRole("button", { name: "Відправити" });
-
-    fireEvent.change(subjectInput, { target: { value: "Проблема з входом" } });
-    fireEvent.change(messageInput, {
-      target: { value: "Не можу зайти в аккаунт після оновлення." },
-    });
-    fireEvent.click(submitButton);
+    await user.type(screen.getByLabelText("Тема"), "Проблема з входом");
+    await user.type(
+      screen.getByLabelText("Текст"),
+      "Не можу зайти в аккаунт після оновлення.",
+    );
+    await user.click(screen.getByRole("button", { name: "Відправити" }));
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith("Ваш лист успішно надіслано.");
@@ -94,7 +107,8 @@ describe("ContactSupportForm Form - API interaction (MSW)", () => {
     });
   });
 
-  it("should show error toast if request fails", async () => {
+  it("shows error toast if request fails", async () => {
+    const user = userEvent.setup();
     server.use(
       http.post("*/api/emails/to-support", () => {
         return HttpResponse.json({}, { status: 500 });
@@ -103,15 +117,12 @@ describe("ContactSupportForm Form - API interaction (MSW)", () => {
 
     renderForm();
 
-    const subjectInput = screen.getByLabelText("Тема");
-    const messageInput = screen.getByLabelText("Текст");
-    const submitButton = screen.getByRole("button", { name: "Відправити" });
-
-    fireEvent.change(subjectInput, { target: { value: "Тест помилки" } });
-    fireEvent.change(messageInput, {
-      target: { value: "Текст тестового повідомлення." },
-    });
-    fireEvent.click(submitButton);
+    await user.type(screen.getByLabelText("Тема"), "Тест помилки");
+    await user.type(
+      screen.getByLabelText("Текст"),
+      "Текст тестового повідомлення.",
+    );
+    await user.click(screen.getByRole("button", { name: "Відправити" }));
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith("Лист не вдалося надіслати");

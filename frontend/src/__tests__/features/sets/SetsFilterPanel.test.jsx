@@ -1,4 +1,5 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import SetsFilterPanel from "../../../features/sets/SetsFilterPanel";
 
 vi.mock("../../../constants/languages", () => ({
@@ -23,65 +24,91 @@ const defaultProps = {
 
 beforeEach(() => vi.clearAllMocks());
 
-it("clicking a tab calls onChange with the progress value", () => {
+it("clicking an inactive tab calls onChange with the progress value", async () => {
+  const user = userEvent.setup();
   render(<SetsFilterPanel {...defaultProps} />);
-  fireEvent.click(screen.getByText("Не початі"));
+
+  await user.click(screen.getByRole("tab", { name: "Не початі" }));
   expect(defaultProps.onChange).toHaveBeenCalledWith({
     progress: "notstarted",
   });
 });
 
-it("typing in the search input keeps draft local without calling onChange", () => {
+it("clicking the already active tab does not call onChange", async () => {
+  const user = userEvent.setup();
+  render(<SetsFilterPanel {...defaultProps} />);
+
+  await user.click(screen.getByRole("tab", { name: "Усі сети" }));
+  expect(defaultProps.onChange).not.toHaveBeenCalled();
+});
+
+it("typing in the search input keeps draft local without calling onChange", async () => {
+  const user = userEvent.setup();
   render(<SetsFilterPanel {...defaultProps} />);
   const input = screen.getByPlaceholderText("Шукати сети...");
 
-  fireEvent.change(input, { target: { value: "Німецька" } });
+  await user.type(input, "Німецька");
 
   expect(input).toHaveValue("Німецька");
   expect(defaultProps.onChange).not.toHaveBeenCalled();
   expect(defaultProps.onSubmitSearch).not.toHaveBeenCalled();
 });
 
-it("clearing the field to empty calls onClearSearch instead of onChange", () => {
+it("clearing the field to empty calls onClearSearch instead of onChange", async () => {
+  const user = userEvent.setup();
   render(<SetsFilterPanel {...defaultProps} />);
   const input = screen.getByPlaceholderText("Шукати сети...");
 
-  fireEvent.change(input, { target: { value: "abc" } });
-  fireEvent.change(input, { target: { value: "" } });
+  await user.type(input, "abc");
+  await user.clear(input);
 
   expect(defaultProps.onClearSearch).toHaveBeenCalledTimes(1);
   expect(defaultProps.onChange).not.toHaveBeenCalled();
 });
 
-it("shows the clear ('X') icon only when search input is not empty", () => {
+it("shows the clear ('X') icon only when search input is not empty", async () => {
+  const user = userEvent.setup();
   render(<SetsFilterPanel {...defaultProps} />);
   expect(
     screen.queryByRole("button", { name: "Очистити пошук" }),
   ).not.toBeInTheDocument();
 
-  const input = screen.getByPlaceholderText("Шукати сети...");
-  fireEvent.change(input, { target: { value: "щось" } });
+  await user.type(screen.getByPlaceholderText("Шукати сети..."), "щось");
 
   expect(
     screen.getByRole("button", { name: "Очистити пошук" }),
   ).toBeInTheDocument();
 });
 
-it("changing the category select calls onChange immediately", () => {
+it("changing the category select calls onChange immediately", async () => {
+  const user = userEvent.setup();
   render(<SetsFilterPanel {...defaultProps} />);
-  fireEvent.change(screen.getByDisplayValue("Усі категорії"), {
-    target: { value: "1" },
-  });
+
+  await user.selectOptions(
+    screen.getByRole("combobox", { name: "Категорія" }),
+    "1",
+  );
   expect(defaultProps.onChange).toHaveBeenCalledWith({ categoryId: "1" });
 });
 
-it("submitting the form calls onSubmitSearch with the current draft", () => {
+it("submitting the form calls onSubmitSearch with the current draft", async () => {
+  const user = userEvent.setup();
   render(<SetsFilterPanel {...defaultProps} />);
-  fireEvent.change(screen.getByPlaceholderText("Шукати сети..."), {
-    target: { value: "German" },
-  });
-  fireEvent.click(screen.getByText("Шукати"));
+
+  await user.type(screen.getByPlaceholderText("Шукати сети..."), "German");
+  await user.click(screen.getByRole("button", { name: "Шукати" }));
+
   expect(defaultProps.onSubmitSearch).toHaveBeenCalledWith("German");
+});
+
+it("focuses the search input without submitting when empty", async () => {
+  const user = userEvent.setup();
+  render(<SetsFilterPanel {...defaultProps} />);
+
+  await user.click(screen.getByRole("button", { name: "Шукати" }));
+
+  expect(screen.getByPlaceholderText("Шукати сети...")).toHaveFocus();
+  expect(defaultProps.onSubmitSearch).not.toHaveBeenCalled();
 });
 
 it("shows the item count from pagination", () => {

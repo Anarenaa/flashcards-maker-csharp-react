@@ -1,4 +1,5 @@
-import { render, fireEvent, waitFor, screen } from "@testing-library/react";
+import { render, waitFor, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { http, HttpResponse } from "msw";
@@ -26,41 +27,49 @@ const renderWithRouterAndProviders = (
 describe("FlashcardContextForm - Create Mode", () => {
   const mockCard = { id: 5, term: "Apple" };
 
-  it("should render empty fields and placeholder with term correctly", () => {
-    const { container } = renderWithRouterAndProviders(
-      <FlashcardContextForm isOpen={true} onClose={() => {}} card={mockCard} />,
+  it("renders empty fields and placeholder with term", () => {
+    renderWithRouterAndProviders(
+      <FlashcardContextForm isOpen={true} onClose={vi.fn()} card={mockCard} />,
     );
-
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
-      "Додати контекст",
-    );
-
-    const sentenceInput = container.querySelector(
-      'input[id="context-sentence"]',
-    );
-    expect(sentenceInput.value).toBe("");
-    expect(sentenceInput.placeholder).toContain("Apple");
 
     expect(
-      container.querySelector('input[id="context-translation"]').value,
-    ).toBe("");
+      screen.getByRole("heading", { name: "Додати контекст" }),
+    ).toBeInTheDocument();
+
+    const sentenceInput = screen.getByLabelText("Речення");
+    expect(sentenceInput).toHaveValue("");
+    expect(sentenceInput).toHaveAttribute(
+      "placeholder",
+      expect.stringContaining("Apple"),
+    );
+    expect(screen.getByLabelText("Переклад")).toHaveValue("");
   });
 
-  it("should show validation errors when submitting empty form", async () => {
-    const { container } = renderWithRouterAndProviders(
-      <FlashcardContextForm isOpen={true} onClose={() => {}} card={mockCard} />,
+  it("marks both fields invalid with error descriptions on empty submit", async () => {
+    const user = userEvent.setup();
+    renderWithRouterAndProviders(
+      <FlashcardContextForm isOpen={true} onClose={vi.fn()} card={mockCard} />,
     );
 
-    const submitButton = container.querySelector('button[type="submit"]');
-    fireEvent.click(submitButton);
+    await user.click(screen.getByRole("button", { name: "Зберегти" }));
+
+    const sentenceInput = screen.getByLabelText("Речення");
+    const translationInput = screen.getByLabelText("Переклад");
 
     await waitFor(() => {
-      const errors = container.querySelectorAll(".text-danger");
-      expect(errors.length).toBeGreaterThan(0);
+      expect(sentenceInput).toBeInvalid();
+      expect(sentenceInput).toHaveAccessibleDescription(
+        "Введіть приклад речення",
+      );
+      expect(translationInput).toBeInvalid();
+      expect(translationInput).toHaveAccessibleDescription(
+        "Переклад речення обов'язковий",
+      );
     });
   });
 
-  it("should successfully create context via POST request", async () => {
+  it("creates context via POST request", async () => {
+    const user = userEvent.setup();
     const mockOnClose = vi.fn();
     let sentPayload = null;
 
@@ -71,7 +80,7 @@ describe("FlashcardContextForm - Create Mode", () => {
       }),
     );
 
-    const { container } = renderWithRouterAndProviders(
+    renderWithRouterAndProviders(
       <FlashcardContextForm
         isOpen={true}
         onClose={mockOnClose}
@@ -79,17 +88,9 @@ describe("FlashcardContextForm - Create Mode", () => {
       />,
     );
 
-    const sentenceInput = container.querySelector(
-      'input[id="context-sentence"]',
-    );
-    const translationInput = container.querySelector(
-      'input[id="context-translation"]',
-    );
-    const submitButton = container.querySelector('button[type="submit"]');
-
-    fireEvent.change(sentenceInput, { target: { value: "I ate an apple." } });
-    fireEvent.change(translationInput, { target: { value: "Я зїв яблуко." } });
-    fireEvent.click(submitButton);
+    await user.type(screen.getByLabelText("Речення"), "I ate an apple.");
+    await user.type(screen.getByLabelText("Переклад"), "Я зїв яблуко.");
+    await user.click(screen.getByRole("button", { name: "Зберегти" }));
 
     await waitFor(() => {
       expect(mockOnClose).toHaveBeenCalled();
@@ -109,7 +110,8 @@ describe("FlashcardContextForm - Edit Mode", () => {
     translation: "Старий переклад",
   };
 
-  it("should prepopulate fields and send PUT request on submit", async () => {
+  it("prepopulates fields and sends PUT request on submit", async () => {
+    const user = userEvent.setup();
     const mockOnClose = vi.fn();
     let sentPayload = null;
     let requestedContextId = null;
@@ -125,7 +127,7 @@ describe("FlashcardContextForm - Edit Mode", () => {
       ),
     );
 
-    const { container } = renderWithRouterAndProviders(
+    renderWithRouterAndProviders(
       <FlashcardContextForm
         isOpen={true}
         onClose={mockOnClose}
@@ -134,26 +136,21 @@ describe("FlashcardContextForm - Edit Mode", () => {
       />,
     );
 
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
-      "Редагувати",
-    );
+    expect(
+      screen.getByRole("heading", { name: "Редагувати" }),
+    ).toBeInTheDocument();
 
-    const sentenceInput = container.querySelector(
-      'input[id="context-sentence"]',
-    );
-    const translationInput = container.querySelector(
-      'input[id="context-translation"]',
-    );
-    const submitButton = container.querySelector('button[type="submit"]');
+    const sentenceInput = screen.getByLabelText("Речення");
+    const translationInput = screen.getByLabelText("Переклад");
 
-    expect(sentenceInput.value).toBe("Old sentence");
-    expect(translationInput.value).toBe("Старий переклад");
+    expect(sentenceInput).toHaveValue("Old sentence");
+    expect(translationInput).toHaveValue("Старий переклад");
 
-    fireEvent.change(sentenceInput, { target: { value: "Updated sentence" } });
-    fireEvent.change(translationInput, {
-      target: { value: "Оновлений переклад" },
-    });
-    fireEvent.click(submitButton);
+    await user.clear(sentenceInput);
+    await user.type(sentenceInput, "Updated sentence");
+    await user.clear(translationInput);
+    await user.type(translationInput, "Оновлений переклад");
+    await user.click(screen.getByRole("button", { name: "Зберегти" }));
 
     await waitFor(() => {
       expect(mockOnClose).toHaveBeenCalled();

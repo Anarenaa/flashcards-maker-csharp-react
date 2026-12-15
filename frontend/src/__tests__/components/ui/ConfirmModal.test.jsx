@@ -1,37 +1,42 @@
-import { render, fireEvent, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import ConfirmModal from "../../../components/ui/ConfirmModal";
 import { expectNoAxeViolations } from "../../axe";
 
-it("should render confirmation text and action buttons", () => {
-  render(<ConfirmModal onConfirm={() => {}} onCancel={() => {}} />);
+it("renders confirmation dialog with text and action buttons", () => {
+  render(<ConfirmModal onConfirm={vi.fn()} onCancel={vi.fn()} />);
 
   expect(
-    screen.getByText(/Ви точно бажаєте видалити цей елемент/i),
-  ).not.toBeNull();
-  expect(screen.getByText("Так")).not.toBeNull();
-  expect(screen.getByText("Ні")).not.toBeNull();
+    screen.getByRole("alertdialog", {
+      name: /Ви точно бажаєте видалити цей елемент/i,
+    }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Так" })).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Ні" })).toBeInTheDocument();
 });
 
-it("should call onConfirm when clicking 'Так' button", () => {
+it("calls onConfirm when clicking 'Так' button", async () => {
+  const user = userEvent.setup();
   const handleConfirm = vi.fn();
-  render(<ConfirmModal onConfirm={handleConfirm} onCancel={() => {}} />);
+  render(<ConfirmModal onConfirm={handleConfirm} onCancel={vi.fn()} />);
 
-  fireEvent.click(screen.getByText("Так"));
+  await user.click(screen.getByRole("button", { name: "Так" }));
 
   expect(handleConfirm).toHaveBeenCalledTimes(1);
 });
 
-it("should call onCancel when clicking 'No' button", () => {
+it("calls onCancel when clicking 'Ні' button", async () => {
+  const user = userEvent.setup();
   const handleCancel = vi.fn();
-  render(<ConfirmModal onConfirm={() => {}} onCancel={handleCancel} />);
+  render(<ConfirmModal onConfirm={vi.fn()} onCancel={handleCancel} />);
 
-  fireEvent.click(screen.getByText("Ні"));
+  await user.click(screen.getByRole("button", { name: "Ні" }));
 
   expect(handleCancel).toHaveBeenCalledTimes(1);
 });
 
 it("has no accessibility violations", async () => {
-  render(<ConfirmModal onConfirm={() => {}} onCancel={() => {}} />);
+  render(<ConfirmModal onConfirm={vi.fn()} onCancel={vi.fn()} />);
 
   await expectNoAxeViolations(document.body);
 });

@@ -1,10 +1,11 @@
-import { fireEvent, waitFor, screen } from "@testing-library/react";
+import { waitFor, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { server, renderWithProviders } from "../../../setupTests";
 import SetsPageLayout from "../../../components/layouts/SetsPageLayout";
 
 vi.mock("../../../features/sets/SetCard", () => ({
-  default: ({ set }) => <div data-testid="set-card">{set.name}</div>,
+  default: ({ set }) => <article>{set.name}</article>,
 }));
 
 const mockSetsResponse = (overrides = {}) => ({
@@ -43,13 +44,11 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
     );
 
     expect(screen.getByText("Loading sets...")).toBeInTheDocument();
-
-    await waitFor(() => {
-      expect(screen.getByText("German A1")).toBeInTheDocument();
-    });
+    expect(await screen.findByText("German A1")).toBeInTheDocument();
   });
 
   it("does not fire an extra request while typing without submit", async () => {
+    const user = userEvent.setup();
     let searchRequests = 0;
     server.use(
       http.get("*/api/sets", ({ request }) => {
@@ -66,16 +65,16 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
         loadingText="Loading sets..."
       />,
     );
-    await waitFor(() => screen.getByText("German A1"));
+    await screen.findByText("German A1");
 
-    const input = screen.getByPlaceholderText("Шукати сети...");
-    fireEvent.change(input, { target: { value: "German" } });
+    await user.type(screen.getByPlaceholderText("Шукати сети..."), "German");
 
     await new Promise((r) => setTimeout(r, 50));
     expect(searchRequests).toBe(0);
   });
 
-  it("fires exactly one request for the whole word on 'Search' click", async () => {
+  it("fires exactly one request for the whole word on 'Шукати' click", async () => {
+    const user = userEvent.setup();
     let capturedSearchTexts = [];
     server.use(
       http.get("*/api/sets", ({ request }) => {
@@ -93,18 +92,17 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
         loadingText="Loading sets..."
       />,
     );
-    await waitFor(() => screen.getByText("German A1"));
+    await screen.findByText("German A1");
 
-    fireEvent.change(screen.getByPlaceholderText("Шукати сети..."), {
-      target: { value: "German" },
-    });
-    fireEvent.click(screen.getByText("Шукати"));
+    await user.type(screen.getByPlaceholderText("Шукати сети..."), "German");
+    await user.click(screen.getByRole("button", { name: "Шукати" }));
 
     await waitFor(() => expect(capturedSearchTexts).toContain("German"));
     expect(capturedSearchTexts).toHaveLength(1);
   });
 
   it("clicking a progress tab triggers a new request immediately", async () => {
+    const user = userEvent.setup();
     let progressRequests = [];
     server.use(
       http.get("*/api/sets", ({ request }) => {
@@ -122,9 +120,9 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
         loadingText="Loading sets..."
       />,
     );
-    await waitFor(() => screen.getByText("German A1"));
+    await screen.findByText("German A1");
 
-    fireEvent.click(screen.getByText("Вивчені"));
+    await user.click(screen.getByRole("tab", { name: "Вивчені" }));
 
     await waitFor(() => expect(progressRequests).toContain("completed"));
   });
@@ -145,9 +143,7 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
       />,
     );
 
-    await waitFor(() => {
-      expect(screen.getByText("Nothing found")).toBeInTheDocument();
-    });
+    expect(await screen.findByText("Nothing found")).toBeInTheDocument();
   });
 
   it("shows the pagination footer only when totalItems > pageSize", async () => {
@@ -167,9 +163,7 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
       />,
     );
 
-    await waitFor(() => {
-      expect(screen.getByText("Сторінка 1")).toBeInTheDocument();
-    });
+    expect(await screen.findByText("Сторінка 1")).toBeInTheDocument();
   });
 });
 
@@ -189,17 +183,18 @@ describe("SetsPageLayout — My sets (isMine=true)", () => {
         isMine={true}
         loadingText="Loading your sets..."
         emptyText="Nothing found"
-        extraCard={<div data-testid="add-card">+</div>}
+        extraCard={<button type="button">Створити новий сет</button>}
       />,
     );
 
-    await waitFor(() => {
-      expect(screen.getByTestId("add-card")).toBeInTheDocument();
-    });
+    expect(
+      await screen.findByRole("button", { name: "Створити новий сет" }),
+    ).toBeInTheDocument();
     expect(screen.queryByText("Nothing found")).not.toBeInTheDocument();
   });
 
   it("the same user searching and getting 0 results now sees the empty message", async () => {
+    const user = userEvent.setup();
     server.use(
       http.get("*/api/my-sets", ({ request }) => {
         const url = new URL(request.url);
@@ -216,38 +211,42 @@ describe("SetsPageLayout — My sets (isMine=true)", () => {
         isMine={true}
         loadingText="Loading your sets..."
         emptyText="Nothing found"
-        extraCard={<div data-testid="add-card">+</div>}
+        extraCard={<button type="button">Створити новий сет</button>}
       />,
     );
 
-    await waitFor(() => screen.getByText("German A1"));
+    await screen.findByText("German A1");
 
-    fireEvent.change(screen.getByPlaceholderText("Шукати сети..."), {
-      target: { value: "nonexistent" },
-    });
-    fireEvent.click(screen.getByText("Шукати"));
+    await user.type(
+      screen.getByPlaceholderText("Шукати сети..."),
+      "nonexistent",
+    );
+    await user.click(screen.getByRole("button", { name: "Шукати" }));
 
-    await waitFor(() => {
-      expect(screen.getByText("Nothing found")).toBeInTheDocument();
-    });
+    expect(await screen.findByText("Nothing found")).toBeInTheDocument();
   });
 
-  it("the '+' card only shows on the 'all sets' tab (progress === '')", async () => {
+  it("the '+' card only shows on the 'all sets' tab", async () => {
+    const user = userEvent.setup();
     renderWithProviders(
       <SetsPageLayout
         endpoint="/my-sets"
         isMine={true}
         loadingText="Loading your sets..."
-        extraCard={<div data-testid="add-card">+</div>}
+        extraCard={<button type="button">Створити новий сет</button>}
       />,
     );
-    await waitFor(() => screen.getByText("German A1"));
-    expect(screen.getByTestId("add-card")).toBeInTheDocument();
+    await screen.findByText("German A1");
+    expect(
+      screen.getByRole("button", { name: "Створити новий сет" }),
+    ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByText("Вивчені"));
+    await user.click(screen.getByRole("tab", { name: "Вивчені" }));
 
     await waitFor(() => {
-      expect(screen.queryByTestId("add-card")).not.toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Створити новий сет" }),
+      ).not.toBeInTheDocument();
     });
   });
 });

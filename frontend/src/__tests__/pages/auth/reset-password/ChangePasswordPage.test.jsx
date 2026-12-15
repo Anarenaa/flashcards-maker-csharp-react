@@ -1,120 +1,92 @@
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { render, waitFor, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { BrowserRouter } from "react-router";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../../setupTests";
 import toast from "react-hot-toast";
 import ChangePasswordPage from "../../../../pages/auth/reset-password/ChangePasswordPage";
 
-describe("Form and local validation", () => {
-  let container;
-  let newPasswordInput;
-  let confirmPasswordInput;
+const setUrlParams = (
+  params = "?email=mika.akima.22@gmail.com&token=valid-token",
+) => {
+  window.history.pushState({}, "Test page", `/change-password${params}`);
+};
 
-  const setUrlParams = (
-    params = "?email=mika.akima.22@gmail.com&token=valid-token",
-  ) => {
-    window.history.pushState({}, "Test page", `/change-password${params}`);
-  };
+const renderPage = () =>
+  render(
+    <BrowserRouter>
+      <ChangePasswordPage />
+    </BrowserRouter>,
+  );
 
-  it("should redirect (render empty form) if email or token is missing in URL", () => {
+describe("ChangePasswordPage - Form and local validation", () => {
+  it("redirects (renders no submit button) if email or token is missing in URL", () => {
     setUrlParams("");
-    const rendered = render(
-      <BrowserRouter>
-        <ChangePasswordPage />
-      </BrowserRouter>,
-    );
-    expect(rendered.container.querySelector("form")).not.toBeInTheDocument();
+    renderPage();
+
+    expect(
+      screen.queryByRole("button", { name: "Оновити пароль" }),
+    ).not.toBeInTheDocument();
   });
 
   describe("With valid parameters", () => {
     beforeEach(() => {
       setUrlParams();
-      const rendered = render(
-        <BrowserRouter>
-          <ChangePasswordPage />
-        </BrowserRouter>,
+    });
+
+    it("loads with readonly email and empty password fields initially", () => {
+      renderPage();
+
+      const emailInput = screen.getByLabelText("Email");
+      expect(emailInput).toHaveValue("mika.akima.22@gmail.com");
+      expect(emailInput).toHaveAttribute("readonly");
+      expect(screen.getByLabelText("Новий пароль")).toHaveValue("");
+      expect(screen.getByLabelText("Підтвердження паролю")).toHaveValue("");
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    });
+
+    it("displays error when passwords do not match", async () => {
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.type(screen.getByLabelText("Новий пароль"), "Password123!");
+      await user.type(
+        screen.getByLabelText("Підтвердження паролю"),
+        "Different123!",
       );
-      container = rendered.container;
-      newPasswordInput = container.querySelector('input[name="newPassword"]');
-      confirmPasswordInput = container.querySelector(
-        'input[name="confirmPassword"]',
-      );
-    });
+      await user.click(screen.getByRole("button", { name: "Оновити пароль" }));
 
-    it("should load with correct readonly email and empty password fields initially", () => {
-      const emailInput = container.querySelector("input[readonly]");
-      const visibleErrors = Array.from(
-        container.querySelectorAll(".text-danger"),
-      ).filter((el) => el.textContent !== "");
-
-      expect(emailInput).not.toBeNull();
-      expect(emailInput.value).toBe("mika.akima.22@gmail.com");
-      expect(newPasswordInput.value).toBe("");
-      expect(confirmPasswordInput.value).toBe("");
-      expect(visibleErrors).toHaveLength(0);
-    });
-
-    it("should display error message when passwords do not match", async () => {
-      fireEvent.change(newPasswordInput, { target: { value: "Password123!" } });
-      fireEvent.change(confirmPasswordInput, {
-        target: { value: "Different123!" },
-      });
-      fireEvent.click(container.querySelector('button[type="submit"]'));
-
+      const confirmInput = screen.getByLabelText("Підтвердження паролю");
       await waitFor(() => {
-        const errorMessages = Array.from(
-          container.querySelectorAll(".text-danger"),
-        ).filter((el) => el.textContent !== "");
-        expect(errorMessages).toHaveLength(1);
-        expect(confirmPasswordInput).toHaveClass("error-input");
-        expect(errorMessages[0].textContent).toContain("не збігаються");
-      });
-    });
-
-    it("should display error message when password consists only of spaces", async () => {
-      fireEvent.change(newPasswordInput, { target: { value: "      " } });
-      fireEvent.change(confirmPasswordInput, { target: { value: "      " } });
-      fireEvent.click(container.querySelector('button[type="submit"]'));
-
-      await waitFor(() => {
-        const errorMessages = Array.from(
-          container.querySelectorAll(".text-danger"),
-        ).filter((el) => el.textContent !== "");
-        expect(errorMessages).not.toHaveLength(0);
-        expect(errorMessages[0].textContent).toContain(
-          "не може складатися лише з пробілів",
+        expect(confirmInput).toBeInvalid();
+        expect(confirmInput).toHaveAccessibleDescription(
+          expect.stringContaining("не збігаються"),
         );
       });
+    });
+
+    it("displays error when password consists only of spaces", async () => {
+      const user = userEvent.setup();
+      renderPage();
+
+      await user.type(screen.getByLabelText("Новий пароль"), "      ");
+      await user.type(screen.getByLabelText("Підтвердження паролю"), "      ");
+      await user.click(screen.getByRole("button", { name: "Оновити пароль" }));
+
+      expect(
+        await screen.findByText(/не може складатися лише з пробілів/i),
+      ).toBeInTheDocument();
     });
   });
 });
 
-describe("API interaction (MSW)", () => {
-  let container;
-  let newPasswordInput;
-  let confirmPasswordInput;
-  let submitButton;
-
+describe("ChangePasswordPage - API interaction (MSW)", () => {
   beforeEach(() => {
-    window.history.pushState(
-      {},
-      "Test page",
-      "/change-password?email=mika.akima.22@gmail.com&token=valid-token",
-    );
-    const rendered = render(
-      <BrowserRouter>
-        <ChangePasswordPage />
-      </BrowserRouter>,
-    );
-    container = rendered.container;
-    newPasswordInput = container.querySelector('input[name="newPassword"]');
-    confirmPasswordInput = container.querySelector(
-      'input[name="confirmPassword"]',
-    );
-    submitButton = container.querySelector('button[type="submit"]');
+    setUrlParams();
   });
 
-  it("should display custom backend error when token is invalid", async () => {
+  it("displays backend toast error when token is invalid", async () => {
+    const user = userEvent.setup();
     const toastSpy = vi.spyOn(toast, "error");
 
     server.use(
@@ -126,11 +98,14 @@ describe("API interaction (MSW)", () => {
       }),
     );
 
-    fireEvent.change(newPasswordInput, { target: { value: "Password123!" } });
-    fireEvent.change(confirmPasswordInput, {
-      target: { value: "Password123!" },
-    });
-    fireEvent.click(submitButton);
+    renderPage();
+
+    await user.type(screen.getByLabelText("Новий пароль"), "Password123!");
+    await user.type(
+      screen.getByLabelText("Підтвердження паролю"),
+      "Password123!",
+    );
+    await user.click(screen.getByRole("button", { name: "Оновити пароль" }));
 
     await waitFor(() => {
       expect(toastSpy).toHaveBeenCalledWith(
@@ -140,7 +115,8 @@ describe("API interaction (MSW)", () => {
     });
   });
 
-  it("should display custom backend error when password was used before", async () => {
+  it("displays custom backend error when password was used before", async () => {
+    const user = userEvent.setup();
     server.use(
       http.post("*/api/auth/change-password", () => {
         return HttpResponse.json(
@@ -150,19 +126,17 @@ describe("API interaction (MSW)", () => {
       }),
     );
 
-    fireEvent.change(newPasswordInput, {
-      target: { value: "OldPassword123!" },
-    });
-    fireEvent.change(confirmPasswordInput, {
-      target: { value: "OldPassword123!" },
-    });
-    fireEvent.click(submitButton);
+    renderPage();
 
-    await waitFor(() => {
-      const passwordError = Array.from(
-        container.querySelectorAll(".text-danger"),
-      ).find((el) => el.textContent !== "");
-      expect(passwordError.textContent).toContain("таким самим, як старий");
-    });
+    await user.type(screen.getByLabelText("Новий пароль"), "OldPassword123!");
+    await user.type(
+      screen.getByLabelText("Підтвердження паролю"),
+      "OldPassword123!",
+    );
+    await user.click(screen.getByRole("button", { name: "Оновити пароль" }));
+
+    expect(
+      await screen.findByText(/таким самим, як старий/i),
+    ).toBeInTheDocument();
   });
 });

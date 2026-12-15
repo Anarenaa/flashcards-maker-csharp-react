@@ -1,4 +1,5 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../setupTests";
@@ -55,44 +56,54 @@ const renderPage = (user = mockUser) => {
 };
 
 describe("MyProfilePage - Render and Actions", () => {
-  it("should render user profile information correctly", () => {
+  it("renders user profile information initially without save button", () => {
     renderPage();
 
-    expect(screen.getByText("test_user")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "test_user" }),
+    ).toBeInTheDocument();
     expect(screen.getByText("test@example.com")).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /зберегти зміни/i }),
     ).not.toBeInTheDocument();
   });
 
-  it("should enable name editing and show save button when username changes", () => {
+  it("enables name editing, shows save/cancel buttons, and restores on cancel", async () => {
+    const user = userEvent.setup();
     renderPage();
 
-    const userNameSpan = screen.getByText("test_user");
-    fireEvent.click(userNameSpan);
+    await user.click(screen.getByRole("button", { name: "test_user" }));
 
     const input = screen.getByRole("textbox");
-    expect(input).toBeInTheDocument();
     expect(input).toHaveValue("test_user");
 
-    fireEvent.change(input, { target: { value: "new_username" } });
+    await user.clear(input);
+    await user.type(input, "new_username");
 
     expect(
       screen.getByRole("button", { name: /зберегти зміни/i }),
     ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Скасувати зміни" }));
+
+    expect(
+      screen.getByRole("button", { name: "test_user" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /зберегти зміни/i }),
+    ).not.toBeInTheDocument();
   });
 
-  it("should remove avatar preview and show save button when remove avatar is clicked", () => {
-    const userWithAvatar = {
+  it("removes avatar preview and shows save button when remove avatar is clicked", async () => {
+    const user = userEvent.setup();
+    renderPage({
       ...mockUser,
       avatarUrl: "https://example.com/avatar.jpg",
-    };
-    renderPage(userWithAvatar);
+    });
 
-    const removeBtn = screen.getByTitle("Видалити зображення");
-    expect(removeBtn).toBeInTheDocument();
-
-    fireEvent.click(removeBtn);
+    await user.click(
+      screen.getByRole("button", { name: "Видалити зображення" }),
+    );
 
     expect(screen.queryByAltText("Avatar")).not.toBeInTheDocument();
     expect(
@@ -100,16 +111,16 @@ describe("MyProfilePage - Render and Actions", () => {
     ).toBeInTheDocument();
   });
 
-  it("should submit form and trigger update mutation successfully", async () => {
+  it("submits form and hides save button on success", async () => {
+    const user = userEvent.setup();
     renderPage();
 
-    fireEvent.click(screen.getByText("test_user"));
+    await user.click(screen.getByRole("button", { name: "test_user" }));
     const input = screen.getByRole("textbox");
 
-    fireEvent.change(input, { target: { value: "updated_user" } });
-
-    const saveBtn = screen.getByRole("button", { name: /зберегти зміни/i });
-    fireEvent.click(saveBtn);
+    await user.clear(input);
+    await user.type(input, "updated_user");
+    await user.click(screen.getByRole("button", { name: /зберегти зміни/i }));
 
     await waitFor(() => {
       expect(
@@ -120,33 +131,33 @@ describe("MyProfilePage - Render and Actions", () => {
 });
 
 describe("MyProfilePage - Validation and Errors", () => {
-  it("should show Zod validation error when username contains invalid characters", async () => {
+  it("shows Zod validation error when username contains invalid characters", async () => {
+    const user = userEvent.setup();
     renderPage();
 
-    fireEvent.click(screen.getByText("test_user"));
+    await user.click(screen.getByRole("button", { name: "test_user" }));
     const input = screen.getByRole("textbox");
 
-    fireEvent.change(input, { target: { value: "invalid name!" } });
+    await user.clear(input);
+    await user.type(input, "invalid name!");
 
-    await waitFor(() => {
-      expect(
-        screen.getByText(
-          "Ім'я користувача може містити лише латинські літери, цифри, крапки та підкреслення",
-        ),
-      ).toBeInTheDocument();
-    });
+    expect(
+      await screen.findByText(
+        "Ім'я користувача може містити лише латинські літери, цифри, крапки та підкреслення",
+      ),
+    ).toBeInTheDocument();
   });
 
-  it("should handle server error when updating profile", async () => {
+  it("keeps save button visible when server returns error", async () => {
+    const user = userEvent.setup();
     renderPage();
 
-    fireEvent.click(screen.getByText("test_user"));
+    await user.click(screen.getByRole("button", { name: "test_user" }));
     const input = screen.getByRole("textbox");
 
-    fireEvent.change(input, { target: { value: "existing_user" } });
-
-    const saveBtn = screen.getByRole("button", { name: /зберегти зміни/i });
-    fireEvent.click(saveBtn);
+    await user.clear(input);
+    await user.type(input, "existing_user");
+    await user.click(screen.getByRole("button", { name: /зберегти зміни/i }));
 
     await waitFor(() => {
       expect(

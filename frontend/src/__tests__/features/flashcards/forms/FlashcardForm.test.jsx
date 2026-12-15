@@ -1,7 +1,9 @@
-import { render, fireEvent, waitFor, screen } from "@testing-library/react";
+import { render, waitFor, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../../setupTests";
+import { expectNoAxeViolations } from "../../../axe";
 import FlashcardForm from "../../../../features/flashcards/forms/FlashcardForm";
 
 const renderWithProviders = (ui) => {
@@ -14,35 +16,39 @@ const renderWithProviders = (ui) => {
 };
 
 describe("FlashcardForm - Create Mode", () => {
-  it("should render empty fields when creating a new card", () => {
-    const { container } = renderWithProviders(
-      <FlashcardForm isOpen={true} onClose={() => {}} setId={1} />,
+  it("renders empty fields when creating a new card", () => {
+    renderWithProviders(
+      <FlashcardForm isOpen={true} onClose={vi.fn()} setId={1} />,
     );
 
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
-      "Нова картка",
-    );
-    expect(container.querySelector('input[id="term-input"]').value).toBe("");
     expect(
-      container.querySelector('textarea[id="definition-input"]').value,
-    ).toBe("");
+      screen.getByRole("heading", { name: "Нова картка" }),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Термін")).toHaveValue("");
+    expect(screen.getByLabelText("Визначення")).toHaveValue("");
   });
 
-  it("should show validation errors when submitting empty form", async () => {
-    const { container } = renderWithProviders(
-      <FlashcardForm isOpen={true} onClose={() => {}} setId={1} />,
+  it("marks both fields invalid with accessible error descriptions on empty submit", async () => {
+    const user = userEvent.setup();
+    renderWithProviders(
+      <FlashcardForm isOpen={true} onClose={vi.fn()} setId={1} />,
     );
 
-    const submitButton = container.querySelector('button[type="submit"]');
-    fireEvent.click(submitButton);
+    await user.click(screen.getByRole("button", { name: "Зберегти" }));
+
+    const termInput = screen.getByLabelText("Термін");
+    const defInput = screen.getByLabelText("Визначення");
 
     await waitFor(() => {
-      const errors = container.querySelectorAll(".text-danger");
-      expect(errors.length).toBeGreaterThan(0);
+      expect(termInput).toBeInvalid();
+      expect(termInput).toHaveAccessibleDescription("Введіть термін");
+      expect(defInput).toBeInvalid();
+      expect(defInput).toHaveAccessibleDescription("Введіть визначення");
     });
   });
 
-  it("should successfully create a new flashcard via POST request", async () => {
+  it("creates a new flashcard via POST request", async () => {
+    const user = userEvent.setup();
     const mockOnClose = vi.fn();
     let sentPayload = null;
 
@@ -53,17 +59,20 @@ describe("FlashcardForm - Create Mode", () => {
       }),
     );
 
-    const { container } = renderWithProviders(
-      <FlashcardForm isOpen={true} onClose={mockOnClose} setId={1} />,
+    renderWithProviders(
+      <FlashcardForm
+        isOpen={true}
+        onClose={mockOnClose}
+        setId={1}
+        totalItems={0}
+        pageSize={10}
+        handlePageChange={vi.fn()}
+      />,
     );
 
-    const termInput = container.querySelector('input[id="term-input"]');
-    const defInput = container.querySelector('textarea[id="definition-input"]');
-    const submitButton = container.querySelector('button[type="submit"]');
-
-    fireEvent.change(termInput, { target: { value: "New Term" } });
-    fireEvent.change(defInput, { target: { value: "New Definition" } });
-    fireEvent.click(submitButton);
+    await user.type(screen.getByLabelText("Термін"), "New Term");
+    await user.type(screen.getByLabelText("Визначення"), "New Definition");
+    await user.click(screen.getByRole("button", { name: "Зберегти" }));
 
     await waitFor(() => {
       expect(mockOnClose).toHaveBeenCalled();
@@ -74,36 +83,48 @@ describe("FlashcardForm - Create Mode", () => {
     });
   });
 
-  it("should fetch and fill definition hint when clicking hint button", async () => {
+  it("fetches and fills definition hint when clicking hint button", async () => {
+    const user = userEvent.setup();
     server.use(
       http.post("*/api/sets/1/flashcards/hint", () => {
         return HttpResponse.json("Generated Hint Definition", { status: 200 });
       }),
     );
 
-    const { container } = renderWithProviders(
-      <FlashcardForm isOpen={true} onClose={() => {}} setId={1} />,
+    renderWithProviders(
+      <FlashcardForm isOpen={true} onClose={vi.fn()} setId={1} />,
     );
 
-    const termInput = container.querySelector('input[id="term-input"]');
-    const defInput = container.querySelector('textarea[id="definition-input"]');
-    const hintButton = screen.getByTitle("Підказка");
+    const hintButton = screen.getByRole("button", {
+      name: "Згенерувати підказку визначення",
+    });
 
     expect(hintButton).toBeDisabled();
 
-    fireEvent.change(termInput, { target: { value: "Apple" } });
-    expect(hintButton).not.toBeDisabled();
+    await user.type(screen.getByLabelText("Термін"), "Apple");
+    expect(hintButton).toBeEnabled();
 
-    fireEvent.click(hintButton);
+    await user.click(hintButton);
 
     await waitFor(() => {
-      expect(defInput.value).toBe("Generated Hint Definition");
+      expect(screen.getByLabelText("Визначення")).toHaveValue(
+        "Generated Hint Definition",
+      );
     });
+  });
+
+  it("has no accessibility violations", async () => {
+    const { container } = renderWithProviders(
+      <FlashcardForm isOpen={true} onClose={vi.fn()} setId={1} />,
+    );
+
+    await expectNoAxeViolations(container);
   });
 });
 
 describe("FlashcardForm - Edit Mode", () => {
-  it("should prepopulate fields with initialData and send PUT request on submit", async () => {
+  it("prepopulates fields with initialData and sends PUT request on submit", async () => {
+    const user = userEvent.setup();
     const mockCard = {
       id: 42,
       term: "Old Term",
@@ -122,7 +143,7 @@ describe("FlashcardForm - Edit Mode", () => {
       }),
     );
 
-    const { container } = renderWithProviders(
+    renderWithProviders(
       <FlashcardForm
         isOpen={true}
         onClose={mockOnClose}
@@ -131,20 +152,21 @@ describe("FlashcardForm - Edit Mode", () => {
       />,
     );
 
-    expect(screen.getByRole("heading", { level: 2 }).textContent).toBe(
-      "Редагування картки",
-    );
+    expect(
+      screen.getByRole("heading", { name: "Редагування картки" }),
+    ).toBeInTheDocument();
 
-    const termInput = container.querySelector('input[id="term-input"]');
-    const defInput = container.querySelector('textarea[id="definition-input"]');
-    const submitButton = container.querySelector('button[type="submit"]');
+    const termInput = screen.getByLabelText("Термін");
+    const defInput = screen.getByLabelText("Визначення");
 
-    expect(termInput.value).toBe("Old Term");
-    expect(defInput.value).toBe("Old Definition");
+    expect(termInput).toHaveValue("Old Term");
+    expect(defInput).toHaveValue("Old Definition");
 
-    fireEvent.change(termInput, { target: { value: "Updated Term" } });
-    fireEvent.change(defInput, { target: { value: "Updated Definition" } });
-    fireEvent.click(submitButton);
+    await user.clear(termInput);
+    await user.type(termInput, "Updated Term");
+    await user.clear(defInput);
+    await user.type(defInput, "Updated Definition");
+    await user.click(screen.getByRole("button", { name: "Зберегти" }));
 
     await waitFor(() => {
       expect(mockOnClose).toHaveBeenCalled();

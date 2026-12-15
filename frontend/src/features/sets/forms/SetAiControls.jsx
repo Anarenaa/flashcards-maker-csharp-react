@@ -2,10 +2,10 @@ import AiFileControl from "./AiFileControl";
 import AiLimitControl from "./AiLimitControl";
 import styles from "./SetForm.module.scss";
 
-export default function SetAiControls({ register, setValue }) {
+export default function SetAiControls({ setValue }) {
   return (
     <div className={styles.aiControls}>
-      <AiFileControl register={register} setValue={setValue} />
+      <AiFileControl setValue={setValue} />
       <AiLimitControl setValue={setValue} />
     </div>
   );

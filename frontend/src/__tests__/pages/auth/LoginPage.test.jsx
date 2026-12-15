@@ -1,4 +1,5 @@
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { render, waitFor, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { expectNoAxeViolations } from "../../axe";
 import { BrowserRouter } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -19,75 +20,54 @@ const renderLoginPage = () => {
   );
 };
 
-describe("Form and local validation", () => {
-  let container;
-  let usernameInput;
-  let passwordInput;
+describe("LoginPage - Form and local validation", () => {
+  it("loads with empty inputs and no alerts initially", () => {
+    renderLoginPage();
 
-  beforeEach(() => {
-    const rendered = renderLoginPage();
-    container = rendered.container;
-
-    usernameInput = container.querySelector('input[name="userNameOrEmail"]');
-    passwordInput = container.querySelector('input[type="password"]');
+    expect(screen.getByLabelText("Нікнейм або email")).toHaveValue("");
+    expect(screen.getByLabelText("Пароль")).toHaveValue("");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("should load with empty inputs and no error messages initially", () => {
-    const errorInputs = container.querySelectorAll(".text-danger");
+  it("allows the user to fill out the form fields", async () => {
+    const user = userEvent.setup();
+    renderLoginPage();
 
-    expect(usernameInput).not.toBeNull();
-    expect(passwordInput).not.toBeNull();
-    expect(usernameInput.value).toBe("");
-    expect(passwordInput.value).toBe("");
-    expect(errorInputs).toHaveLength(0);
+    const usernameInput = screen.getByLabelText("Нікнейм або email");
+    const passwordInput = screen.getByLabelText("Пароль");
+
+    await user.type(usernameInput, "ananas");
+    await user.type(passwordInput, "super-password-123");
+
+    expect(usernameInput).toHaveValue("ananas");
+    expect(passwordInput).toHaveValue("super-password-123");
   });
 
-  it("should allow the user to fill out the form fields successfully", () => {
-    fireEvent.change(usernameInput, { target: { value: "ananas" } });
-    fireEvent.change(passwordInput, {
-      target: { value: "super-password-123" },
-    });
+  it("marks fields invalid with accessible descriptions when submitting empty form", async () => {
+    const user = userEvent.setup();
+    renderLoginPage();
 
-    expect(usernameInput.value).toBe("ananas");
-    expect(passwordInput.value).toBe("super-password-123");
-  });
+    await user.click(screen.getByRole("button", { name: "Увійти" }));
 
-  it("should highlight fields and display validation errors when submitting an empty form", async () => {
-    const submitButton = container.querySelector('button[type="submit"]');
-
-    fireEvent.change(usernameInput, { target: { value: "" } });
-    fireEvent.change(passwordInput, { target: { value: "" } });
-
-    fireEvent.click(submitButton);
+    const usernameInput = screen.getByLabelText("Нікнейм або email");
+    const passwordInput = screen.getByLabelText("Пароль");
 
     await waitFor(() => {
-      const errorMessages = container.querySelectorAll(".text-danger");
-      expect(errorMessages).toHaveLength(2);
-
-      expect(usernameInput).toHaveClass("error-input");
-      expect(passwordInput).toHaveClass("error-input");
-
-      expect(errorMessages[0].textContent).toContain("ім'я");
-      expect(errorMessages[1].textContent).toContain("пароль");
+      expect(usernameInput).toBeInvalid();
+      expect(usernameInput).toHaveAccessibleDescription(
+        expect.stringContaining("ім'я"),
+      );
+      expect(passwordInput).toBeInvalid();
+      expect(passwordInput).toHaveAccessibleDescription(
+        expect.stringContaining("пароль"),
+      );
     });
   });
 });
 
-describe("API interaction (MSW)", () => {
-  let container;
-  let usernameInput;
-  let passwordInput;
-  let submitButton;
-
-  beforeEach(() => {
-    const rendered = renderLoginPage();
-    container = rendered.container;
-    usernameInput = container.querySelector('input[name="userNameOrEmail"]');
-    passwordInput = container.querySelector('input[type="password"]');
-    submitButton = container.querySelector('button[type="submit"]');
-  });
-
-  it("should successfully log in and handle 200 OK response with JWT", async () => {
+describe("LoginPage - API interaction (MSW)", () => {
+  it("logs in and navigates to /main on 200 OK", async () => {
+    const user = userEvent.setup();
     server.use(
       http.post("*/api/auth/login", () => {
         return HttpResponse.json({
@@ -99,20 +79,23 @@ describe("API interaction (MSW)", () => {
       }),
     );
 
-    fireEvent.change(usernameInput, {
-      target: { value: "mika.akima.22@gmail.com" },
-    });
-    fireEvent.change(passwordInput, { target: { value: "correct-password" } });
-    fireEvent.click(submitButton);
+    renderLoginPage();
+
+    await user.type(
+      screen.getByLabelText("Нікнейм або email"),
+      "mika.akima.22@gmail.com",
+    );
+    await user.type(screen.getByLabelText("Пароль"), "correct-password");
+    await user.click(screen.getByRole("button", { name: "Увійти" }));
 
     await waitFor(() => {
-      const errorMessages = container.querySelectorAll(".text-danger");
-      expect(errorMessages).toHaveLength(0);
+      expect(screen.queryByRole("alert")).not.toBeInTheDocument();
       expect(window.location.pathname).toBe("/main");
     });
   });
 
-  it("should display error message when username or email is not found", async () => {
+  it("displays error message when username or email is not found", async () => {
+    const user = userEvent.setup();
     server.use(
       http.post("*/api/auth/login", () => {
         return HttpResponse.json(
@@ -126,45 +109,47 @@ describe("API interaction (MSW)", () => {
       }),
     );
 
-    fireEvent.change(usernameInput, { target: { value: "unknown@gmail.com" } });
-    fireEvent.change(passwordInput, { target: { value: "some-password" } });
-    fireEvent.click(submitButton);
+    renderLoginPage();
 
-    await waitFor(() => {
-      const errorText = container.querySelector(".text-danger");
-      expect(errorText.textContent).toContain(
+    await user.type(
+      screen.getByLabelText("Нікнейм або email"),
+      "unknown@gmail.com",
+    );
+    await user.type(screen.getByLabelText("Пароль"), "some-password");
+    await user.click(screen.getByRole("button", { name: "Увійти" }));
+
+    expect(
+      await screen.findByText(
         "Користувача з таким логіном або email не знайдено",
-      );
-    });
+      ),
+    ).toBeInTheDocument();
   });
 
-  it("should display custom backend error when password is incorrect", async () => {
+  it("displays custom backend error when password is incorrect", async () => {
+    const user = userEvent.setup();
     server.use(
       http.post("*/api/auth/login", () => {
         return HttpResponse.json(
-          {
-            Password: ["Неправильний пароль"],
-          },
+          { Password: ["Неправильний пароль"] },
           { status: 400 },
         );
       }),
     );
 
-    fireEvent.change(usernameInput, {
-      target: { value: "mika.akima.22@gmail.com" },
-    });
-    fireEvent.change(passwordInput, {
-      target: { value: "wrong-password-123" },
-    });
-    fireEvent.click(submitButton);
+    renderLoginPage();
 
-    await waitFor(() => {
-      const passwordError = container.querySelector(".text-danger");
-      expect(passwordError.textContent).toContain("Неправильний пароль");
-    });
+    await user.type(
+      screen.getByLabelText("Нікнейм або email"),
+      "mika.akima.22@gmail.com",
+    );
+    await user.type(screen.getByLabelText("Пароль"), "wrong-password-123");
+    await user.click(screen.getByRole("button", { name: "Увійти" }));
+
+    expect(await screen.findByText("Неправильний пароль")).toBeInTheDocument();
   });
 
   it("has no accessibility violations", async () => {
+    const { container } = renderLoginPage();
     await expectNoAxeViolations(container);
   });
 });

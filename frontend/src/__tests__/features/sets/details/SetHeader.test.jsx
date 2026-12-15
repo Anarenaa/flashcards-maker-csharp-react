@@ -1,10 +1,10 @@
-import { render, fireEvent, waitFor } from "@testing-library/react";
+import { render, waitFor, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter } from "react-router";
 import { http, HttpResponse } from "msw";
 import { server } from "../../../../setupTests";
 import SetHeader from "../../../../features/sets/details/SetHeader";
-import styles from "../../../../features/sets/details/SetHeader.module.scss";
 
 const renderWithProviders = (ui) => {
   const queryClient = new QueryClient({
@@ -17,7 +17,7 @@ const renderWithProviders = (ui) => {
   );
 };
 
-it("should render set info, categories, and action buttons correctly", () => {
+it("renders set info, categories, and action buttons", () => {
   const mockSetInfo = {
     id: 1,
     name: "Test Set",
@@ -28,10 +28,10 @@ it("should render set info, categories, and action buttons correctly", () => {
     lastUpdatedAt: "2026-01-01",
   };
 
-  const { container } = renderWithProviders(
+  renderWithProviders(
     <SetHeader
       setInfo={mockSetInfo}
-      onBack={() => {}}
+      onBack={vi.fn()}
       backLabel="Back"
       isMine={true}
       ownerActions={
@@ -40,40 +40,21 @@ it("should render set info, categories, and action buttons correctly", () => {
           <button type="button">+ Категорія</button>
         </>
       }
-      onPractice={() => {}}
+      onPractice={vi.fn()}
     />,
   );
 
-  // Check title and description
-  expect(container.querySelector("h1").textContent).toBe("Test Set");
-  expect(container.querySelector(`.${styles.description}`).textContent).toBe(
-    "Test Description",
-  );
-
-  // Check category tag rendering
-  expect(container.querySelector(`.${styles.tag}`).textContent).toContain(
-    "React",
-  );
-
-  // Check action buttons when isMine is true
-  const buttons = container.querySelectorAll("button");
-  const addCardBtn = Array.from(buttons).find((b) =>
-    b.textContent.includes("+ Картка"),
-  );
-  const addTagBtn = Array.from(buttons).find((b) =>
-    b.textContent.includes("+ Категорія"),
-  );
-
-  expect(addCardBtn).not.toBeUndefined();
-  expect(addTagBtn).not.toBeUndefined();
-
-  const practiceBtn = Array.from(buttons).find((b) =>
-    b.textContent.includes("Практикувати"),
-  );
-  expect(practiceBtn).not.toBeDisabled();
+  expect(screen.getByRole("heading", { name: "Test Set" })).toBeInTheDocument();
+  expect(screen.getByText("Test Description")).toBeInTheDocument();
+  expect(screen.getByText("React")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "+ Картка" })).toBeInTheDocument();
+  expect(
+    screen.getByRole("button", { name: "+ Категорія" }),
+  ).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Практикувати" })).toBeEnabled();
 });
 
-it("should disable practice button when flashcardsCount is 0", () => {
+it("disables practice button when flashcardsCount is 0", () => {
   const mockSetInfo = {
     id: 1,
     name: "Empty Set",
@@ -81,21 +62,21 @@ it("should disable practice button when flashcardsCount is 0", () => {
     flashcardsCount: 0,
   };
 
-  const { container } = renderWithProviders(
+  renderWithProviders(
     <SetHeader
       setInfo={mockSetInfo}
-      onBack={() => {}}
+      onBack={vi.fn()}
       backLabel="Back"
       isMine={false}
-      onPractice={() => {}}
+      onPractice={vi.fn()}
     />,
   );
 
-  const practiceBtn = container.querySelector(`.${styles.btnPractice}`);
-  expect(practiceBtn).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Практикувати" })).toBeDisabled();
 });
 
-it("should render ownerActions and call onPractice when clicked", () => {
+it("renders ownerActions and calls callbacks when clicked", async () => {
+  const user = userEvent.setup();
   const handleAddCard = vi.fn();
   const handleAddCategory = vi.fn();
   const handlePractice = vi.fn();
@@ -106,10 +87,10 @@ it("should render ownerActions and call onPractice when clicked", () => {
     flashcardsCount: 3,
   };
 
-  const { container } = renderWithProviders(
+  renderWithProviders(
     <SetHeader
       setInfo={mockSetInfo}
-      onBack={() => {}}
+      onBack={vi.fn()}
       backLabel="Back"
       isMine={true}
       ownerActions={
@@ -126,28 +107,18 @@ it("should render ownerActions and call onPractice when clicked", () => {
     />,
   );
 
-  const buttons = container.querySelectorAll("button");
-  const addCardBtn = Array.from(buttons).find((b) =>
-    b.textContent.includes("+ Картка"),
-  );
-  const addCategoryBtn = Array.from(buttons).find((b) =>
-    b.textContent.includes("+ Категорія"),
-  );
-  const practiceBtn = Array.from(buttons).find((b) =>
-    b.textContent.includes("Практикувати"),
-  );
-
-  fireEvent.click(addCardBtn);
+  await user.click(screen.getByRole("button", { name: "+ Картка" }));
   expect(handleAddCard).toHaveBeenCalledTimes(1);
 
-  fireEvent.click(addCategoryBtn);
+  await user.click(screen.getByRole("button", { name: "+ Категорія" }));
   expect(handleAddCategory).toHaveBeenCalledTimes(1);
 
-  fireEvent.click(practiceBtn);
+  await user.click(screen.getByRole("button", { name: "Практикувати" }));
   expect(handlePractice).toHaveBeenCalledTimes(1);
 });
 
-it("should send remove category request when clicking category remove button", async () => {
+it("sends remove category request when clicking category remove button", async () => {
+  const user = userEvent.setup();
   let apiCalled = false;
   server.use(
     http.post("*/api/my-sets/1/remove-category", ({ request }) => {
@@ -166,24 +137,19 @@ it("should send remove category request when clicking category remove button", a
     flashcardsCount: 2,
   };
 
-  const { container } = renderWithProviders(
+  renderWithProviders(
     <SetHeader
       setInfo={mockSetInfo}
-      onBack={() => {}}
+      onBack={vi.fn()}
       backLabel="Back"
       isMine={true}
-      ownerActions={
-        <>
-          <button type="button">+ Картка</button>
-          <button type="button">+ Категорія</button>
-        </>
-      }
-      onPractice={() => {}}
+      onPractice={vi.fn()}
     />,
   );
 
-  const removeCategoryBtn = container.querySelector(`.${styles.tag} button`);
-  fireEvent.click(removeCategoryBtn);
+  await user.click(
+    screen.getByRole("button", { name: "Видалити категорію React" }),
+  );
 
   await waitFor(() => {
     expect(apiCalled).toBe(true);

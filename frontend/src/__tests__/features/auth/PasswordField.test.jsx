@@ -1,5 +1,5 @@
-import { render, fireEvent, screen } from "@testing-library/react";
-import { it, expect, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import PasswordField from "../../../features/auth/PasswordField";
 
 const mockRegister =
@@ -9,27 +9,23 @@ const mockRegister =
     onChange: handleChange,
   });
 
-it("should render input with correct placeholder, name, and class", () => {
-  const { container } = render(
+it("renders a masked password input with placeholder and name", () => {
+  render(
     <PasswordField
       placeholder="Введіть пароль"
       name="password"
-      inputClassName="custom-input-class"
       register={mockRegister("password")}
     />,
   );
 
-  const input = container.querySelector("input");
-
-  expect(input).not.toBeNull();
-  expect(input.getAttribute("placeholder")).toBe("Введіть пароль");
-  expect(input.getAttribute("name")).toBe("password");
-  expect(input.getAttribute("type")).toBe("password");
-  expect(input).toHaveClass("custom-input-class");
+  const input = screen.getByPlaceholderText("Введіть пароль");
+  expect(input).toHaveAttribute("name", "password");
+  expect(input).toHaveAttribute("type", "password");
 });
 
-it("should toggle input type between 'password' and 'text' on icon click", () => {
-  const { container } = render(
+it("toggles password visibility when clicking the eye button", async () => {
+  const user = userEvent.setup();
+  render(
     <PasswordField
       placeholder="Password"
       name="password"
@@ -37,22 +33,24 @@ it("should toggle input type between 'password' and 'text' on icon click", () =>
     />,
   );
 
-  const input = container.querySelector("input");
-  const toggleButton = screen.getByRole("button", { name: "Показати пароль" });
+  const input = screen.getByPlaceholderText("Password");
+  const showBtn = screen.getByRole("button", { name: "Показати пароль" });
 
-  expect(input.getAttribute("type")).toBe("password");
+  expect(input).toHaveAttribute("type", "password");
 
-  fireEvent.click(toggleButton);
-  expect(input.getAttribute("type")).toBe("text");
+  await user.click(showBtn);
+  expect(input).toHaveAttribute("type", "text");
 
-  fireEvent.click(toggleButton);
-  expect(input.getAttribute("type")).toBe("password");
+  const hideBtn = screen.getByRole("button", { name: "Приховати пароль" });
+  await user.click(hideBtn);
+  expect(input).toHaveAttribute("type", "password");
 });
 
-it("should call onChange handler when typing", () => {
+it("calls onChange handler when typing", async () => {
+  const user = userEvent.setup();
   const handleChange = vi.fn();
 
-  const { container } = render(
+  render(
     <PasswordField
       placeholder="Password"
       name="password"
@@ -60,9 +58,7 @@ it("should call onChange handler when typing", () => {
     />,
   );
 
-  const input = container.querySelector("input");
-
-  fireEvent.change(input, { target: { value: "my-secret-pass" } });
+  await user.type(screen.getByPlaceholderText("Password"), "my-secret-pass");
 
   expect(handleChange).toHaveBeenCalled();
 });
