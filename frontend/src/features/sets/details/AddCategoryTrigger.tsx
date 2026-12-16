@@ -1,14 +1,11 @@
 import { useState } from "react";
 import Button from "../../../components/ui/Button";
 import AddCategoryForm from "../forms/AddCategoryForm";
-import type { EntityId } from "../../../types/models";
+import { useSetDetailsContext } from "./setDetailsContext";
 import styles from "./SetHeader.module.scss";
 
-export interface AddCategoryTriggerProps {
-  setId?: EntityId;
-}
-
-export default function AddCategoryTrigger({ setId }: AddCategoryTriggerProps) {
+export default function AddCategoryTrigger() {
+  const { setId } = useSetDetailsContext();
   const [isOpen, setIsOpen] = useState(false);
 
   return (

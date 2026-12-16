@@ -3,6 +3,7 @@ import { Sparkles } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import FlashcardTile from "./FlashcardTile";
+import { useSetDetailsContext } from "./setDetailsContext";
 import Loader from "../../../components/ui/Loader";
 import { flashcardsApi } from "../../../api/flashcardsApi";
 import { queryKeys } from "../../../api/queryKeys";
@@ -15,11 +16,8 @@ import styles from "./FlashcardsGrid.module.scss";
 
 export interface FlashcardsGridProps {
   cards?: Flashcard[];
-  setId?: EntityId;
   flashcardsCount?: number;
   isLoading: boolean;
-  isMine?: boolean;
-  isLanguageType?: boolean;
   emptyText?: string;
   loadingText?: string;
   page: number;
@@ -29,17 +27,15 @@ export interface FlashcardsGridProps {
 
 function FlashcardsGrid({
   cards,
-  setId,
   flashcardsCount,
   isLoading,
-  isMine,
-  isLanguageType,
   emptyText,
   loadingText = "Завантажуємо картки...",
   page,
   pagination,
   onPageChange,
 }: FlashcardsGridProps) {
+  const { setId } = useSetDetailsContext();
   const queryClient = useQueryClient();
 
   const deleteMutation = useMutation({
@@ -81,9 +77,6 @@ function FlashcardsGrid({
           <FlashcardTile
             key={card.id}
             card={card}
-            setId={setId}
-            isMine={isMine}
-            isLanguageType={isLanguageType}
             onDelete={deleteMutation.mutate}
           />
         ))

@@ -2,13 +2,7 @@ import { useState } from "react";
 import SetForm from "./forms/SetForm";
 import styles from "./CreateSetCard.module.scss";
 
-export interface CreateSetCardProps {
-  isTheOnlyUserMode?: boolean;
-}
-
-export default function CreateSetCard({
-  isTheOnlyUserMode,
-}: CreateSetCardProps) {
+export default function CreateSetCard() {
   const [isFormOpen, setIsFormOpen] = useState(false);
 
   return (
@@ -23,11 +17,7 @@ export default function CreateSetCard({
       </button>
 
       {isFormOpen && (
-        <SetForm
-          isOpen={isFormOpen}
-          onClose={() => setIsFormOpen(false)}
-          isTheOnlyUserMode={isTheOnlyUserMode}
-        />
+        <SetForm isOpen={isFormOpen} onClose={() => setIsFormOpen(false)} />
       )}
     </>
   );

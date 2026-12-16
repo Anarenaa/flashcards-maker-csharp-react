@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useForm, type Resolver } from "react-hook-form";
+import { useForm, useFormContext, type Resolver } from "react-hook-form";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toFormData } from "axios";
@@ -51,6 +51,10 @@ export interface SetFormValues extends SetPayload {
   cardsCount?: number | null;
 }
 
+export function useSetFormContext() {
+  return useFormContext<SetFormValues>();
+}
+
 export interface UseSetFormParams {
   initialData?: FlashcardSet | null;
   onClose: () => void;
@@ -90,16 +94,7 @@ export function useSetForm({ initialData, onClose }: UseSetFormParams) {
     ) as ReturnType<Resolver<SetFormValues>>;
   };
 
-  const {
-    register,
-    control,
-    handleSubmit,
-    getValues,
-    setValue,
-    setError,
-    reset,
-    formState: { errors, isSubmitting },
-  } = useForm<SetFormValues>({
+  const methods = useForm<SetFormValues>({
     resolver,
     values: initialData
       ? {
@@ -122,6 +117,15 @@ export function useSetForm({ initialData, onClose }: UseSetFormParams) {
           cardsCount: undefined,
         },
   });
+
+  const {
+    handleSubmit,
+    getValues,
+    setValue,
+    setError,
+    reset,
+    formState: { isSubmitting },
+  } = methods;
 
   const createSetMutation = useMutation({
     mutationFn: ({
@@ -239,10 +243,7 @@ export function useSetForm({ initialData, onClose }: UseSetFormParams) {
 
   return {
     types,
-    control,
-    register,
-    setValue,
-    errors,
+    methods,
     isPending,
     isAiEnabled,
     setIsAiEnabled,

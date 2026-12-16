@@ -34,7 +34,7 @@ flowchart LR
     Profile["MyProfilePage"]
     SettingsPub["PublicitySettingRow"]
     SettingsSolo["SingleUserModeSettingRow"]
-    MySets["MySetsPage"]
+    SetFormNode["SetForm"]
     DataLayouts["SetsPageLayout / SetDetailsLayout<br/>PracticeMapPage / PracticeTestPage"]
   end
 
@@ -44,7 +44,8 @@ flowchart LR
   Auth -->|"user.isPublic"| SettingsPub
 
   Zustand -->|"isTheOnlyUserMode"| Header
-  Zustand -->|"isTheOnlyUserMode"| MySets
+  Zustand -->|"isTheOnlyUserMode"| DataLayouts
+  Zustand -->|"isTheOnlyUserMode"| SetFormNode
   Zustand -->|"isTheOnlyUserMode, setTheOnlyUserMode"| SettingsSolo
 
   TQ -->|"useQuery / useMutation"| DataLayouts
@@ -67,7 +68,8 @@ flowchart TD
   Protected --> Details["SetDetailsPage / MySetDetailsPage"]
   Protected --> PracticeMap["PracticeMapPage"]
   Protected --> PracticeTest["PracticeTestPage"]
-  Protected --> UserPub["UserProfilePage / UserSetsPage"]
+  Protected --> UserProfile["UserProfilePage"]
+  Protected --> UserSets["UserSetsPage"]
 
   Layout --> Header["Header"]
   Layout --> Explore["ExploreSetsPage"]
@@ -75,54 +77,65 @@ flowchart TD
   Layout --> MyProfile["MyProfilePage"]
   Layout --> Settings["SettingsPage"]
 
-  Explore -->|"endpoint, isMine=false"| SetsLayout["SetsPageLayout"]
-  MySets -->|"endpoint, isMine=true, extraCard"| SetsLayout
-  MySets -->|"isTheOnlyUserMode"| CreateCard["CreateSetCard"]
-  CreateCard --> SetForm["SetForm"]
-  SetForm --> SetLang["SetLanguageFields"]
+  Explore -->|"endpoint, isMine=false, loadingText, emptyText"| SetsLayout["SetsPageLayout"]
+  MySets -->|"endpoint, isMine=true, loadingText, extraCard"| SetsLayout
+  MySets --> CreateCard["CreateSetCard"]
+  CreateCard -->|"isOpen, onClose"| SetForm["SetForm<br/>(FormProvider)"]
+  SetForm -->|"types, onSwapLanguages"| SetLang["SetLanguageFields"]
   SetForm --> SetAiPrompt["SetAiPromptField"]
-  SetForm --> SetAiCtrl["SetAiControls"]
-  SetAiCtrl --> AiFile["AiFileControl"]
-  SetAiCtrl --> AiLimit["AiLimitControl"]
+  SetForm --> AiFile["AiFileControl"]
+  SetForm --> AiLimit["AiLimitControl"]
+  SetForm -->|"cards, onRemove"| GenPreview["GeneratedCardsPreview"]
 
-  SetsLayout -->|"filters, categories, types, onChange"| FilterPanel["SetsFilterPanel"]
-  FilterPanel --> Tabs["SetsProgressTabs"]
-  FilterPanel --> SearchBar["SetsSearchBar"]
-  FilterPanel --> Filters["SetsFilters"]
-  SetsLayout -->|"sets, isMine, withTop"| SetsGrid["SetsGrid"]
+  SetsLayout -->|"filters, categories, types, pagination, onChange, onSubmitSearch, onClearSearch, onResetFilters"| FilterPanel["SetsFilterPanel"]
+  FilterPanel -->|"activeProgress, onChange"| Tabs["SetsProgressTabs"]
+  FilterPanel -->|"startItem, endItem, totalItems, onSubmitSearch, onClearSearch"| SearchBar["SetsSearchBar"]
+  FilterPanel -->|"categoryId, setType, fromLangCode, categories, types, onChange, hasResettableFilters, onResetFilters"| Filters["SetsFilters"]
+  SetsLayout -->|"sets, withTop, isLoading, isFetching, isMine, loadingText, emptyText, extraCard"| SetsGrid["SetsGrid"]
   SetsLayout -->|"pagination, onPageChange"| Pagination["PaginationFooter"]
   SetsGrid -->|"set, isMine, withTop"| SetCard["SetCard"]
+  SetCard -->|"isOpen, onClose, initialData"| SetForm
 
   MyProfile -->|"currentUser"| ProfileForm["ProfileForm"]
-  ProfileForm --> AvatarSec["ProfileAvatarSection"]
-  MyProfile -->|"setsCount, flashcardsCount, ..."| StatsGrid["StatsGrid"]
+  ProfileForm -->|"avatarPreview, onImageChange, onRemoveAvatar"| AvatarSec["ProfileAvatarSection"]
+  MyProfile -->|"setsCount, flashcardsCount, completedSets, masteredCards"| StatsGrid["StatsGrid"]
+  UserProfile -->|"setsCount, flashcardsCount, completedSets, masteredCards, columnCount=4"| StatsGrid
+  UserSets -->|"sets, withTop=false, isLoading, isFetching, emptyText"| SetsGrid
+  UserSets -->|"pagination, onPageChange"| Pagination
 
   Settings --> PubRow["PublicitySettingRow"]
   Settings --> SoloRow["SingleUserModeSettingRow"]
   Settings --> SupportBtn["ContactSupportTrigger"]
+  SupportBtn -->|"isOpen, onClose"| SupportForm["ContactSupportForm"]
   Settings --> DelAcc["DeleteAccountSection"]
 
-  Details -->|"endpoint, setId, isMine, onBack"| DetailsLayout["SetDetailsLayout"]
-  DetailsLayout -->|"setInfo, isMine, ownerActions"| SetHeader["SetHeader"]
-  SetHeader --> AddCardBtn["AddFlashcardTrigger"]
-  AddCardBtn --> CardForm["FlashcardForm"]
-  CardForm --> HintBtn["DefinitionHintButton"]
-  SetHeader --> AddCatBtn["AddCategoryTrigger"]
+  Details -->|"endpoint, setId, isMine, onBack, backLabel, onPracticeLink"| DetailsLayout["SetDetailsLayout<br/>(SetDetailsContext)"]
+  DetailsLayout -->|"setInfo, onBack, backLabel, isMine, ownerActions, onPractice"| SetHeader["SetHeader"]
+  DetailsLayout -->|"totalItems, pageSize, onPageChange"| AddCardBtn["AddFlashcardTrigger"]
+  AddCardBtn -->|"isOpen, onClose, setId, onCardAdded"| CardForm["FlashcardForm"]
+  CardForm -->|"control, setId, onApplyHint"| HintBtn["DefinitionHintButton"]
+  DetailsLayout --> AddCatBtn["AddCategoryTrigger"]
+  AddCatBtn -->|"isOpen, onClose, setId"| AddCatForm["AddCategoryForm"]
   DetailsLayout -->|"pagination, options, onChange"| PageSize["PageSizeSelector"]
-  DetailsLayout -->|"cards, setId, onPageChange"| CardsGrid["FlashcardsGrid"]
-  CardsGrid -->|"card, setId, isMine, onDelete"| CardTile["FlashcardTile"]
-  CardTile --> CtxModal["FlashcardContextsModal"]
-  CtxModal --> AddCtx["AddContextTrigger"]
-  CtxModal --> CtxAct["ContextActions"]
+  DetailsLayout -->|"cards, flashcardsCount, isLoading, emptyText, page, pagination, onPageChange"| CardsGrid["FlashcardsGrid"]
+  DetailsLayout -->|"pagination, onPageChange"| Pagination
+  CardsGrid -->|"card, onDelete"| CardTile["FlashcardTile"]
+  CardTile -->|"isOpen, onClose, setId, initialData"| CardForm
+  CardTile -->|"isOpen, onClose, card, isSetMine"| CtxModal["FlashcardContextsModal"]
+  CtxModal -->|"card"| AddCtx["AddContextTrigger"]
+  CtxModal -->|"card, context, isDeleting, onDelete"| CtxAct["ContextActions"]
+  AddCtx -->|"isOpen, onClose, card"| CtxForm["FlashcardContextForm"]
+  CtxAct -->|"isOpen, onClose, card, initialData"| CtxForm
 
-  PracticeMap --> PNodes["PracticeNode"]
-  PracticeMap --> ResetBtn["ResetProgressTrigger"]
-  PracticeTest --> PTask["PracticeTask"]
-  PracticeTest --> PSummary["PracticeSummary"]
-  PTask --> ReviewAct["ReviewActivity (PracticeReview)"]
-  PTask --> PQuiz["PracticeQuiz"]
-  PTask --> PMatch["PracticeMatching"]
-  PTask --> PWrite["PracticeWriting"]
+  PracticeMap -->|"name, to, unlocked, nextWillBeUnlocked, isLast"| PNodes["PracticeNode"]
+  PracticeMap -->|"onConfirmBatch, onConfirmAll"| ResetBtn["ResetProgressTrigger"]
+  ResetBtn -->|"isOpen, onConfirmBatch, onConfirmAll, onClose"| ResetModal["ResetProgressModal"]
+  PracticeTest -->|"task, currentIndex, shuffle, saveStep, markWrong, nextTask, goToPrev, isReversed"| PTask["PracticeTask"]
+  PracticeTest -->|"wrongCount, canRetry, onRetry, onRestart, onExit, onNextSession, isLastMode, isLastPage, isFinalMixedRound"| PSummary["PracticeSummary"]
+  PTask -->|"card, currentIndex, isReversed, saveStep, nextTask, goToPrev"| ReviewAct["ReviewActivity (PracticeReview)"]
+  PTask -->|"card, onAnswer, isReversed"| PQuiz["PracticeQuiz"]
+  PTask -->|"batch, shuffle, onComplete, onSaveStep"| PMatch["PracticeMatching"]
+  PTask -->|"card, onComplete, isReversed"| PWrite["PracticeWriting"]
 ```
 
 ---

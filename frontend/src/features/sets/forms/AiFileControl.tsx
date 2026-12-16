@@ -1,16 +1,12 @@
 import { useState, type KeyboardEvent } from "react";
-import type { UseFormSetValue } from "react-hook-form";
 import { Check, Plus } from "lucide-react";
-import type { SetFormValues } from "../../../hooks/useSetForm";
+import { useSetFormContext } from "../../../hooks/useSetForm";
 import styles from "./SetForm.module.scss";
 
 const DEFAULT_FILE_LABEL = "Файл не вибрано";
 
-export interface AiFileControlProps {
-  setValue: UseFormSetValue<SetFormValues>;
-}
-
-export default function AiFileControl({ setValue }: AiFileControlProps) {
+export default function AiFileControl() {
+  const { setValue } = useSetFormContext();
   const [isFileActive, setIsFileActive] = useState(false);
   const [fileName, setFileName] = useState(DEFAULT_FILE_LABEL);
 

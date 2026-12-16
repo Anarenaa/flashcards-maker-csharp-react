@@ -115,7 +115,6 @@ function SetCard({ set, isMine, withTop = true }: SetCardProps) {
           isOpen={isEditModalOpen}
           onClose={() => setIsEditModalOpen(false)}
           initialData={set}
-          isTheOnlyUserMode={!withTop}
         />
       )}
       {deletingSetId === set.id && (

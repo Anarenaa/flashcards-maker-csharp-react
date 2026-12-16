@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useSetsListWithFilters } from "../../hooks/useSetsListWithFilters";
+import { useAppStore } from "../../stores/useAppStore";
 import SetsFilterPanel from "../../features/sets/SetsFilterPanel";
 import SetsGrid from "../../features/sets/SetsGrid";
 import PaginationFooter from "../../features/sets/PaginationFooter";
@@ -9,7 +10,6 @@ export interface SetsPageLayoutProps {
   endpoint: string;
   isMine?: boolean;
   isInfinity?: boolean;
-  isTheOnlyUserMode?: boolean;
   loadingText?: string;
   emptyText?: string | null;
   extraCard?: ReactNode;
@@ -19,11 +19,11 @@ export default function SetsPageLayout({
   endpoint,
   isMine = false,
   isInfinity = false,
-  isTheOnlyUserMode,
   loadingText,
   emptyText,
   extraCard,
 }: SetsPageLayoutProps) {
+  const isTheOnlyUserMode = useAppStore((s) => s.isTheOnlyUserMode);
   const {
     sets,
     isLoading,
