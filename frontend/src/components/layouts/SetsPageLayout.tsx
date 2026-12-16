@@ -1,6 +1,10 @@
 import type { ReactNode } from "react";
 import { useSetsListWithFilters } from "../../hooks/useSetsListWithFilters";
+import { useAppStore } from "../../stores/useAppStore";
 import SetsFilterPanel from "../../features/sets/SetsFilterPanel";
+import SetsProgressTabs from "../../features/sets/filters/SetsProgressTabs";
+import SetsSearchBar from "../../features/sets/filters/SetsSearchBar";
+import SetsFilters from "../../features/sets/filters/SetsFilters";
 import SetsGrid from "../../features/sets/SetsGrid";
 import PaginationFooter from "../../features/sets/PaginationFooter";
 import ErrorState from "../ui/ErrorState";
@@ -9,7 +13,6 @@ export interface SetsPageLayoutProps {
   endpoint: string;
   isMine?: boolean;
   isInfinity?: boolean;
-  isTheOnlyUserMode?: boolean;
   loadingText?: string;
   emptyText?: string | null;
   extraCard?: ReactNode;
@@ -19,19 +22,17 @@ export default function SetsPageLayout({
   endpoint,
   isMine = false,
   isInfinity = false,
-  isTheOnlyUserMode,
   loadingText,
   emptyText,
   extraCard,
 }: SetsPageLayoutProps) {
+  const isTheOnlyUserMode = useAppStore((s) => s.isTheOnlyUserMode);
   const {
     sets,
     isLoading,
     isFetching,
     isError,
     refetch,
-    categories,
-    types,
     filters,
     pagination,
     updateFilters,
@@ -49,16 +50,28 @@ export default function SetsPageLayout({
 
   return (
     <div className="main-page-container">
-      <SetsFilterPanel
-        filters={filters}
-        categories={categories}
-        types={types}
-        pagination={pagination}
-        onChange={updateFilters}
-        onClearSearch={clearSearch}
-        onSubmitSearch={submitSearch}
-        onResetFilters={resetFilters}
+      <SetsProgressTabs
+        activeProgress={filters.progress}
+        onChange={(progress) => updateFilters({ progress })}
       />
+
+      <SetsFilterPanel>
+        <SetsSearchBar
+          startItem={pagination.startItem}
+          endItem={pagination.endItem}
+          totalItems={pagination.totalItems}
+          onSubmitSearch={submitSearch}
+          onClearSearch={clearSearch}
+        />
+
+        <SetsFilters
+          categoryId={filters.categoryId}
+          setType={filters.setType}
+          fromLangCode={filters.fromLangCode}
+          onChange={updateFilters}
+          onResetFilters={resetFilters}
+        />
+      </SetsFilterPanel>
 
       {isError ? (
         <ErrorState

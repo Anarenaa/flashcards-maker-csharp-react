@@ -4,13 +4,28 @@ import userEvent from "@testing-library/user-event";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { Flashcard } from "../../../../types/models";
 import FlashcardTile from "../../../../features/sets/details/FlashcardTile";
+import {
+  SetDetailsContext,
+  type SetDetailsContextValue,
+} from "../../../../features/sets/details/setDetailsContext";
 
-const renderWithProviders = (ui: ReactElement) => {
+const renderWithProviders = (
+  ui: ReactElement,
+  contextValue: SetDetailsContextValue = {
+    setId: 10,
+    isMine: false,
+    isLanguageType: false,
+  },
+) => {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
   return render(
-    <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>,
+    <QueryClientProvider client={queryClient}>
+      <SetDetailsContext.Provider value={contextValue}>
+        {ui}
+      </SetDetailsContext.Provider>
+    </QueryClientProvider>,
   );
 };
 
@@ -78,15 +93,7 @@ const mockCard: Flashcard = {
 };
 
 it("renders card term, definition, and pronounce button", () => {
-  renderWithProviders(
-    <FlashcardTile
-      card={mockCard}
-      setId={10}
-      isMine={false}
-      isLanguageType={false}
-      onDelete={vi.fn()}
-    />,
-  );
+  renderWithProviders(<FlashcardTile card={mockCard} onDelete={vi.fn()} />);
 
   expect(
     screen.getByRole("heading", { name: "Test Term" }),
@@ -101,13 +108,8 @@ it("shows context button only when isLanguageType is true and opens contexts mod
   const user = userEvent.setup();
   const onDelete = vi.fn();
   const { rerender } = renderWithProviders(
-    <FlashcardTile
-      card={mockCard}
-      setId={10}
-      isMine={false}
-      isLanguageType={false}
-      onDelete={onDelete}
-    />,
+    <FlashcardTile card={mockCard} onDelete={onDelete} />,
+    { setId: 10, isMine: false, isLanguageType: false },
   );
 
   expect(
@@ -116,13 +118,11 @@ it("shows context button only when isLanguageType is true and opens contexts mod
 
   rerender(
     <QueryClientProvider client={new QueryClient()}>
-      <FlashcardTile
-        card={mockCard}
-        setId={10}
-        isMine={false}
-        isLanguageType={true}
-        onDelete={onDelete}
-      />
+      <SetDetailsContext.Provider
+        value={{ setId: 10, isMine: false, isLanguageType: true }}
+      >
+        <FlashcardTile card={mockCard} onDelete={onDelete} />
+      </SetDetailsContext.Provider>
     </QueryClientProvider>,
   );
 
@@ -134,15 +134,11 @@ it("shows context button only when isLanguageType is true and opens contexts mod
 
 it("renders actions and opens edit form when isMine is true", async () => {
   const user = userEvent.setup();
-  renderWithProviders(
-    <FlashcardTile
-      card={mockCard}
-      setId={10}
-      isMine={true}
-      isLanguageType={false}
-      onDelete={vi.fn()}
-    />,
-  );
+  renderWithProviders(<FlashcardTile card={mockCard} onDelete={vi.fn()} />, {
+    setId: 10,
+    isMine: true,
+    isLanguageType: false,
+  });
 
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
@@ -155,15 +151,11 @@ it("opens confirmation modal and calls onDelete on confirmation", async () => {
   const user = userEvent.setup();
   const onDelete = vi.fn();
 
-  renderWithProviders(
-    <FlashcardTile
-      card={mockCard}
-      setId={10}
-      isMine={true}
-      isLanguageType={false}
-      onDelete={onDelete}
-    />,
-  );
+  renderWithProviders(<FlashcardTile card={mockCard} onDelete={onDelete} />, {
+    setId: 10,
+    isMine: true,
+    isLanguageType: false,
+  });
 
   await user.click(screen.getByRole("button", { name: "Видалити" }));
   expect(screen.getByRole("dialog")).toBeInTheDocument();

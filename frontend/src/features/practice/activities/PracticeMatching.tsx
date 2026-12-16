@@ -1,4 +1,5 @@
 import { useState, useMemo } from "react";
+import { shuffle } from "../../../utils/shuffle";
 import type { Flashcard } from "../../../types/models";
 import styles from "./PracticeMatching.module.scss";
 
@@ -18,14 +19,12 @@ type MatchingItemStatus = "correct" | "wrong";
 
 export interface PracticeMatchingProps {
   batch: Flashcard[];
-  shuffle: <T>(arr: T[]) => T[];
   onComplete: () => void;
   onSaveStep: (id: number, correct: boolean, mode: number) => void;
 }
 
 export default function PracticeMatching({
   batch,
-  shuffle,
   onComplete,
   onSaveStep,
 }: PracticeMatchingProps) {
@@ -52,7 +51,7 @@ export default function PracticeMatching({
       shuffle(
         batch.map((c) => ({ id: c.id, text: c.term, type: "t" as const })),
       ),
-    [batch, shuffle],
+    [batch],
   );
 
   const defs = useMemo<MatchingCardItem[]>(
@@ -64,7 +63,7 @@ export default function PracticeMatching({
           type: "d" as const,
         })),
       ),
-    [batch, shuffle],
+    [batch],
   );
 
   const handleItemClick = (item: MatchingCardItem, elementKey: string) => {

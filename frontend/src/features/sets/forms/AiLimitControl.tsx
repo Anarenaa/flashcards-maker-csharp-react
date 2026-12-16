@@ -1,17 +1,13 @@
 import { useState, type KeyboardEvent } from "react";
-import type { UseFormSetValue } from "react-hook-form";
 import { Check } from "lucide-react";
 import Stepper, { type StepperValue } from "../../../components/ui/Stepper";
-import type { SetFormValues } from "../../../hooks/useSetForm";
+import { useSetFormContext } from "../../../hooks/useSetForm";
 import styles from "./SetForm.module.scss";
 
 const DEFAULT_CARDS_COUNT = 10;
 
-export interface AiLimitControlProps {
-  setValue: UseFormSetValue<SetFormValues>;
-}
-
-export default function AiLimitControl({ setValue }: AiLimitControlProps) {
+export default function AiLimitControl() {
+  const { setValue } = useSetFormContext();
   const [isLimitActive, setIsLimitActive] = useState(false);
   const [cardsCount, setCardsCount] =
     useState<StepperValue>(DEFAULT_CARDS_COUNT);

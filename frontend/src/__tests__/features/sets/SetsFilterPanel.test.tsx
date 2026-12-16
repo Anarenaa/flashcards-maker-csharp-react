@@ -1,14 +1,33 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import SetsFilterPanel, {
-  type SetsFilterPanelProps,
-} from "../../../features/sets/SetsFilterPanel";
+import SetsFilterPanel from "../../../features/sets/SetsFilterPanel";
+import SetsProgressTabs from "../../../features/sets/filters/SetsProgressTabs";
+import SetsSearchBar from "../../../features/sets/filters/SetsSearchBar";
+import SetsFilters from "../../../features/sets/filters/SetsFilters";
+import type { PaginationMeta, SetsFiltersState } from "../../../types/models";
 
 vi.mock("../../../constants/languages", () => ({
   LANGUAGES: [{ code: "de", name: "Німецька" }],
 }));
 
-const defaultProps: SetsFilterPanelProps = {
+vi.mock("../../../hooks/useCategories", () => ({
+  useCategories: () => [{ id: 1, name: "Побутова" }],
+}));
+
+vi.mock("../../../hooks/useSetTypes", () => ({
+  useSetTypes: () => [{ id: 0, name: "Слова" }],
+}));
+
+interface FilterHarnessProps {
+  filters: SetsFiltersState;
+  pagination: PaginationMeta;
+  onChange: (patch: Partial<SetsFiltersState>) => void;
+  onClearSearch: () => void;
+  onSubmitSearch: (searchText: string) => void;
+  onResetFilters: () => void;
+}
+
+const defaultProps: FilterHarnessProps = {
   filters: {
     searchText: "",
     categoryId: "",
@@ -16,8 +35,6 @@ const defaultProps: SetsFilterPanelProps = {
     fromLangCode: "",
     progress: "",
   },
-  categories: [{ id: 1, name: "Побутова" }],
-  types: [{ id: 0, name: "Слова" }],
   pagination: {
     currentPage: 1,
     startItem: 1,
@@ -32,11 +49,45 @@ const defaultProps: SetsFilterPanelProps = {
   onResetFilters: vi.fn(),
 };
 
+function FilterHarness({
+  filters,
+  pagination,
+  onChange,
+  onClearSearch,
+  onSubmitSearch,
+  onResetFilters,
+}: FilterHarnessProps) {
+  return (
+    <>
+      <SetsProgressTabs
+        activeProgress={filters.progress}
+        onChange={(progress) => onChange({ progress })}
+      />
+      <SetsFilterPanel>
+        <SetsSearchBar
+          startItem={pagination.startItem}
+          endItem={pagination.endItem}
+          totalItems={pagination.totalItems}
+          onSubmitSearch={onSubmitSearch}
+          onClearSearch={onClearSearch}
+        />
+        <SetsFilters
+          categoryId={filters.categoryId}
+          setType={filters.setType}
+          fromLangCode={filters.fromLangCode}
+          onChange={onChange}
+          onResetFilters={onResetFilters}
+        />
+      </SetsFilterPanel>
+    </>
+  );
+}
+
 beforeEach(() => vi.clearAllMocks());
 
 it("clicking an inactive tab calls onChange with the progress value", async () => {
   const user = userEvent.setup();
-  render(<SetsFilterPanel {...defaultProps} />);
+  render(<FilterHarness {...defaultProps} />);
 
   await user.click(screen.getByRole("tab", { name: "Не початі" }));
   expect(defaultProps.onChange).toHaveBeenCalledWith({
@@ -46,7 +97,7 @@ it("clicking an inactive tab calls onChange with the progress value", async () =
 
 it("clicking the already active tab does not call onChange", async () => {
   const user = userEvent.setup();
-  render(<SetsFilterPanel {...defaultProps} />);
+  render(<FilterHarness {...defaultProps} />);
 
   await user.click(screen.getByRole("tab", { name: "Усі сети" }));
   expect(defaultProps.onChange).not.toHaveBeenCalled();
@@ -54,7 +105,7 @@ it("clicking the already active tab does not call onChange", async () => {
 
 it("typing in the search input keeps draft local without calling onChange", async () => {
   const user = userEvent.setup();
-  render(<SetsFilterPanel {...defaultProps} />);
+  render(<FilterHarness {...defaultProps} />);
   const input = screen.getByPlaceholderText("Шукати сети...");
 
   await user.type(input, "Німецька");
@@ -66,7 +117,7 @@ it("typing in the search input keeps draft local without calling onChange", asyn
 
 it("clearing the field to empty calls onClearSearch instead of onChange", async () => {
   const user = userEvent.setup();
-  render(<SetsFilterPanel {...defaultProps} />);
+  render(<FilterHarness {...defaultProps} />);
   const input = screen.getByPlaceholderText("Шукати сети...");
 
   await user.type(input, "abc");
@@ -78,7 +129,7 @@ it("clearing the field to empty calls onClearSearch instead of onChange", async 
 
 it("shows the clear ('X') icon only when search input is not empty", async () => {
   const user = userEvent.setup();
-  render(<SetsFilterPanel {...defaultProps} />);
+  render(<FilterHarness {...defaultProps} />);
   expect(
     screen.queryByRole("button", { name: "Очистити пошук" }),
   ).not.toBeInTheDocument();
@@ -92,7 +143,7 @@ it("shows the clear ('X') icon only when search input is not empty", async () =>
 
 it("changing the category select calls onChange immediately", async () => {
   const user = userEvent.setup();
-  render(<SetsFilterPanel {...defaultProps} />);
+  render(<FilterHarness {...defaultProps} />);
 
   await user.selectOptions(
     screen.getByRole("combobox", { name: "Категорія" }),
@@ -103,7 +154,7 @@ it("changing the category select calls onChange immediately", async () => {
 
 it("submitting the form calls onSubmitSearch with the current draft", async () => {
   const user = userEvent.setup();
-  render(<SetsFilterPanel {...defaultProps} />);
+  render(<FilterHarness {...defaultProps} />);
 
   await user.type(screen.getByPlaceholderText("Шукати сети..."), "German");
   await user.click(screen.getByRole("button", { name: "Шукати" }));
@@ -113,7 +164,7 @@ it("submitting the form calls onSubmitSearch with the current draft", async () =
 
 it("focuses the search input without submitting when empty", async () => {
   const user = userEvent.setup();
-  render(<SetsFilterPanel {...defaultProps} />);
+  render(<FilterHarness {...defaultProps} />);
 
   await user.click(screen.getByRole("button", { name: "Шукати" }));
 
@@ -122,14 +173,14 @@ it("focuses the search input without submitting when empty", async () => {
 });
 
 it("shows the item count from pagination", () => {
-  render(<SetsFilterPanel {...defaultProps} />);
+  render(<FilterHarness {...defaultProps} />);
   expect(screen.getByText("1–20 з 100")).toBeInTheDocument();
 });
 
 it("enables reset button only for non-progress filters and calls onResetFilters", async () => {
   const user = userEvent.setup();
   const { rerender } = render(
-    <SetsFilterPanel
+    <FilterHarness
       {...defaultProps}
       filters={{ ...defaultProps.filters, progress: "inprogress" }}
     />,
@@ -139,7 +190,7 @@ it("enables reset button only for non-progress filters and calls onResetFilters"
   expect(resetBtn).toBeDisabled();
 
   rerender(
-    <SetsFilterPanel
+    <FilterHarness
       {...defaultProps}
       filters={{
         ...defaultProps.filters,

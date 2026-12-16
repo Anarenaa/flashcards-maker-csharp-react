@@ -163,7 +163,6 @@ it("retries only wrong cards without calling startSession again", async () => {
 
   const wrongCardId = getCardTask(result.current.currentTask).id;
   act(() => {
-    result.current.markWrong(wrongCardId);
     result.current.saveStep(wrongCardId, false, 2);
     result.current.nextTask();
   });

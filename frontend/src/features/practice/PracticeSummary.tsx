@@ -2,26 +2,21 @@ import styles from "./PracticeSummary.module.scss";
 
 export interface PracticeSummaryProps {
   wrongCount: number;
-  canRetry: boolean;
   onRetry: () => void;
   onRestart: () => void;
-  onExit?: () => void;
   onNextSession: () => void;
-  isLastMode: boolean;
-  isLastPage: boolean;
-  isFinalMixedRound: boolean;
+  nextLabel: string;
 }
 
 export default function PracticeSummary({
   wrongCount,
-  canRetry,
   onRetry,
   onRestart,
   onNextSession,
-  isLastMode,
-  isLastPage,
-  isFinalMixedRound,
+  nextLabel,
 }: PracticeSummaryProps) {
+  const canRetry = wrongCount > 0;
+
   return (
     <div className={styles.summaryCard}>
       <div className={styles.summaryIcon}>🎉</div>
@@ -41,13 +36,7 @@ export default function PracticeSummary({
           Пройти спочатку
         </button>
         <button onClick={onNextSession} className="gradient-button">
-          {isFinalMixedRound
-            ? "Повернутись до сету"
-            : isLastMode && isLastPage
-              ? "Повторити всі картки"
-              : isLastMode
-                ? "Наступні картки"
-                : "Далі"}
+          {nextLabel}
         </button>
       </div>
     </div>

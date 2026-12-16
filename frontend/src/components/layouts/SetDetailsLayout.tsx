@@ -1,5 +1,7 @@
+import { useMemo } from "react";
 import { useNavigate } from "react-router";
 import { useSetDetails } from "../../hooks/useSetDetails";
+import { SetDetailsContext } from "../../features/sets/details/setDetailsContext";
 import SetHeader from "../../features/sets/details/SetHeader";
 import AddFlashcardTrigger from "../../features/sets/details/AddFlashcardTrigger";
 import AddCategoryTrigger from "../../features/sets/details/AddCategoryTrigger";
@@ -44,6 +46,15 @@ export default function SetDetailsLayout({
 
   const navigate = useNavigate();
 
+  const detailsContextValue = useMemo(
+    () => ({
+      setId,
+      isMine: Boolean(isMine),
+      isLanguageType: setInfo?.type === 0,
+    }),
+    [setId, isMine, setInfo?.type],
+  );
+
   if (isLoading && !setInfo) {
     return <Loader fullHeight={true} />;
   }
@@ -61,60 +72,57 @@ export default function SetDetailsLayout({
   const ownerActions = isMine ? (
     <>
       <AddFlashcardTrigger
-        setId={setId}
         totalItems={pagination.totalItems}
         pageSize={pageSize}
         onPageChange={handlePageChange}
       />
-      <AddCategoryTrigger setId={setId} />
+      <AddCategoryTrigger />
     </>
   ) : null;
 
   return (
-    <div className={styles.page}>
-      <SetHeader
-        setInfo={setInfo}
-        onBack={onBack}
-        backLabel={backLabel}
-        isMine={isMine}
-        ownerActions={ownerActions}
-        onPractice={() => {
-          navigate(
-            `${onPracticeLink}?page=${pagination.currentPage}&pageSize=${pagination.pageSize}`,
-          );
-        }}
-      />
-
-      <PageSizeSelector
-        pagination={pagination}
-        options={pageSizeOptions}
-        onChange={changePageSize}
-      />
-
-      {isError ? (
-        <ErrorState
-          message="Не вдалося завантажити картки сету."
-          onRetry={refetch}
-        />
-      ) : (
-        <FlashcardsGrid
-          cards={cards}
-          setId={setId}
-          flashcardsCount={setInfo?.flashcardsCount}
-          isLoading={isLoading}
+    <SetDetailsContext.Provider value={detailsContextValue}>
+      <div className={styles.page}>
+        <SetHeader
+          setInfo={setInfo}
+          onBack={onBack}
+          backLabel={backLabel}
           isMine={isMine}
-          isLanguageType={setInfo?.type === 0}
-          emptyText="Створіть свою першу картку"
-          page={page}
+          ownerActions={ownerActions}
+          onPractice={() => {
+            navigate(
+              `${onPracticeLink}?page=${pagination.currentPage}&pageSize=${pagination.pageSize}`,
+            );
+          }}
+        />
+
+        <PageSizeSelector
+          pagination={pagination}
+          options={pageSizeOptions}
+          onChange={changePageSize}
+        />
+
+        {isError ? (
+          <ErrorState
+            message="Не вдалося завантажити картки сету."
+            onRetry={refetch}
+          />
+        ) : (
+          <FlashcardsGrid
+            cards={cards}
+            flashcardsCount={setInfo?.flashcardsCount}
+            isLoading={isLoading}
+            emptyText="Створіть свою першу картку"
+            page={page}
+            onPageChange={handlePageChange}
+          />
+        )}
+
+        <PaginationFooter
           pagination={pagination}
           onPageChange={handlePageChange}
         />
-      )}
-
-      <PaginationFooter
-        pagination={pagination}
-        onPageChange={handlePageChange}
-      />
-    </div>
+      </div>
+    </SetDetailsContext.Provider>
   );
 }

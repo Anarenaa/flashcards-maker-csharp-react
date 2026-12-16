@@ -1,22 +1,17 @@
-import { useWatch, type Control, type UseFormRegister } from "react-hook-form";
+import { useWatch } from "react-hook-form";
 import FormField from "../../../components/ui/FormField";
-import type { SetFormValues } from "../../../hooks/useSetForm";
+import { useSetFormContext } from "../../../hooks/useSetForm";
 
-export interface SetAiPromptFieldProps {
-  control: Control<SetFormValues>;
-  register: UseFormRegister<SetFormValues>;
-  error?: string;
-}
-
-export default function SetAiPromptField({
-  control,
-  register,
-  error,
-}: SetAiPromptFieldProps) {
+export default function SetAiPromptField() {
+  const {
+    control,
+    register,
+    formState: { errors },
+  } = useSetFormContext();
   const currentSetType = useWatch({ control, name: "type" });
 
   return (
-    <FormField id="set-promt-input" error={error}>
+    <FormField id="set-promt-input" error={errors.prompt?.message}>
       <FormField.Label required>Промт для генерації</FormField.Label>
       <FormField.Control>
         <textarea

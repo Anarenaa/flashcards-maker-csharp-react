@@ -14,9 +14,7 @@ type PracticeCard = Flashcard & {
 export interface PracticeTaskProps {
   task: PracticeQueueTask;
   currentIndex: number;
-  shuffle: <T>(arr: T[]) => T[];
   saveStep: (id: number, correct: boolean, mode: number) => void;
-  markWrong: (id: number) => void;
   nextTask: () => void;
   goToPrev: () => void;
   isReversed: boolean;
@@ -32,9 +30,7 @@ const INSTRUCTIONS: Record<number, string> = {
 export default function PracticeTask({
   task,
   currentIndex,
-  shuffle,
   saveStep,
-  markWrong,
   nextTask,
   goToPrev,
   isReversed,
@@ -45,7 +41,6 @@ export default function PracticeTask({
 
   const handleQuizAnswer = (isCorrect: boolean) => {
     if (!cardId) return;
-    if (!isCorrect) markWrong(cardId);
     saveStep(cardId, isCorrect, 2);
     setTimeout(nextTask, 600);
   };
@@ -53,12 +48,7 @@ export default function PracticeTask({
   const handleWritingComplete = (isCorrect: boolean) => {
     if (!cardId) return;
     saveStep(cardId, isCorrect, 4);
-    if (!isCorrect) {
-      markWrong(cardId);
-      setTimeout(nextTask, 1800);
-    } else {
-      setTimeout(nextTask, 800);
-    }
+    setTimeout(nextTask, isCorrect ? 800 : 1800);
   };
 
   return (
@@ -111,7 +101,6 @@ export default function PracticeTask({
       {task.assignedMode === 3 && "batch" in task && (
         <PracticeMatching
           batch={task.batch}
-          shuffle={shuffle}
           onComplete={nextTask}
           onSaveStep={saveStep}
         />

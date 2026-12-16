@@ -3,8 +3,6 @@ import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { setsApi } from "../api/setsApi";
 import { queryKeys } from "../api/queryKeys";
 import { EMPTY_ARRAY } from "../constants/empty";
-import { useSetTypes } from "./useSetTypes";
-import { useCategories } from "./useCategories";
 import { usePaginationMeta } from "./usePaginationMeta";
 import { scrollToTop } from "../utils/scrollToTop";
 import type { FlashcardSet, SetsFiltersState } from "../types/models";
@@ -21,9 +19,6 @@ export function useSetsListWithFilters(endpoint: string, isInfinity = false) {
 
   const [page, setPage] = useState(1);
   const pageSize = 20;
-
-  const categories = useCategories();
-  const types = useSetTypes();
 
   const { data, isLoading, isFetching, isError, refetch } = useQuery({
     queryKey: queryKeys.sets.list(endpoint, filters, page),
@@ -111,8 +106,6 @@ export function useSetsListWithFilters(endpoint: string, isInfinity = false) {
     isFetching,
     isError,
     refetch,
-    categories,
-    types,
     filters,
     pagination,
     updateFilters,

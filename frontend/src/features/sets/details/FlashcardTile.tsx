@@ -5,24 +5,17 @@ import PronounceButton from "../../../components/ui/PronounceButton";
 import ActionsDropdown from "../../../components/ui/ActionsDropdown";
 import FlashcardForm from "../../flashcards/forms/FlashcardForm";
 import ConfirmModal from "../../../components/ui/ConfirmModal";
+import { useSetDetailsContext } from "./setDetailsContext";
 import type { EntityId, Flashcard } from "../../../types/models";
 import styles from "./FlashcardTile.module.scss";
 
 export interface FlashcardTileProps {
   card: Flashcard;
-  setId?: EntityId;
-  isMine?: boolean;
-  isLanguageType?: boolean;
   onDelete: (cardId: EntityId) => void;
 }
 
-function FlashcardTile({
-  card,
-  setId,
-  isMine,
-  isLanguageType,
-  onDelete,
-}: FlashcardTileProps) {
+function FlashcardTile({ card, onDelete }: FlashcardTileProps) {
+  const { setId, isMine, isLanguageType } = useSetDetailsContext();
   const [isContextModalOpen, setIsContextModalOpen] = useState(false);
   const [isFlashcardFormOpen, setIsFlashcardFormOpen] = useState(false);
   const [deletedCardId, setDeletedCardId] = useState<EntityId | null>(null);

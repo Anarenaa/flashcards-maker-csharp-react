@@ -1,23 +1,23 @@
 import { useState } from "react";
 import Button from "../../../components/ui/Button";
 import FlashcardForm from "../../flashcards/forms/FlashcardForm";
-import type { EntityId, PageSize } from "../../../types/models";
+import { useSetDetailsContext } from "./setDetailsContext";
+import type { PageSize } from "../../../types/models";
 import type { PageChangeTarget } from "../../../hooks/useSetDetails";
 import styles from "./SetHeader.module.scss";
 
 export interface AddFlashcardTriggerProps {
-  setId?: EntityId;
   totalItems: number;
   pageSize: PageSize;
   onPageChange: (target: PageChangeTarget) => void;
 }
 
 export default function AddFlashcardTrigger({
-  setId,
   totalItems,
   pageSize,
   onPageChange,
 }: AddFlashcardTriggerProps) {
+  const { setId } = useSetDetailsContext();
   const [isOpen, setIsOpen] = useState(false);
 
   return (

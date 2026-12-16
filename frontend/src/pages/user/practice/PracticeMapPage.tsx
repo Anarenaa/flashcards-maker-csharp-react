@@ -30,7 +30,6 @@ export default function PracticeMapPage() {
     resetBatchProgress,
     resetAllProgress,
     isUnlocked,
-    getModeName,
   } = usePracticeMap();
 
   if (isInitialLoading) {
@@ -66,6 +65,19 @@ export default function PracticeMapPage() {
   if (isMapDataLoading) {
     return <Loader scale={1.2} fullHeight={true} />;
   }
+
+  const buildModeUrl = (modeId: number): string => {
+    const basePath = isMySet
+      ? `/my-sets/${setId}/practice/test`
+      : `/sets/${setId}/practice/test`;
+    const params = new URLSearchParams({
+      page: String(pagination.currentPage),
+      pageSize: String(pageSize),
+      mode: String(modeId),
+      isReversed: String(isReversed),
+    });
+    return `${basePath}?${params.toString()}`;
+  };
 
   return (
     <div className={styles.mapPageContainer}>
@@ -105,19 +117,14 @@ export default function PracticeMapPage() {
         {PRACTICE_MODES.map((mode, i) => (
           <PracticeNode
             key={mode.id}
-            modeId={mode.id}
+            name={mode.name}
+            to={buildModeUrl(mode.id)}
             unlocked={isUnlocked(mode.id)}
             nextWillBeUnlocked={
               i < PRACTICE_MODES.length - 1 &&
               isUnlocked(PRACTICE_MODES[i + 1].id)
             }
             isLast={i === PRACTICE_MODES.length - 1}
-            getModeName={getModeName}
-            setId={setId}
-            isMySet={isMySet}
-            isReversed={isReversed}
-            page={pagination.currentPage}
-            pageSize={pageSize}
           />
         ))}
       </div>

@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { practiceApi } from "../api/practiceApi";
 import { queryKeys } from "../api/queryKeys";
+import { shuffle } from "../utils/shuffle";
 import type {
   EntityId,
   Flashcard,
@@ -22,8 +23,6 @@ export interface UsePracticeSessionParams {
   globalMode: number;
   isReversed: boolean;
 }
-
-const shuffle = <T>(arr: T[]): T[] => [...arr].sort(() => Math.random() - 0.5);
 
 function createTaskQueue(
   cards: Flashcard[],
@@ -127,6 +126,9 @@ export function usePracticeSession({
   const effectiveIsFinished = hasNoCards || isFinished;
 
   const saveStep = (id: number, correct: boolean, mode: number): void => {
+    if (!correct) {
+      setWrongIds((prev) => new Set(prev).add(id));
+    }
     resultsRef.current.push({
       FlashcardId: id,
       IsCorrect: correct,
@@ -144,9 +146,6 @@ export function usePracticeSession({
       setCurrentIndex((i) => Math.min(taskQueue.length - 1, i + 1));
     }
   };
-
-  const markWrong = (id: number): void =>
-    setWrongIds((prev) => new Set(prev).add(id));
 
   const retry = (): void => {
     const wrongCards = cardsToProcess.filter((c) => wrongIds.has(c.id));
@@ -194,9 +193,7 @@ export function usePracticeSession({
     isSaving: saveMutation.isPending,
     saveError: saveMutation.isError,
     retryStartSession,
-    shuffle,
     saveStep,
-    markWrong,
     nextTask,
     goToPrev: () => setCurrentIndex((i) => Math.max(0, i - 1)),
     retry,
