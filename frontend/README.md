@@ -2,6 +2,8 @@
 
 React 19 + TypeScript SPA client for **Flashcards Maker**.
 
+- **Live Demo (Vercel):** [https://flashcards-maker-app.vercel.app](https://flashcards-maker-app.vercel.app)
+
 ## Tech Stack
 
 - **Language / Typing:** TypeScript (`strict: true`, zero `any`, `@typescript-eslint/no-explicit-any: "error"`, shared domain types in `src/types/models.ts`)
@@ -157,7 +159,37 @@ flowchart TD
   - **`React.memo` on heavy lists:** `SetsGrid`, `SetCard`, `FlashcardsGrid`, `FlashcardTile`, `PaginationFooter`.
   - **Stable references:** shared `EMPTY_ARRAY` (`src/constants/empty.ts`) and `usePaginationMeta` (`src/hooks/usePaginationMeta.ts`), memoized `createSetCard` in `MySetsPage`, stable `deleteMutation.mutate` in `FlashcardsGrid`.
   - **Route code splitting** via `React.lazy` + `Suspense` in `routes.ts` and `ProtectedLayout`.
-- **Accessibility:** focus traps (`useFocusTrap`) in `Modal` / `ConfirmModal`, `prefers-reduced-motion` (`@mixin motion-safe` + `scrollToTop`), skip link, keyboard navigation for practice activities and forms, and automated `axe-core` checks (`src/__tests__/axe.ts`) across component and page tests.
+- **Accessibility (WCAG 2.2 AA & `axe-core` Results):**
+  - Focus traps (`useFocusTrap`) in `Modal` / `ConfirmModal`, `prefers-reduced-motion` (`@mixin motion-safe` + `scrollToTop`), skip link, keyboard navigation for practice activities and forms, and automated `axe-core` checks (`src/__tests__/axe.ts`) across UI components, forms, modals, and pages.
+  - **Audit result:** `0` accessibility violations across all automated `axe-core` test suites. Real issues caught and fixed during testing: `aria-dialog-name` in `ResetProgressModal` (wrapped heading in `Modal.Header`), `heading-order` in `FlashcardTile` (`<h3>` → `<h2>`), and `aria-allowed-role` in `RouteErrorPage` (moved `role="alert"` from `<main>` to the alert card `<section>`).
+
+---
+
+## Component Pattern Justification (Compound Components)
+
+`Modal` (`Modal.Header`, `Modal.Body`, `Modal.Footer`) and `FormField` (`FormField.Label`, `FormField.Control`, `FormField.Error`) are implemented using the **Compound Components** pattern backed by React Context:
+
+- **Why chosen:** Both primitives have varying internal layouts (e.g., `SetForm` puts a `ToggleSwitch` inside `Modal.Header`, `ResetProgressModal` centers its header, and `FormField` wraps `<input>`, `<textarea>`, `<Select>`, or custom password inputs). Passing every variation via flat props (`title`, `headerExtra`, `footer`, `inputType`, etc.) would cause prop explosion and rigid layouts.
+- **Key benefit:** Shared accessibility wiring happens automatically through internal context — `Modal` connects `aria-labelledby` to `Modal.Header`, and `FormField` links `htmlFor`, `id`, `aria-invalid`, and `aria-describedby` between `Label`, `Control`, and `Error` without manual boilerplate at call sites.
+- **Trade-off:** Slightly more verbose JSX at call sites compared to a single-tag component, which is well worth the layout flexibility and guaranteed ARIA consistency.
+
+---
+
+## Implementation Summary by Level (E → A)
+
+| Level | Focus                                                                                                                         |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------- |
+| **E** | Modular folder structure, component decomposition, React Router v7 Data Mode (`404`/`403` + `ErrorBoundary`), Mermaid diagrams |
+| **D** | 2-tier CSS Design Tokens (`tokens.css`) + SCSS Modules, custom hooks, domain API layer (`src/api/`), React Hook Form + Zod     |
+| **C** | TanStack Query + `AuthProvider` + Zustand (`persist`), WCAG 2.2 AA accessibility (`useFocusTrap`, reduced motion, `axe-core`)  |
+| **B** | Compound Components (`Modal`, `FormField`), comprehensive Vitest + RTL + `user-event` + MSW test suite (47 files, 240+ tests)  |
+| **A** | Chrome Trace & React Profiler optimizations, `React.lazy` code splitting, strict TypeScript (`strict: true`, 0 `any`), CI, Vercel |
+
+---
+
+## AI Usage Note
+
+AI tooling was used as a pair-programming assistant during refactoring (architecture review, SCSS Modules migration, accessibility audits, test modernization, and TypeScript migration). All architectural decisions, profiling measurements, manual browser verification, and pull request reviews were performed and verified by the author.
 
 ---
 

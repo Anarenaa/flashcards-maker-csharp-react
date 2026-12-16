@@ -2,7 +2,10 @@
 
 Flashcards Maker is a full-stack learning platform for creating, organizing, and practicing digital flashcards. Users can build private or public study sets, enrich cards with generated definitions and translations, listen to pronunciations, and track their learning progress.
 
-The application is built with **.NET 9 / ASP.NET Core Web API** and **React with Vite**.
+The application is built with **.NET 9 / ASP.NET Core Web API** and **React 19 + TypeScript with Vite**.
+
+- **Live Frontend Demo (Vercel):** [https://flashcards-maker-app.vercel.app](https://flashcards-maker-app.vercel.app)
+- **Frontend Architecture, Profiling & Course Details:** see [frontend/README.md](./frontend/README.md)
 
 ## Features
 
@@ -55,19 +58,20 @@ The application is built with **.NET 9 / ASP.NET Core Web API** and **React with
 
 ### Frontend
 
-- **React 19** for the user interface
+- **React 19** and **TypeScript** (`strict: true`, zero `any`) for the user interface
 - **Vite** for development and production builds
-- **React Router** for client-side routing
+- **React Router v7** (Data Mode with `ErrorBoundary`, `React.lazy` + `Suspense`) for client-side routing
 - **TanStack React Query** for server-state fetching, caching, and mutations
+- **Zustand** (`persist`) and **React Context** (`AuthProvider`) for client state
 - **Axios** for API communication
 - **React Hook Form** and **Zod** for form state and validation
 - **@hookform/resolvers** for connecting Zod schemas to React Hook Form
 - **Lucide React** for interface icons
 - **React Hot Toast** for notifications
 - **react-simple-keyboard** and **simple-keyboard-layouts** for writing practice
-- **SCSS/Sass** for component and page styling
-- **Vitest**, **Testing Library**, **jest-dom**, and **MSW** for frontend tests and API mocking
-- **ESLint** for static analysis
+- **SCSS Modules** (`*.module.scss`) and 2-tier CSS Design Tokens (`tokens.css`) for styling
+- **Vitest**, **Testing Library**, **user-event**, **jest-dom**, **MSW**, and **axe-core** for frontend tests, API mocking, and WCAG 2.2 AA accessibility checks
+- **ESLint**, **Prettier**, and **GitHub Actions CI** for static analysis, formatting, type checking, and automated test runs
 
 ## External integrations
 
@@ -94,11 +98,15 @@ External HTTP clients use configured timeouts, retries, and circuit breakers. Di
 │   ├── WebAPI/        # ASP.NET Core controllers and application startup
 │   └── FlashcardsMaker.sln
 └── frontend/
-    ├── src/components/  # Reusable UI components
-    ├── src/features/    # Feature-specific forms and workflows
-    ├── src/pages/       # Route-level pages
-    ├── src/services/    # API client and service functions
-    ├── src/hooks/       # React Query and reusable hooks
+    ├── src/api/         # Axios client, domain API modules, and queryKeys
+    ├── src/components/  # Reusable UI primitives and route layouts
+    ├── src/features/    # Feature-specific forms, grids, and practice workflows
+    ├── src/hooks/       # Custom business logic and React Query hooks
+    ├── src/pages/       # Route-level pages and error boundaries
+    ├── src/providers/   # AuthProvider context
+    ├── src/stores/      # Zustand persisted client store
+    ├── src/types/       # Shared TypeScript domain models and Axios augmentation
+    ├── src/__tests__/   # Vitest + RTL + MSW + axe-core test suite
     └── vite.config.js
 ```
 
@@ -227,12 +235,14 @@ dotnet run --project backend/WebAPI/WebAPI.csproj
 
 ```bash
 cd frontend
-npm run dev       # Start Vite development server
-npm run build     # Create a production build
-npm run preview   # Preview the production build locally
-npm run lint      # Run ESLint
-npm test          # Run Vitest in watch mode
-npm test -- --run # Run the test suite once
+npm run dev          # Start Vite development server
+npm run typecheck    # Run TypeScript type checking (tsc --noEmit)
+npm run lint         # Run ESLint
+npm run format:check # Verify Prettier formatting
+npm test             # Run Vitest in watch mode
+npm test -- --run    # Run the test suite once
+npm run build        # Run typecheck and create a production build
+npm run preview      # Preview the production build locally
 ```
 
 The frontend test setup uses JSDOM and MSW to mock API requests. An HTML test report is generated under `frontend/html-report/` by the configured Vitest reporter.
