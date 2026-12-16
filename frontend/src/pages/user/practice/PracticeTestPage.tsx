@@ -209,9 +209,7 @@ export default function PracticeTestPage() {
           <PracticeTask
             task={session.currentTask}
             currentIndex={session.currentIndex}
-            shuffle={session.shuffle}
             saveStep={session.saveStep}
-            markWrong={session.markWrong}
             nextTask={session.nextTask}
             goToPrev={session.goToPrev}
             isReversed={isReversed}

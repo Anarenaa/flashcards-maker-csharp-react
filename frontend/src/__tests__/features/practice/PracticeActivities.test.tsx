@@ -40,9 +40,7 @@ describe("PracticeTask - Review Mode (mode 1)", () => {
       <PracticeTask
         task={{ assignedMode: 1, card }}
         currentIndex={0}
-        shuffle={(a) => a}
         saveStep={saveStep}
-        markWrong={vi.fn()}
         nextTask={nextTask}
         goToPrev={goToPrev}
         isReversed={false}
@@ -84,9 +82,7 @@ describe("PracticeTask - Review Mode (mode 1)", () => {
       <PracticeTask
         task={{ assignedMode: 1, card }}
         currentIndex={2}
-        shuffle={(a) => a}
         saveStep={vi.fn()}
-        markWrong={vi.fn()}
         nextTask={vi.fn()}
         goToPrev={goToPrev}
         isReversed={false}
@@ -146,7 +142,6 @@ describe("PracticeMatching", () => {
     render(
       <PracticeMatching
         batch={batch}
-        shuffle={(arr) => arr}
         onComplete={onComplete}
         onSaveStep={onSaveStep}
       />,
@@ -170,7 +165,6 @@ describe("PracticeMatching", () => {
     render(
       <PracticeMatching
         batch={batch}
-        shuffle={(arr) => arr}
         onComplete={vi.fn()}
         onSaveStep={onSaveStep}
       />,

@@ -130,11 +130,11 @@ flowchart TD
   PracticeMap -->|"name, to, unlocked, nextWillBeUnlocked, isLast"| PNodes["PracticeNode"]
   PracticeMap -->|"onConfirmBatch, onConfirmAll"| ResetBtn["ResetProgressTrigger"]
   ResetBtn -->|"isOpen, onConfirmBatch, onConfirmAll, onClose"| ResetModal["ResetProgressModal"]
-  PracticeTest -->|"task, currentIndex, shuffle, saveStep, markWrong, nextTask, goToPrev, isReversed"| PTask["PracticeTask"]
+  PracticeTest -->|"task, currentIndex, saveStep, nextTask, goToPrev, isReversed"| PTask["PracticeTask"]
   PracticeTest -->|"wrongCount, onRetry, onRestart, onNextSession, nextLabel"| PSummary["PracticeSummary"]
   PTask -->|"card, currentIndex, isReversed, saveStep, nextTask, goToPrev"| ReviewAct["ReviewActivity (PracticeReview)"]
   PTask -->|"card, onAnswer, isReversed"| PQuiz["PracticeQuiz"]
-  PTask -->|"batch, shuffle, onComplete, onSaveStep"| PMatch["PracticeMatching"]
+  PTask -->|"batch, onComplete, onSaveStep"| PMatch["PracticeMatching"]
   PTask -->|"card, onComplete, isReversed"| PWrite["PracticeWriting"]
 ```
 
