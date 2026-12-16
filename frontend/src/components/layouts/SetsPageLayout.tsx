@@ -30,8 +30,6 @@ export default function SetsPageLayout({
     isFetching,
     isError,
     refetch,
-    categories,
-    types,
     filters,
     pagination,
     updateFilters,
@@ -51,8 +49,6 @@ export default function SetsPageLayout({
     <div className="main-page-container">
       <SetsFilterPanel
         filters={filters}
-        categories={categories}
-        types={types}
         pagination={pagination}
         onChange={updateFilters}
         onClearSearch={clearSearch}

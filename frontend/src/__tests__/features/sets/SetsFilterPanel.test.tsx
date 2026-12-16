@@ -8,6 +8,14 @@ vi.mock("../../../constants/languages", () => ({
   LANGUAGES: [{ code: "de", name: "Німецька" }],
 }));
 
+vi.mock("../../../hooks/useCategories", () => ({
+  useCategories: () => [{ id: 1, name: "Побутова" }],
+}));
+
+vi.mock("../../../hooks/useSetTypes", () => ({
+  useSetTypes: () => [{ id: 0, name: "Слова" }],
+}));
+
 const defaultProps: SetsFilterPanelProps = {
   filters: {
     searchText: "",
@@ -16,8 +24,6 @@ const defaultProps: SetsFilterPanelProps = {
     fromLangCode: "",
     progress: "",
   },
-  categories: [{ id: 1, name: "Побутова" }],
-  types: [{ id: 0, name: "Слова" }],
   pagination: {
     currentPage: 1,
     startItem: 1,

@@ -35,7 +35,7 @@ beforeEach(() => {
   );
 });
 
-it("loads sets, categories and types right after mount", async () => {
+it("loads sets right after mount", async () => {
   const { result } = renderHook(() => useSetsListWithFilters("/sets"), {
     wrapper,
   });
@@ -43,8 +43,6 @@ it("loads sets, categories and types right after mount", async () => {
   await waitFor(() => expect(result.current.isLoading).toBe(false));
 
   expect(result.current.sets).toHaveLength(1);
-  expect(result.current.categories).toEqual([{ id: 1, name: "Household" }]);
-  expect(result.current.types).toEqual([{ id: 0, name: "Words" }]);
 });
 
 it("fires exactly one request on submitSearch", async () => {

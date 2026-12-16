@@ -7,11 +7,7 @@ import { useSetDetailsContext } from "./setDetailsContext";
 import Loader from "../../../components/ui/Loader";
 import { flashcardsApi } from "../../../api/flashcardsApi";
 import { queryKeys } from "../../../api/queryKeys";
-import type {
-  EntityId,
-  Flashcard,
-  PaginationMeta,
-} from "../../../types/models";
+import type { EntityId, Flashcard } from "../../../types/models";
 import styles from "./FlashcardsGrid.module.scss";
 
 export interface FlashcardsGridProps {
@@ -21,7 +17,6 @@ export interface FlashcardsGridProps {
   emptyText?: string;
   loadingText?: string;
   page: number;
-  pagination?: PaginationMeta;
   onPageChange?: (page: number) => void;
 }
 
@@ -32,7 +27,6 @@ function FlashcardsGrid({
   emptyText,
   loadingText = "Завантажуємо картки...",
   page,
-  pagination,
   onPageChange,
 }: FlashcardsGridProps) {
   const { setId } = useSetDetailsContext();
@@ -44,7 +38,7 @@ function FlashcardsGrid({
       queryClient.invalidateQueries({ queryKey: queryKeys.flashcards.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.sets.details() });
 
-      if (pagination && onPageChange && cards?.length === 1 && page > 1) {
+      if (onPageChange && cards?.length === 1 && page > 1) {
         onPageChange(page - 1);
       }
 

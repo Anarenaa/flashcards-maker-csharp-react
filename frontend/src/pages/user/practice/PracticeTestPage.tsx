@@ -169,14 +169,18 @@ export default function PracticeTestPage() {
         ) : (
           <PracticeSummary
             wrongCount={session.wrongCount}
-            canRetry={session.wrongCount > 0}
             onRetry={session.retry}
             onRestart={session.restart}
-            onExit={exitPractice}
             onNextSession={handleNextSession}
-            isLastMode={isLastMode}
-            isLastPage={isLastPage}
-            isFinalMixedRound={isFinalMixedRound}
+            nextLabel={
+              isFinalMixedRound
+                ? "Повернутись до сету"
+                : isLastMode && isLastPage
+                  ? "Повторити всі картки"
+                  : isLastMode
+                    ? "Наступні картки"
+                    : "Далі"
+            }
           />
         )
       ) : session.currentTask ? (

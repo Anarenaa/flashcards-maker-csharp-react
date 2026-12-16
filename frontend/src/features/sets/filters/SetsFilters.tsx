@@ -1,22 +1,17 @@
 import { FunnelX } from "lucide-react";
 import { LANGUAGES } from "../../../constants/languages";
+import { useCategories } from "../../../hooks/useCategories";
+import { useSetTypes } from "../../../hooks/useSetTypes";
 import Select from "../../../components/ui/Select";
 import Button from "../../../components/ui/Button";
-import type {
-  Category,
-  SetsFiltersState,
-  SetTypeOption,
-} from "../../../types/models";
+import type { SetsFiltersState } from "../../../types/models";
 import styles from "../SetsFilterPanel.module.scss";
 
 export interface SetsFiltersProps {
   categoryId: string;
   setType: string;
   fromLangCode: string;
-  categories: Category[];
-  types: SetTypeOption[];
   onChange: (patch: Partial<SetsFiltersState>) => void;
-  hasResettableFilters?: boolean;
   onResetFilters: () => void;
 }
 
@@ -24,12 +19,12 @@ export default function SetsFilters({
   categoryId,
   setType,
   fromLangCode,
-  categories,
-  types,
   onChange,
-  hasResettableFilters = false,
   onResetFilters,
 }: SetsFiltersProps) {
+  const categories = useCategories();
+  const types = useSetTypes();
+  const hasResettableFilters = Boolean(categoryId || setType || fromLangCode);
   return (
     <div className={styles.searchRowBottom}>
       <Select

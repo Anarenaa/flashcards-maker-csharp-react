@@ -87,10 +87,10 @@ flowchart TD
   SetForm --> AiLimit["AiLimitControl"]
   SetForm -->|"cards, onRemove"| GenPreview["GeneratedCardsPreview"]
 
-  SetsLayout -->|"filters, categories, types, pagination, onChange, onSubmitSearch, onClearSearch, onResetFilters"| FilterPanel["SetsFilterPanel"]
+  SetsLayout -->|"filters, pagination, onChange, onSubmitSearch, onClearSearch, onResetFilters"| FilterPanel["SetsFilterPanel"]
   FilterPanel -->|"activeProgress, onChange"| Tabs["SetsProgressTabs"]
   FilterPanel -->|"startItem, endItem, totalItems, onSubmitSearch, onClearSearch"| SearchBar["SetsSearchBar"]
-  FilterPanel -->|"categoryId, setType, fromLangCode, categories, types, onChange, hasResettableFilters, onResetFilters"| Filters["SetsFilters"]
+  FilterPanel -->|"categoryId, setType, fromLangCode, onChange, onResetFilters"| Filters["SetsFilters"]
   SetsLayout -->|"sets, withTop, isLoading, isFetching, isMine, loadingText, emptyText, extraCard"| SetsGrid["SetsGrid"]
   SetsLayout -->|"pagination, onPageChange"| Pagination["PaginationFooter"]
   SetsGrid -->|"set, isMine, withTop"| SetCard["SetCard"]
@@ -117,7 +117,7 @@ flowchart TD
   DetailsLayout --> AddCatBtn["AddCategoryTrigger"]
   AddCatBtn -->|"isOpen, onClose, setId"| AddCatForm["AddCategoryForm"]
   DetailsLayout -->|"pagination, options, onChange"| PageSize["PageSizeSelector"]
-  DetailsLayout -->|"cards, flashcardsCount, isLoading, emptyText, page, pagination, onPageChange"| CardsGrid["FlashcardsGrid"]
+  DetailsLayout -->|"cards, flashcardsCount, isLoading, emptyText, page, onPageChange"| CardsGrid["FlashcardsGrid"]
   DetailsLayout -->|"pagination, onPageChange"| Pagination
   CardsGrid -->|"card, onDelete"| CardTile["FlashcardTile"]
   CardTile -->|"isOpen, onClose, setId, initialData"| CardForm
@@ -131,7 +131,7 @@ flowchart TD
   PracticeMap -->|"onConfirmBatch, onConfirmAll"| ResetBtn["ResetProgressTrigger"]
   ResetBtn -->|"isOpen, onConfirmBatch, onConfirmAll, onClose"| ResetModal["ResetProgressModal"]
   PracticeTest -->|"task, currentIndex, shuffle, saveStep, markWrong, nextTask, goToPrev, isReversed"| PTask["PracticeTask"]
-  PracticeTest -->|"wrongCount, canRetry, onRetry, onRestart, onExit, onNextSession, isLastMode, isLastPage, isFinalMixedRound"| PSummary["PracticeSummary"]
+  PracticeTest -->|"wrongCount, onRetry, onRestart, onNextSession, nextLabel"| PSummary["PracticeSummary"]
   PTask -->|"card, currentIndex, isReversed, saveStep, nextTask, goToPrev"| ReviewAct["ReviewActivity (PracticeReview)"]
   PTask -->|"card, onAnswer, isReversed"| PQuiz["PracticeQuiz"]
   PTask -->|"batch, shuffle, onComplete, onSaveStep"| PMatch["PracticeMatching"]

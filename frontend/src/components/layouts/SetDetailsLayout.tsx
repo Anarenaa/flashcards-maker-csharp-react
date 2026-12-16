@@ -114,7 +114,6 @@ export default function SetDetailsLayout({
             isLoading={isLoading}
             emptyText="Створіть свою першу картку"
             page={page}
-            pagination={pagination}
             onPageChange={handlePageChange}
           />
         )}

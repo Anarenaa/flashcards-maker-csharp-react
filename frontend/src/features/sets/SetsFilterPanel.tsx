@@ -1,18 +1,11 @@
 import SetsProgressTabs from "./filters/SetsProgressTabs";
 import SetsSearchBar from "./filters/SetsSearchBar";
 import SetsFilters from "./filters/SetsFilters";
-import type {
-  Category,
-  PaginationMeta,
-  SetsFiltersState,
-  SetTypeOption,
-} from "../../types/models";
+import type { PaginationMeta, SetsFiltersState } from "../../types/models";
 import styles from "./SetsFilterPanel.module.scss";
 
 export interface SetsFilterPanelProps {
   filters: SetsFiltersState;
-  categories: Category[];
-  types: SetTypeOption[];
   pagination: PaginationMeta;
   onChange: (patch: Partial<SetsFiltersState>) => void;
   onClearSearch: () => void;
@@ -22,18 +15,12 @@ export interface SetsFilterPanelProps {
 
 export default function SetsFilterPanel({
   filters,
-  categories,
-  types,
   pagination,
   onChange,
   onClearSearch,
   onSubmitSearch,
   onResetFilters,
 }: SetsFilterPanelProps) {
-  const hasResettableFilters = Boolean(
-    filters.categoryId || filters.setType || filters.fromLangCode,
-  );
-
   return (
     <>
       <SetsProgressTabs
@@ -55,10 +42,7 @@ export default function SetsFilterPanel({
             categoryId={filters.categoryId}
             setType={filters.setType}
             fromLangCode={filters.fromLangCode}
-            categories={categories}
-            types={types}
             onChange={onChange}
-            hasResettableFilters={hasResettableFilters}
             onResetFilters={onResetFilters}
           />
         </div>

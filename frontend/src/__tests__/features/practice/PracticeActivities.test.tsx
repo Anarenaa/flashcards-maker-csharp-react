@@ -257,7 +257,7 @@ describe("PracticeWriting", () => {
 });
 
 describe("PracticeSummary", () => {
-  it("shows retry button and error count only when canRetry is true", async () => {
+  it("shows retry button and error count only when wrongCount > 0", async () => {
     const user = userEvent.setup();
     const onRetry = vi.fn();
     const onRestart = vi.fn();
@@ -266,13 +266,10 @@ describe("PracticeSummary", () => {
     const { rerender } = render(
       <PracticeSummary
         wrongCount={2}
-        canRetry={true}
         onRetry={onRetry}
         onRestart={onRestart}
         onNextSession={onNextSession}
-        isLastMode={false}
-        isLastPage={false}
-        isFinalMixedRound={false}
+        nextLabel="Далі"
       />,
     );
 
@@ -289,13 +286,10 @@ describe("PracticeSummary", () => {
     rerender(
       <PracticeSummary
         wrongCount={0}
-        canRetry={false}
         onRetry={onRetry}
         onRestart={onRestart}
         onNextSession={onNextSession}
-        isLastMode={true}
-        isLastPage={true}
-        isFinalMixedRound={true}
+        nextLabel="Повернутись до сету"
       />,
     );
 
