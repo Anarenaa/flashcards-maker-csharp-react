@@ -10,6 +10,7 @@ import { handleServerErrors } from "../../../utils/formHandlers";
 import AuthCard from "../../../features/auth/AuthCard";
 import PasswordField from "../../../features/auth/PasswordField";
 import FormField from "../../../components/ui/FormField";
+import PageTitle from "../../../components/ui/PageTitle";
 import { authApi } from "../../../api/authApi";
 import authStyles from "../AuthShared.module.scss";
 
@@ -63,6 +64,7 @@ export default function ChangePasswordPage() {
 
   return (
     <AuthCard title="Новий пароль">
+      <PageTitle title="Новий пароль" />
       <form onSubmit={handleSubmit(onSubmit)}>
         <FormField>
           <FormField.Label>Email</FormField.Label>

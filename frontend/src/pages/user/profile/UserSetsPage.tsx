@@ -7,6 +7,7 @@ import BackLink from "../../../components/ui/BackLink";
 import Button from "../../../components/ui/Button";
 import SetsGrid from "../../../features/sets/SetsGrid";
 import PaginationFooter from "../../../features/sets/PaginationFooter";
+import PageTitle from "../../../components/ui/PageTitle";
 import styles from "./UserSetsPage.module.scss";
 
 export default function UserSetsPage() {
@@ -46,6 +47,7 @@ export default function UserSetsPage() {
 
   return (
     <CatalogLayout variant="narrow" className={styles.userSetsPage}>
+      <PageTitle title={userName ? `Сети @${userName}` : "Сети користувача"} />
       <CatalogLayout.Header className={`top-panel ${styles.topPanel}`}>
         <BackLink to={`/users/${id}`}>Повернутись</BackLink>
         <p className={styles.title}>

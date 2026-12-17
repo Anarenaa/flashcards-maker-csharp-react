@@ -10,6 +10,7 @@ import Loader from "../../../components/ui/Loader";
 import ErrorState from "../../../components/ui/ErrorState";
 import BackLink from "../../../components/ui/BackLink";
 import Button from "../../../components/ui/Button";
+import PageTitle from "../../../components/ui/PageTitle";
 import styles from "./UserProfilePage.module.scss";
 
 export default function UserProfilePage() {
@@ -57,6 +58,9 @@ export default function UserProfilePage() {
 
   return (
     <div className={user.isPublic ? styles.centerContainer : ""}>
+      <PageTitle
+        title={user.isPublic ? `@${user.userName}` : "Приватний профіль"}
+      />
       <div className={styles.userProfilePage}>
         <BackLink to="/main">На головну</BackLink>
 

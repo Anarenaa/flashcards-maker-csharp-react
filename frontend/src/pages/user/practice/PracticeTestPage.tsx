@@ -14,6 +14,7 @@ import Loader from "../../../components/ui/Loader";
 import ErrorState from "../../../components/ui/ErrorState";
 import Button from "../../../components/ui/Button";
 import BackLink from "../../../components/ui/BackLink";
+import PageTitle from "../../../components/ui/PageTitle";
 import styles from "./PracticeTestPage.module.scss";
 
 export default function PracticeTestPage() {
@@ -150,6 +151,7 @@ export default function PracticeTestPage() {
 
   return (
     <div className={styles.practicePage}>
+      <PageTitle title="Тест практики" />
       <div className={styles.exitContainer}>
         <BackLink onClick={exitPractice}>До мапи</BackLink>
       </div>

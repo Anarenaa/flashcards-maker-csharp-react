@@ -11,6 +11,7 @@ import FlashcardsGrid from "../../../features/sets/details/FlashcardsGrid";
 import PaginationFooter from "../../../features/sets/PaginationFooter";
 import Loader from "../../../components/ui/Loader";
 import ErrorState from "../../../components/ui/ErrorState";
+import PageTitle from "../../../components/ui/PageTitle";
 
 export default function SetDetailsPage() {
   const { id: setId } = useParams<{ id: string }>();
@@ -73,6 +74,7 @@ export default function SetDetailsPage() {
 
   return (
     <SetDetailsContext.Provider value={detailsContextValue}>
+      <PageTitle title={setInfo?.name ?? "Сет"} />
       <CatalogLayout variant="details">
         <CatalogLayout.Header>
           <SetHeader

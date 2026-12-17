@@ -7,6 +7,7 @@ import Loader from "../../../components/ui/Loader";
 import ErrorState from "../../../components/ui/ErrorState";
 import Button from "../../../components/ui/Button";
 import BackLink from "../../../components/ui/BackLink";
+import PageTitle from "../../../components/ui/PageTitle";
 import styles from "./PracticeMapPage.module.scss";
 
 export default function PracticeMapPage() {
@@ -81,6 +82,9 @@ export default function PracticeMapPage() {
 
   return (
     <div className={styles.mapPageContainer}>
+      <PageTitle
+        title={setInfo?.name ? `Практика: ${setInfo.name}` : "Практика"}
+      />
       <div className={styles.mapTopBar}>
         <BackLink onClick={handleBack}>{backText}</BackLink>
 

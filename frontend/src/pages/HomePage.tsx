@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Link } from "react-router";
+import PageTitle from "../components/ui/PageTitle";
 import styles from "./HomePage.module.scss";
 
 const DECORATIVE_SQUARES = Array.from(
@@ -34,6 +35,7 @@ export default function HomePage() {
 
   return (
     <div ref={containerRef} className={styles.homepageWrapper}>
+      <PageTitle />
       <div className={styles.squaresWrapper} aria-hidden="true">
         {DECORATIVE_SQUARES.map((squareId) => (
           <div key={squareId} className={styles.square}></div>

@@ -6,6 +6,7 @@ import { emailRule } from "../../../utils/validationRules";
 import { NavLink, useNavigate } from "react-router";
 import AuthCard from "../../../features/auth/AuthCard";
 import FormField from "../../../components/ui/FormField";
+import PageTitle from "../../../components/ui/PageTitle";
 import { authApi } from "../../../api/authApi";
 import authStyles from "../AuthShared.module.scss";
 import styles from "./VerifyEmailPage.module.scss";
@@ -43,6 +44,7 @@ export default function VerifyEmailPage() {
 
   return (
     <AuthCard title="Забули пароль?">
+      <PageTitle title="Відновлення паролю" />
       <p className={styles.description}>
         Введіть ваш Email, і ми надішлемо вам посилання для відновлення доступу.
       </p>
