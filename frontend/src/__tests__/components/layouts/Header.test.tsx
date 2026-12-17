@@ -85,10 +85,9 @@ describe("Base Interaction and API (Logout/Routing)", () => {
     });
   });
 
-  it("calls logout API and resets solo-user mode when clicking logout button", async () => {
+  it("calls logout API when clicking logout button", async () => {
     const user = userEvent.setup();
     let apiCalled = false;
-    useAppStore.setState({ isTheOnlyUserMode: true });
 
     server.use(
       http.post("*/api/auth/logout", () => {
@@ -101,7 +100,6 @@ describe("Base Interaction and API (Logout/Routing)", () => {
 
     await waitFor(() => {
       expect(apiCalled).toBe(true);
-      expect(useAppStore.getState().isTheOnlyUserMode).toBe(false);
     });
   });
 });

@@ -3,7 +3,6 @@ import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { authApi } from "../api/authApi";
 import { queryKeys } from "../api/queryKeys";
-import { useAppStore } from "../stores/useAppStore";
 
 export function useAuthActions() {
   const navigate = useNavigate();
@@ -20,7 +19,6 @@ export function useAuthActions() {
   );
 
   const endSession = useCallback(async (): Promise<void> => {
-    useAppStore.getState().setTheOnlyUserMode(false);
     await queryClient.cancelQueries();
     navigate("/", { replace: true, state: { loggedOut: true } });
   }, [navigate, queryClient]);

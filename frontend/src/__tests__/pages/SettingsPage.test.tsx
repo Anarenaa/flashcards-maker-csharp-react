@@ -55,7 +55,11 @@ const renderPage = ({
 
 beforeEach(() => {
   localStorage.clear();
-  useAppStore.setState({ isTheOnlyUserMode: false });
+  useAppStore.setState({
+    isTheOnlyUserMode: false,
+    activeUserKey: null,
+    soloModeByUser: {},
+  });
   vi.clearAllMocks();
 });
 
@@ -106,6 +110,18 @@ describe("SettingsPage - Rendering and local state", () => {
     );
 
     expect(pubSwitch).not.toBeChecked();
+  });
+
+  it("isolates solo-user mode per user account when switching users", () => {
+    useAppStore.getState().syncUser("user-1");
+    useAppStore.getState().setTheOnlyUserMode(true);
+    expect(useAppStore.getState().isTheOnlyUserMode).toBe(true);
+
+    useAppStore.getState().syncUser("user-2");
+    expect(useAppStore.getState().isTheOnlyUserMode).toBe(false);
+
+    useAppStore.getState().syncUser("user-1");
+    expect(useAppStore.getState().isTheOnlyUserMode).toBe(true);
   });
 
   it("opens ContactSupportForm modal when clicking 'Написати нам'", async () => {
