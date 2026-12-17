@@ -9,15 +9,10 @@ import { defineConfig, globalIgnores } from "eslint/config";
 export default defineConfig([
   globalIgnores(["dist", "html-report"]),
   {
-    files: ["**/*.{js,jsx}"],
-    extends: [
-      js.configs.recommended,
-      reactHooks.configs.flat.recommended,
-      reactRefresh.configs.vite,
-    ],
+    files: ["eslint.config.js"],
+    extends: [js.configs.recommended],
     languageOptions: {
-      globals: globals.browser,
-      parserOptions: { ecmaFeatures: { jsx: true } },
+      globals: globals.node,
     },
   },
   {
@@ -36,10 +31,7 @@ export default defineConfig([
     },
   },
   {
-    files: [
-      "**/*.{test,spec}.{js,jsx,ts,tsx}",
-      "src/setupTests.{js,jsx,ts,tsx}",
-    ],
+    files: ["**/*.{test,spec}.{ts,tsx}", "src/setupTests.tsx"],
     languageOptions: {
       globals: {
         ...globals.browser,
@@ -57,7 +49,7 @@ export default defineConfig([
     },
   },
   {
-    files: ["vite.config.js"],
+    files: ["vite.config.ts"],
     languageOptions: {
       globals: globals.node,
     },
