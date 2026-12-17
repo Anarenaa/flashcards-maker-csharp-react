@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import MySetsPage from "../../../pages/user/MySetsPage";
 
-interface MockSetsPageLayoutProps {
+interface MockSetsPageViewProps {
   extraCard?: ReactNode;
   endpoint?: string;
   isMine?: boolean;
@@ -13,8 +13,8 @@ interface MockSetFormProps {
   isOpen?: boolean;
 }
 
-vi.mock("../../../components/layouts/SetsPageLayout", () => ({
-  default: ({ extraCard, endpoint, isMine }: MockSetsPageLayoutProps) => (
+vi.mock("../../../features/sets/SetsPageView", () => ({
+  default: ({ extraCard, endpoint, isMine }: MockSetsPageViewProps) => (
     <div data-testid="layout" data-endpoint={endpoint} data-is-mine={isMine}>
       {extraCard}
     </div>
@@ -26,7 +26,7 @@ vi.mock("../../../features/sets/forms/SetForm", () => ({
     isOpen ? <div role="dialog">SetForm Mock</div> : null,
 }));
 
-it("renders SetsPageLayout with endpoint='/my-sets' and isMine=true", () => {
+it("renders SetsPageView with endpoint='/my-sets' and isMine=true", () => {
   render(<MySetsPage />);
   const layout = screen.getByTestId("layout");
 

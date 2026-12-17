@@ -35,7 +35,7 @@ flowchart LR
     SettingsPub["PublicitySettingRow"]
     SettingsSolo["SingleUserModeSettingRow"]
     SetFormNode["SetForm"]
-    DataLayouts["SetsPageLayout / SetDetailsLayout<br/>PracticeMapPage / PracticeTestPage"]
+    DataLayouts["SetsPageView / SetDetailsPage<br/>PracticeMapPage / PracticeTestPage"]
   end
 
   Auth -->|"isAuth"| Guards
@@ -65,11 +65,11 @@ flowchart TD
   AuthPages -->|"returnUrl"| GoogleBtn["GoogleLoginButton"]
 
   Protected --> Layout["AppLayout"]
-  Protected --> Details["SetDetailsPage / MySetDetailsPage"]
+  Protected --> Details["SetDetailsPage<br/>(CatalogLayout + SetDetailsContext)"]
   Protected --> PracticeMap["PracticeMapPage"]
   Protected --> PracticeTest["PracticeTestPage"]
   Protected --> UserProfile["UserProfilePage"]
-  Protected --> UserSets["UserSetsPage"]
+  Protected --> UserSets["UserSetsPage<br/>(CatalogLayout)"]
 
   Layout --> Header["Header"]
   Layout --> Explore["ExploreSetsPage"]
@@ -77,8 +77,8 @@ flowchart TD
   Layout --> MyProfile["MyProfilePage"]
   Layout --> Settings["SettingsPage"]
 
-  Explore -->|"endpoint, isMine=false, loadingText, emptyText"| SetsLayout["SetsPageLayout"]
-  MySets -->|"endpoint, isMine=true, loadingText, extraCard"| SetsLayout
+  Explore -->|"endpoint, loadingText"| SetsView["SetsPageView<br/>(CatalogLayout)"]
+  MySets -->|"endpoint, isMine, loadingText, extraCard"| SetsView
   MySets --> CreateCard["CreateSetCard"]
   CreateCard -->|"isOpen, onClose"| SetForm["SetForm<br/>(FormProvider)"]
   SetForm -->|"types, onSwapLanguages"| SetLang["SetLanguageFields"]
@@ -87,12 +87,12 @@ flowchart TD
   SetForm --> AiLimit["AiLimitControl"]
   SetForm -->|"cards, onRemove"| GenPreview["GeneratedCardsPreview"]
 
-  SetsLayout -->|"activeProgress, onChange"| Tabs["SetsProgressTabs"]
-  SetsLayout -->|"children"| FilterPanel["SetsFilterPanel"]
-  SetsLayout -->|"startItem, endItem, totalItems, onSubmitSearch, onClearSearch"| SearchBar["SetsSearchBar"]
-  SetsLayout -->|"categoryId, setType, fromLangCode, onChange, onResetFilters"| Filters["SetsFilters"]
-  SetsLayout -->|"sets, withTop, isLoading, isFetching, isMine, loadingText, emptyText, extraCard"| SetsGrid["SetsGrid"]
-  SetsLayout -->|"pagination, onPageChange"| Pagination["PaginationFooter"]
+  SetsView -->|"activeProgress, onChange"| Tabs["SetsProgressTabs"]
+  SetsView -->|"children"| FilterPanel["SetsFilterPanel"]
+  SetsView -->|"pagination, onSubmitSearch, onClearSearch"| SearchBar["SetsSearchBar"]
+  SetsView -->|"filters, onChange, onResetFilters"| Filters["SetsFilters"]
+  SetsView -->|"sets, withTop, isLoading, isFetching, isMine, loadingText, emptyText, extraCard"| SetsGrid["SetsGrid"]
+  SetsView -->|"pagination, onPageChange"| Pagination["PaginationFooter"]
   SetsGrid -->|"set, isMine, withTop"| SetCard["SetCard"]
   SetCard -->|"isOpen, onClose, initialData"| SetForm
 
@@ -109,16 +109,15 @@ flowchart TD
   SupportBtn -->|"isOpen, onClose"| SupportForm["ContactSupportForm"]
   Settings --> DelAcc["DeleteAccountSection"]
 
-  Details -->|"endpoint, setId, isMine, onBack, backLabel, onPracticeLink"| DetailsLayout["SetDetailsLayout<br/>(SetDetailsContext)"]
-  DetailsLayout -->|"setInfo, onBack, backLabel, isMine, ownerActions, onPractice"| SetHeader["SetHeader"]
-  DetailsLayout -->|"totalItems, pageSize, onPageChange"| AddCardBtn["AddFlashcardTrigger"]
+  Details -->|"setInfo, onBack, backLabel, isMine, ownerActions, onPractice"| SetHeader["SetHeader"]
+  Details -->|"totalItems, pageSize, onPageChange"| AddCardBtn["AddFlashcardTrigger"]
   AddCardBtn -->|"isOpen, onClose, setId, onCardAdded"| CardForm["FlashcardForm"]
   CardForm -->|"control, setId, onApplyHint"| HintBtn["DefinitionHintButton"]
-  DetailsLayout --> AddCatBtn["AddCategoryTrigger"]
+  Details --> AddCatBtn["AddCategoryTrigger"]
   AddCatBtn -->|"isOpen, onClose, setId"| AddCatForm["AddCategoryForm"]
-  DetailsLayout -->|"pagination, options, onChange"| PageSize["PageSizeSelector"]
-  DetailsLayout -->|"cards, flashcardsCount, isLoading, emptyText, page, onPageChange"| CardsGrid["FlashcardsGrid"]
-  DetailsLayout -->|"pagination, onPageChange"| Pagination
+  Details -->|"pagination, options, onChange"| PageSize["PageSizeSelector"]
+  Details -->|"cards, flashcardsCount, isLoading, emptyText, page, onPageChange"| CardsGrid["FlashcardsGrid"]
+  Details -->|"pagination, onPageChange"| Pagination
   CardsGrid -->|"card, onDelete"| CardTile["FlashcardTile"]
   CardTile -->|"isOpen, onClose, setId, initialData"| CardForm
   CardTile -->|"isOpen, onClose, card, isSetMine"| CtxModal["FlashcardContextsModal"]
@@ -180,7 +179,7 @@ flowchart TD
 
 ## Component Pattern Justification (Compound Components)
 
-`Modal` (`Modal.Header`, `Modal.Body`, `Modal.Footer`) and `FormField` (`FormField.Label`, `FormField.Control`, `FormField.Error`) are implemented using the **Compound Components** pattern backed by React Context:
+`Modal` (`Modal.Header`, `Modal.Body`, `Modal.Footer`), `FormField` (`FormField.Label`, `FormField.Control`, `FormField.Error`), and `CatalogLayout` (`CatalogLayout.Header`, `CatalogLayout.Controls`, `CatalogLayout.Content`, `CatalogLayout.Footer`) are implemented using the **Compound Components** pattern:
 
 - **Why chosen:** Both primitives have varying internal layouts (e.g., `SetForm` puts a `ToggleSwitch` inside `Modal.Header`, `ResetProgressModal` centers its header, and `FormField` wraps `<input>`, `<textarea>`, `<Select>`, or custom password inputs). Passing every variation via flat props (`title`, `headerExtra`, `footer`, `inputType`, etc.) would cause prop explosion and rigid layouts.
 - **Key benefit:** Shared accessibility wiring happens automatically through internal context — `Modal` connects `aria-labelledby` to `Modal.Header`, and `FormField` links `htmlFor`, `id`, `aria-invalid`, and `aria-describedby` between `Label`, `Control`, and `Error` without manual boilerplate at call sites.

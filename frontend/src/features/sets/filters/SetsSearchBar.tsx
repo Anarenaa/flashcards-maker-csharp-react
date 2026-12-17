@@ -1,20 +1,17 @@
 import { useRef, useState, type FormEvent } from "react";
 import Button from "../../../components/ui/Button";
 import SearchInput from "../../../components/ui/SearchInput";
+import type { PaginationMeta } from "../../../types/models";
 import styles from "../SetsFilterPanel.module.scss";
 
 export interface SetsSearchBarProps {
-  startItem: number;
-  endItem: number;
-  totalItems: number;
+  pagination: Pick<PaginationMeta, "startItem" | "endItem" | "totalItems">;
   onSubmitSearch: (searchText: string) => void;
   onClearSearch: () => void;
 }
 
 export default function SetsSearchBar({
-  startItem,
-  endItem,
-  totalItems,
+  pagination,
   onSubmitSearch,
   onClearSearch,
 }: SetsSearchBarProps) {
@@ -53,7 +50,7 @@ export default function SetsSearchBar({
       />
 
       <div className={styles.topPaginationCounter}>
-        {`${startItem}–${endItem} з ${totalItems}`}
+        {`${pagination.startItem}–${pagination.endItem} з ${pagination.totalItems}`}
       </div>
 
       <Button type="submit" variant="contrast" className={styles.btnSearch}>

@@ -1,5 +1,6 @@
 import { useNavigate, useParams } from "react-router";
 import { useSetsListWithoutFilters } from "../../../hooks/useSetsListWithoutFilters";
+import { CatalogLayout } from "../../../components/layouts/CatalogLayout";
 import Loader from "../../../components/ui/Loader";
 import ErrorState from "../../../components/ui/ErrorState";
 import BackLink from "../../../components/ui/BackLink";
@@ -44,12 +45,12 @@ export default function UserSetsPage() {
   }
 
   return (
-    <div className={styles.userSetsPage}>
-      <div className={`top-panel ${styles.topPanel}`}>
+    <CatalogLayout variant="narrow" className={styles.userSetsPage}>
+      <CatalogLayout.Header className={`top-panel ${styles.topPanel}`}>
         <BackLink to={`/users/${id}`}>Повернутись</BackLink>
         <p className={styles.title}>
           Всі публічні сети{" "}
-          {sets.length !== 0 ? (
+          {userName ? (
             <span className={styles.accentName}>@{userName}</span>
           ) : (
             "користувача"
@@ -58,9 +59,9 @@ export default function UserSetsPage() {
         <div className={styles.topPaginationCounter}>
           {`${pagination.startItem}–${pagination.endItem} з ${pagination.totalItems}`}
         </div>
-      </div>
+      </CatalogLayout.Header>
 
-      <main className={styles.userSets}>
+      <CatalogLayout.Content as="main" className={styles.userSets}>
         <SetsGrid
           sets={sets}
           withTop={false}
@@ -68,12 +69,14 @@ export default function UserSetsPage() {
           isFetching={isFetching}
           emptyText="Сетів не знайдено"
         />
-      </main>
+      </CatalogLayout.Content>
 
-      <PaginationFooter
-        pagination={pagination}
-        onPageChange={handlePageChange}
-      />
-    </div>
+      <CatalogLayout.Footer>
+        <PaginationFooter
+          pagination={pagination}
+          onPageChange={handlePageChange}
+        />
+      </CatalogLayout.Footer>
+    </CatalogLayout>
   );
 }

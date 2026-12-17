@@ -16,9 +16,6 @@ const AppLayout = lazy(() => import("./components/layouts/AppLayout"));
 const ExploreSetsPage = lazy(() => import("./pages/user/ExploreSetsPage"));
 const MySetsPage = lazy(() => import("./pages/user/MySetsPage"));
 const SetDetailsPage = lazy(() => import("./pages/user/sets/SetDetailsPage"));
-const MySetDetailsPage = lazy(
-  () => import("./pages/user/sets/MySetDetailsPage"),
-);
 const MyProfilePage = lazy(() => import("./pages/user/MyProfilePage"));
 const SettingsPage = lazy(() => import("./pages/SettingsPage"));
 const PracticeMapPage = lazy(
@@ -62,7 +59,7 @@ export const routes: RouteObject[] = [
           { path: "sets/:id", Component: SetDetailsPage },
           { path: "sets/:id/practice", Component: PracticeMapPage },
           { path: "sets/:id/practice/test", Component: PracticeTestPage },
-          { path: "my-sets/:id", Component: MySetDetailsPage },
+          { path: "my-sets/:id", Component: SetDetailsPage },
           { path: "my-sets/:id/practice", Component: PracticeMapPage },
           { path: "my-sets/:id/practice/test", Component: PracticeTestPage },
           { path: "users/:id", Component: UserProfilePage },
