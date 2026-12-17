@@ -96,10 +96,10 @@ flowchart TD
   SetsGrid -->|"set, isMine, withTop"| SetCard["SetCard"]
   SetCard -->|"isOpen, onClose, initialData"| SetForm
 
-  MyProfile -->|"currentUser"| ProfileForm["ProfileForm"]
+  MyProfile --> ProfileForm["ProfileForm"]
   ProfileForm -->|"avatarPreview, onImageChange, onRemoveAvatar"| AvatarSec["ProfileAvatarSection"]
-  MyProfile -->|"setsCount, flashcardsCount, completedSets, masteredCards"| StatsGrid["StatsGrid"]
-  UserProfile -->|"setsCount, flashcardsCount, completedSets, masteredCards, columnCount=4"| StatsGrid
+  MyProfile --> StatsGrid["StatsGrid"]
+  UserProfile -->|"stats, columnCount=4"| StatsGrid
   UserSets -->|"sets, withTop=false, isLoading, isFetching, emptyText"| SetsGrid
   UserSets -->|"pagination, onPageChange"| Pagination
 

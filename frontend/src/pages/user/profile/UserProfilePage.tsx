@@ -36,7 +36,7 @@ export default function UserProfilePage() {
     return <Loader scale={1.2} fullHeight={true} />;
   }
 
-  if (isError) {
+  if (isError || !user) {
     return (
       <ErrorState
         fullHeight
@@ -51,17 +51,25 @@ export default function UserProfilePage() {
     );
   }
 
+  const publicSetsCount = user.publicSetsCount ?? 0;
+  const hasPublicSets = publicSetsCount > 0;
+  const hasOnlyPrivateSets = publicSetsCount === 0 && Boolean(user.setsCount);
+
   return (
-    <div className={user?.isPublic ? styles.centerContainer : ""}>
+    <div className={user.isPublic ? styles.centerContainer : ""}>
       <div className={styles.userProfilePage}>
         <BackLink to="/main">На головну</BackLink>
 
-        {user?.isPublic && (
+        {user.isPublic ? (
           <div className={styles.profileHeader}>
             <div className={styles.avatarSection}>
               <div className={styles.profileAvatar}>
-                {user?.avatarUrl ? (
-                  <img src={user?.avatarUrl} id="avatarPreview" alt="Avatar" />
+                {user.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    id="avatarPreview"
+                    alt={`Аватар ${user.userName}`}
+                  />
                 ) : (
                   <div className={styles.avatarPlaceholder}>
                     <DefaultAvatar />
@@ -76,7 +84,7 @@ export default function UserProfilePage() {
                   <td className={styles.label}>Нікнейм:</td>
                   <td>
                     <span id="userNameText" className={styles.profileUserName}>
-                      {user?.userName}
+                      {user.userName}
                     </span>
                   </td>
                 </tr>
@@ -86,7 +94,7 @@ export default function UserProfilePage() {
                     <span
                       className={`${styles.infoValue} ${styles.infoValueEmail}`}
                     >
-                      {user?.email}
+                      {user.email}
                     </span>
                   </td>
                 </tr>
@@ -96,17 +104,17 @@ export default function UserProfilePage() {
                     <span
                       className={`${styles.infoValue} ${styles.infoValueDate}`}
                     >
-                      {formatLocalDate(user?.createdAt, {
+                      {formatLocalDate(user.createdAt, {
                         withTime: false,
                       })}
                     </span>
-                    {user?.lastActivity && (
+                    {user.lastActivity && (
                       <span
                         className={`${styles.infoValue} ${styles.infoValueDate}`}
                       >
                         {" "}
                         (остання активність{" "}
-                        {formatLocalDate(user?.lastActivity, {
+                        {formatLocalDate(user.lastActivity, {
                           withTime: false,
                         })}
                         )
@@ -117,38 +125,29 @@ export default function UserProfilePage() {
               </tbody>
             </table>
           </div>
-        )}
-
-        {!user?.isPublic && (
+        ) : (
           <div className={styles.privatePlaceholder}>
             <Lock size={28} />
             <p>Цей профіль є приватним. Інформація про користувача схована.</p>
           </div>
         )}
 
-        {user?.setsCount !== 0 && (user?.publicSetsCount ?? 0) > 0 ? (
-          <NavLink to={`sets`} className={styles.toSetsLink}>
+        {hasPublicSets && (
+          <NavLink to="sets" className={styles.toSetsLink}>
             <p className={styles.toSetsLinkLabel}>
-              Всі публічні сети цього користувача{" "}
-              <span>{user?.publicSetsCount}</span>
+              Всі публічні сети цього користувача <span>{publicSetsCount}</span>
             </p>
             <ArrowRight size={26} className="icon" />
           </NavLink>
-        ) : user?.publicSetsCount === 0 && user?.setsCount ? (
+        )}
+
+        {hasOnlyPrivateSets && (
           <p className={`${styles.toSetsLink} ${styles.toSetsLinkLabel}`}>
             Всі сети цього користувача є приватними
           </p>
-        ) : null}
-
-        {user?.isPublic && (
-          <StatsGrid
-            setsCount={user.setsCount}
-            flashcardsCount={user.flashcardsCount}
-            completedSets={user.completedSets}
-            masteredCards={user.masteredCards}
-            columnCount={4}
-          />
         )}
+
+        {user.isPublic && <StatsGrid stats={user} columnCount={4} />}
       </div>
     </div>
   );
