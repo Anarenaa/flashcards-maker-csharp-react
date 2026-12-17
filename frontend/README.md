@@ -24,7 +24,7 @@ React 19 + TypeScript SPA client for **Flashcards Maker**.
 flowchart LR
   subgraph Global["Global State Sources"]
     Auth["AuthProvider<br/>useAuth(): isAuth, user"]
-    Zustand["useAppStore (Zustand + persist)<br/>isTheOnlyUserMode"]
+    Zustand["useAppStore (Zustand + persist)<br/>isTheOnlyUserMode (per-user)"]
     TQ["TanStack Query Cache<br/>sets, flashcards, categories, practice"]
   end
 
@@ -42,6 +42,7 @@ flowchart LR
   Auth -->|"user"| Header
   Auth -->|"user"| Profile
   Auth -->|"user.isPublic"| SettingsPub
+  Auth -->|"syncUser(userKey)"| Zustand
 
   Zustand -->|"isTheOnlyUserMode"| Header
   Zustand -->|"isTheOnlyUserMode"| DataLayouts
