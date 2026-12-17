@@ -10,7 +10,7 @@ import SetForm from "./forms/SetForm";
 import ConfirmModal from "../../components/ui/ConfirmModal";
 import { setsApi } from "../../api/setsApi";
 import { queryKeys } from "../../api/queryKeys";
-import type { EntityId, FlashcardSet } from "../../types/models";
+import type { FlashcardSet } from "../../types/models";
 import styles from "./SetCard.module.scss";
 
 export interface SetCardProps {
@@ -22,51 +22,50 @@ export interface SetCardProps {
 function SetCard({ set, isMine, withTop = true }: SetCardProps) {
   const baseLink = isMine ? `/my-sets/${set.id}` : `/sets/${set.id}`;
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
-  const [deletingSetId, setDeletingSetId] = useState<EntityId | null>(null);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
 
   const queryClient = useQueryClient();
   const location = useLocation();
 
   const deleteMutation = useMutation({
-    mutationFn: (setId: EntityId) => setsApi.remove(setId),
+    mutationFn: () => setsApi.remove(set.id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.sets.all });
-      setDeletingSetId(null);
-      setTimeout(() => {
-        toast.success("Сет успішно видалено");
-      }, 200);
+      setIsDeleteModalOpen(false);
+      toast.success("Сет успішно видалено");
     },
   });
 
   return (
     <>
       <div className={styles.wrapper}>
-        {withTop && isMine ? (
-          <span
-            className={`${styles.privacyStatus} ${set.isPublic ? styles.public : styles.private} ${withTop ? styles.overtop : ""}`}
-          >
-            {set.isPublic ? "🌐 Публічний" : "🔒 Приватний"}
-          </span>
-        ) : withTop ? (
-          <NavLink
-            to={`/users/${set.userId}`}
-            className={`${styles.authorWrapper} ${withTop ? styles.overtop : ""}`}
-          >
-            <div className={styles.authorAvatarMini}>
-              {set.avatarUrl ? (
-                <img src={set.avatarUrl} alt={set.userName} />
-              ) : (
-                <DefaultAvatar />
-              )}
-            </div>
-            <span className={styles.authorName}>{set.userName}</span>
-          </NavLink>
-        ) : null}
+        {withTop &&
+          (isMine ? (
+            <span
+              className={`${styles.privacyStatus} ${set.isPublic ? styles.public : styles.private} ${styles.overtop}`}
+            >
+              {set.isPublic ? "🌐 Публічний" : "🔒 Приватний"}
+            </span>
+          ) : (
+            <NavLink
+              to={`/users/${set.userId}`}
+              className={`${styles.authorWrapper} ${styles.overtop}`}
+            >
+              <div className={styles.authorAvatarMini}>
+                {set.avatarUrl ? (
+                  <img src={set.avatarUrl} alt={set.userName} />
+                ) : (
+                  <DefaultAvatar />
+                )}
+              </div>
+              <span className={styles.authorName}>{set.userName}</span>
+            </NavLink>
+          ))}
         {isMine && (
           <div className={`${styles.actions} ${withTop ? styles.overtop : ""}`}>
             <ActionsDropdown
               onEdit={() => setIsEditModalOpen(true)}
-              onDelete={() => setDeletingSetId(set.id)}
+              onDelete={() => setIsDeleteModalOpen(true)}
               disabled={deleteMutation.isPending}
             />
           </div>
@@ -76,10 +75,7 @@ function SetCard({ set, isMine, withTop = true }: SetCardProps) {
           to={`${baseLink}?page=1&pageSize=10`}
           state={{ from: location.pathname }}
         >
-          <h3
-            className={styles.title}
-            style={!withTop ? { paddingRight: "1rem" } : {}}
-          >
+          <h3 className={styles.title}>
             {set.name}
             {set.isGenerated && <span>{"\u2728"}</span>}
           </h3>
@@ -117,12 +113,10 @@ function SetCard({ set, isMine, withTop = true }: SetCardProps) {
           initialData={set}
         />
       )}
-      {deletingSetId === set.id && (
+      {isDeleteModalOpen && (
         <ConfirmModal
-          onConfirm={() => {
-            deleteMutation.mutate(set.id);
-          }}
-          onCancel={() => setDeletingSetId(null)}
+          onConfirm={() => deleteMutation.mutate()}
+          onCancel={() => setIsDeleteModalOpen(false)}
         />
       )}
     </>

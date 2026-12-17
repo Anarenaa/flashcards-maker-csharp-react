@@ -123,6 +123,10 @@
   line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+
+  .wrapper:not(:has(.overtop)) & {
+    padding-right: var(--space-4);
+  }
 }
 
 .descriptionWrapper {

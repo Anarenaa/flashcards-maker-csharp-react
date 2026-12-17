@@ -1,18 +1,15 @@
 import { render, screen } from "@testing-library/react";
 import ExploreSetsPage from "../../../pages/user/ExploreSetsPage";
 
-// Test ExploreSetsPage in isolation: replace the real SetsPageLayout (with
-// hooks, MSW requests, etc.) with a stub that just records the props
-// it received in a data-attribute (from the real SetsPageLayout component).
-// We only need to check that ExploreSetsPage passes the correct endpoint/isMine
-// — not how SetsPageLayout itself works (that's already covered in SetsPageLayout.test.jsx).
-vi.mock("../../../components/layouts/SetsPageLayout", () => ({
+// Test ExploreSetsPage in isolation: replace the real SetsPageView with a stub
+// that records the props it received. SetsPageView itself is covered in SetsPageView.test.tsx.
+vi.mock("../../../features/sets/SetsPageView", () => ({
   default: (props: Record<string, unknown>) => (
     <div data-testid="layout" data-props={JSON.stringify(props)} />
   ),
 }));
 
-it("renders SetsPageLayout with endpoint='/sets' and isMine=false", () => {
+it("renders SetsPageView with endpoint='/sets' and default isMine", () => {
   render(<ExploreSetsPage />);
   const layout = screen.getByTestId("layout");
   const props = JSON.parse(layout.dataset.props ?? "{}") as {
@@ -21,5 +18,5 @@ it("renders SetsPageLayout with endpoint='/sets' and isMine=false", () => {
   };
 
   expect(props.endpoint).toBe("/sets");
-  expect(props.isMine).toBe(false);
+  expect(props.isMine).toBeUndefined();
 });

@@ -65,16 +65,12 @@ function FilterHarness({
       />
       <SetsFilterPanel>
         <SetsSearchBar
-          startItem={pagination.startItem}
-          endItem={pagination.endItem}
-          totalItems={pagination.totalItems}
+          pagination={pagination}
           onSubmitSearch={onSubmitSearch}
           onClearSearch={onClearSearch}
         />
         <SetsFilters
-          categoryId={filters.categoryId}
-          setType={filters.setType}
-          fromLangCode={filters.fromLangCode}
+          filters={filters}
           onChange={onChange}
           onResetFilters={onResetFilters}
         />

@@ -2,7 +2,7 @@ import { waitFor, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { server, renderWithProviders } from "../../../setupTests";
-import SetsPageLayout from "../../../components/layouts/SetsPageLayout";
+import SetsPageView from "../../../features/sets/SetsPageView";
 
 vi.mock("../../../features/sets/SetCard", () => ({
   default: ({ set }: { set: { name: string } }) => (
@@ -33,12 +33,12 @@ function setupDefaultHandlers(endpoint = "/sets") {
   );
 }
 
-describe("SetsPageLayout — Main page (isMine=false)", () => {
+describe("SetsPageView — Main page (isMine=false)", () => {
   beforeEach(() => setupDefaultHandlers("/sets"));
 
   it("loads and displays the list of sets", async () => {
     renderWithProviders(
-      <SetsPageLayout
+      <SetsPageView
         endpoint="/sets"
         isMine={false}
         loadingText="Loading sets..."
@@ -61,7 +61,7 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
     );
 
     renderWithProviders(
-      <SetsPageLayout
+      <SetsPageView
         endpoint="/sets"
         isMine={false}
         loadingText="Loading sets..."
@@ -88,7 +88,7 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
     );
 
     renderWithProviders(
-      <SetsPageLayout
+      <SetsPageView
         endpoint="/sets"
         isMine={false}
         loadingText="Loading sets..."
@@ -116,7 +116,7 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
     );
 
     renderWithProviders(
-      <SetsPageLayout
+      <SetsPageView
         endpoint="/sets"
         isMine={false}
         loadingText="Loading sets..."
@@ -137,7 +137,7 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
     );
 
     renderWithProviders(
-      <SetsPageLayout
+      <SetsPageView
         endpoint="/sets"
         isMine={false}
         loadingText="Loading sets..."
@@ -158,7 +158,7 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
     );
 
     renderWithProviders(
-      <SetsPageLayout
+      <SetsPageView
         endpoint="/sets"
         isMine={false}
         loadingText="Loading sets..."
@@ -169,7 +169,7 @@ describe("SetsPageLayout — Main page (isMine=false)", () => {
   });
 });
 
-describe("SetsPageLayout — My sets (isMine=true)", () => {
+describe("SetsPageView — My sets (isMine=true)", () => {
   beforeEach(() => setupDefaultHandlers("/my-sets"));
 
   it("new user with no filters and no sets sees only the '+' card, no empty message", async () => {
@@ -180,7 +180,7 @@ describe("SetsPageLayout — My sets (isMine=true)", () => {
     );
 
     renderWithProviders(
-      <SetsPageLayout
+      <SetsPageView
         endpoint="/my-sets"
         isMine={true}
         loadingText="Loading your sets..."
@@ -208,7 +208,7 @@ describe("SetsPageLayout — My sets (isMine=true)", () => {
     );
 
     renderWithProviders(
-      <SetsPageLayout
+      <SetsPageView
         endpoint="/my-sets"
         isMine={true}
         loadingText="Loading your sets..."
@@ -231,7 +231,7 @@ describe("SetsPageLayout — My sets (isMine=true)", () => {
   it("hides the '+' card when any filter is active (tab or category)", async () => {
     const user = userEvent.setup();
     renderWithProviders(
-      <SetsPageLayout
+      <SetsPageView
         endpoint="/my-sets"
         isMine={true}
         loadingText="Loading your sets..."

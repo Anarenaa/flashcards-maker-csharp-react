@@ -3,11 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { http, HttpResponse } from "msw";
-import { server } from "../../../setupTests";
-import { expectNoAxeViolations } from "../../axe";
-import SetDetailsLayout from "../../../components/layouts/SetDetailsLayout";
+import { server } from "../../../../setupTests";
+import { expectNoAxeViolations } from "../../../axe";
+import SetDetailsPage from "../../../../pages/user/sets/SetDetailsPage";
 
-vi.mock("../../../components/ui/PronounceButton", () => ({
+vi.mock("../../../../components/ui/PronounceButton", () => ({
   default: () => (
     <button type="button" aria-label="Прослухати вимову">
       Speak
@@ -23,19 +23,8 @@ function renderDetails(route = "/my-sets/10?page=1&pageSize=10") {
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[route]}>
         <Routes>
-          <Route
-            path="/my-sets/:id"
-            element={
-              <SetDetailsLayout
-                endpoint="/my-sets"
-                setId="10"
-                isMine={true}
-                onBack={vi.fn()}
-                backLabel="Назад до моїх сетів"
-                onPracticeLink="/my-sets/10/practice"
-              />
-            }
-          />
+          <Route path="/my-sets/:id" element={<SetDetailsPage />} />
+          <Route path="/sets/:id" element={<SetDetailsPage />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,

@@ -8,22 +8,19 @@ import type { SetsFiltersState } from "../../../types/models";
 import styles from "../SetsFilterPanel.module.scss";
 
 export interface SetsFiltersProps {
-  categoryId: string;
-  setType: string;
-  fromLangCode: string;
+  filters: Pick<SetsFiltersState, "categoryId" | "setType" | "fromLangCode">;
   onChange: (patch: Partial<SetsFiltersState>) => void;
   onResetFilters: () => void;
 }
 
 export default function SetsFilters({
-  categoryId,
-  setType,
-  fromLangCode,
+  filters,
   onChange,
   onResetFilters,
 }: SetsFiltersProps) {
   const categories = useCategories();
   const types = useSetTypes();
+  const { categoryId, setType, fromLangCode } = filters;
   const hasResettableFilters = Boolean(categoryId || setType || fromLangCode);
   return (
     <div className={styles.searchRowBottom}>

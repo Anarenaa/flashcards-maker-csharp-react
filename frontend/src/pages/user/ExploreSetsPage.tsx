@@ -1,11 +1,5 @@
-import SetsPageLayout from "../../components/layouts/SetsPageLayout";
+import SetsPageView from "../../features/sets/SetsPageView";
 
 export default function ExploreSetsPage() {
-  return (
-    <SetsPageLayout
-      endpoint="/sets"
-      isMine={false}
-      loadingText="Завантажуємо сети..."
-    />
-  );
+  return <SetsPageView endpoint="/sets" loadingText="Завантажуємо сети..." />;
 }
