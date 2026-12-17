@@ -1,8 +1,9 @@
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { authApi } from "../api/authApi";
 import { usersApi } from "../api/usersApi";
 import { queryKeys } from "../api/queryKeys";
+import { useAppStore } from "../stores/useAppStore";
 import Loader from "../components/ui/Loader";
 import { AuthContext } from "./authContext";
 
@@ -33,9 +34,18 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     enabled: isAuth,
   });
 
+  const isPending = isAuthLoading || (isAuth && isUserLoading);
+  const userKey = user?.id != null ? String(user.id) : (user?.email ?? null);
+
+  useEffect(() => {
+    if (!isPending) {
+      useAppStore.getState().syncUser(isAuth ? userKey : null);
+    }
+  }, [isAuth, isPending, userKey]);
+
   const value = useMemo(() => ({ isAuth, user }), [isAuth, user]);
 
-  if (isAuthLoading || (isAuth && isUserLoading)) {
+  if (isPending) {
     return (
       <Loader
         loadingText="Завантаження додатка..."

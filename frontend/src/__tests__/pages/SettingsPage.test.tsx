@@ -55,7 +55,11 @@ const renderPage = ({
 
 beforeEach(() => {
   localStorage.clear();
-  useAppStore.setState({ isTheOnlyUserMode: false });
+  useAppStore.setState({
+    isTheOnlyUserMode: false,
+    activeUserKey: null,
+    soloModeByUser: {},
+  });
   vi.clearAllMocks();
 });
 
@@ -77,8 +81,8 @@ describe("SettingsPage - Rendering and local state", () => {
     ).toBeInTheDocument();
   });
 
-  it("reflects isPublic and store isTheOnlyUserMode on initial render", () => {
-    renderPage({ isPublic: true, isTheOnlyUserMode: true });
+  it("reflects private profile state and store isTheOnlyUserMode on initial render", () => {
+    renderPage({ isPublic: false, isTheOnlyUserMode: true });
 
     expect(
       screen.getByRole("switch", { name: "Приватний профіль" }),
@@ -88,12 +92,12 @@ describe("SettingsPage - Rendering and local state", () => {
     ).toBeChecked();
   });
 
-  it("re-syncs the isPublic switch when user.isPublic changes in AuthContext", () => {
+  it("re-syncs the private profile switch when user.isPublic changes in AuthContext", () => {
     const { rerender } = renderPage({ isPublic: false });
     const queryClient = new QueryClient();
 
     const pubSwitch = screen.getByRole("switch", { name: "Приватний профіль" });
-    expect(pubSwitch).not.toBeChecked();
+    expect(pubSwitch).toBeChecked();
 
     rerender(
       <MemoryRouter initialEntries={["/settings"]}>
@@ -105,7 +109,19 @@ describe("SettingsPage - Rendering and local state", () => {
       </MemoryRouter>,
     );
 
-    expect(pubSwitch).toBeChecked();
+    expect(pubSwitch).not.toBeChecked();
+  });
+
+  it("isolates solo-user mode per user account when switching users", () => {
+    useAppStore.getState().syncUser("user-1");
+    useAppStore.getState().setTheOnlyUserMode(true);
+    expect(useAppStore.getState().isTheOnlyUserMode).toBe(true);
+
+    useAppStore.getState().syncUser("user-2");
+    expect(useAppStore.getState().isTheOnlyUserMode).toBe(false);
+
+    useAppStore.getState().syncUser("user-1");
+    expect(useAppStore.getState().isTheOnlyUserMode).toBe(true);
   });
 
   it("opens ContactSupportForm modal when clicking 'Написати нам'", async () => {
