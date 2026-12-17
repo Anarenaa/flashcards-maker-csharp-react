@@ -1,6 +1,7 @@
 import { isRouteErrorResponse, Link, useRouteError } from "react-router";
 import { AlertTriangle, Home, RotateCw } from "lucide-react";
 import { useAuth } from "../providers/authContext";
+import PageTitle from "../components/ui/PageTitle";
 import styles from "./StatusPage.module.scss";
 
 export default function RouteErrorPage() {
@@ -14,6 +15,7 @@ export default function RouteErrorPage() {
 
   return (
     <main className={styles.statusPage}>
+      <PageTitle title={`Помилка ${statusCode}`} />
       <section className={styles.card} role="alert">
         <div
           className={`${styles.iconBadge} ${styles.iconBadgeDanger}`}

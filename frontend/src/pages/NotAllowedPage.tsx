@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router";
 import { ArrowLeft, Home, LogIn, ShieldAlert } from "lucide-react";
 import { useAuth } from "../providers/authContext";
+import PageTitle from "../components/ui/PageTitle";
 import styles from "./StatusPage.module.scss";
 
 export default function NotAllowedPage() {
@@ -9,6 +10,7 @@ export default function NotAllowedPage() {
 
   return (
     <main className={styles.statusPage}>
+      <PageTitle title="403 — Доступ заборонено" />
       <section className={styles.card}>
         <div
           className={`${styles.iconBadge} ${styles.iconBadgeDanger}`}

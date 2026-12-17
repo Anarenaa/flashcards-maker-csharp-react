@@ -20,6 +20,7 @@ import AuthCard from "../../features/auth/AuthCard";
 import GoogleLoginButton from "../../features/auth/GoogleLoginButton";
 import PasswordField from "../../features/auth/PasswordField";
 import FormField from "../../components/ui/FormField";
+import PageTitle from "../../components/ui/PageTitle";
 import { authApi } from "../../api/authApi";
 import authStyles from "./AuthShared.module.scss";
 import styles from "./RegisterPage.module.scss";
@@ -69,6 +70,7 @@ export default function RegisterPage() {
 
   return (
     <AuthCard title="Реєстрація" cardClassName={styles.registerCard}>
+      <PageTitle title="Реєстрація" />
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className={styles.fieldsGrid}>
           <FormField

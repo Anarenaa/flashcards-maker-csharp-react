@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router";
 import { ArrowLeft, Compass, Home } from "lucide-react";
 import { useAuth } from "../providers/authContext";
+import PageTitle from "../components/ui/PageTitle";
 import styles from "./StatusPage.module.scss";
 
 export default function NotFoundPage() {
@@ -9,6 +10,7 @@ export default function NotFoundPage() {
 
   return (
     <main className={styles.statusPage}>
+      <PageTitle title="404 — Сторінку не знайдено" />
       <section className={styles.card}>
         <div className={styles.iconBadge} aria-hidden="true">
           <Compass size={30} />
