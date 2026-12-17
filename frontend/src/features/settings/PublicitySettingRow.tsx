@@ -8,7 +8,7 @@ import styles from "../../pages/SettingsPage.module.scss";
 
 export default function PublicitySettingRow() {
   const { user } = useAuth();
-  const isPublic = user?.isPublic ?? false;
+  const isPrivate = !(user?.isPublic ?? true);
   const queryClient = useQueryClient();
 
   const switchPublicityMutation = useMutation({
@@ -27,7 +27,7 @@ export default function PublicitySettingRow() {
       </div>
       <ToggleSwitch
         id="is-public"
-        checked={isPublic}
+        checked={isPrivate}
         onChange={() => switchPublicityMutation.mutate()}
       />
     </div>
