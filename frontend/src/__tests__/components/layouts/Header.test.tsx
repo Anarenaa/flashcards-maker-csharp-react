@@ -127,9 +127,6 @@ describe("User Role Navigation and Profile", () => {
     expect(
       within(nav).getByRole("link", { name: "Налаштування" }),
     ).toBeInTheDocument();
-    expect(
-      within(nav).queryByRole("link", { name: "Скарги" }),
-    ).not.toBeInTheDocument();
 
     expect(screen.getByAltText("Avatar")).toHaveAttribute(
       "src",

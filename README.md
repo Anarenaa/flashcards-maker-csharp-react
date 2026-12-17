@@ -107,7 +107,7 @@ External HTTP clients use configured timeouts, retries, and circuit breakers. Di
     ├── src/stores/      # Zustand persisted client store
     ├── src/types/       # Shared TypeScript domain models and Axios augmentation
     ├── src/__tests__/   # Vitest + RTL + MSW + axe-core test suite
-    └── vite.config.js
+    └── vite.config.ts
 ```
 
 ## Requirements
@@ -218,7 +218,7 @@ npm install
 npm run dev
 ```
 
-Vite proxies `/api` requests to `https://localhost:7273` by default. If the backend uses another port, update `frontend/vite.config.js`.
+Vite proxies `/api` requests to `https://localhost:7273` by default. If the backend uses another port, update `frontend/vite.config.ts`.
 
 The frontend is normally available at `http://localhost:5173`.
 

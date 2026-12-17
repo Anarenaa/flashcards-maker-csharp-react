@@ -30,13 +30,7 @@ export default function Header() {
   ): string =>
     `${styles.link} ${extraClass} ${isActive ? styles.active : ""}`.trim();
 
-  const isAdmin = currentUser?.roles?.includes("Admin");
-  const isUser = currentUser?.roles?.includes("User");
-  const homePath = isAdmin
-    ? "/admin/complaints"
-    : isTheOnlyUserMode
-      ? "/my-sets"
-      : "/main";
+  const homePath = isTheOnlyUserMode ? "/my-sets" : "/main";
 
   return (
     <header
@@ -61,32 +55,7 @@ export default function Header() {
       <div className={styles.line}></div>
       <nav className={styles.nav} aria-label="Основна навігація">
         <ul className={styles.menuList}>
-          {isAdmin && (
-            <>
-              <li className={styles.navBtn}>
-                <NavLink to="/admin/complaints" className={getLinkClassName}>
-                  Скарги
-                </NavLink>
-              </li>
-              <li className={styles.navBtn}>
-                <NavLink to="/admin/users" className={getLinkClassName}>
-                  Користувачі
-                </NavLink>
-              </li>
-              <li className={styles.navBtn}>
-                <NavLink to="/admin/categories" className={getLinkClassName}>
-                  Категорії
-                </NavLink>
-              </li>
-              <li className={styles.navBtn}>
-                <NavLink to="/admin/settings" className={getLinkClassName}>
-                  Налаштування
-                </NavLink>
-              </li>
-            </>
-          )}
-
-          {isUser && (
+          {currentUser && (
             <>
               {!isTheOnlyUserMode && (
                 <li className={styles.navBtn}>
@@ -109,7 +78,7 @@ export default function Header() {
                   }
                 >
                   <div className={styles.avatarMini}>
-                    {currentUser?.avatarUrl ? (
+                    {currentUser.avatarUrl ? (
                       <img src={currentUser.avatarUrl} alt="Avatar" />
                     ) : (
                       <DefaultAvatar />
