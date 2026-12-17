@@ -31,7 +31,7 @@ flowchart LR
   subgraph Consumers["Consumers"]
     Guards["GuestOnlyLayout / ProtectedLayout<br/>NotFoundPage / NotAllowedPage / RouteErrorPage"]
     Header["Header"]
-    Profile["MyProfilePage"]
+    Profile["ProfileForm / StatsGrid"]
     SettingsPub["PublicitySettingRow"]
     SettingsSolo["SingleUserModeSettingRow"]
     SetFormNode["SetForm"]
@@ -194,7 +194,7 @@ flowchart TD
 | **E** | Modular folder structure, component decomposition, React Router v7 Data Mode (`404`/`403` + `ErrorBoundary`), Mermaid diagrams    |
 | **D** | 2-tier CSS Design Tokens (`tokens.css`) + SCSS Modules, custom hooks, domain API layer (`src/api/`), React Hook Form + Zod        |
 | **C** | TanStack Query + `AuthProvider` + Zustand (`persist`), WCAG 2.2 AA accessibility (`useFocusTrap`, reduced motion, `axe-core`)     |
-| **B** | Compound Components (`Modal`, `FormField`), comprehensive Vitest + RTL + `user-event` + MSW test suite (47 files, 240+ tests)     |
+| **B** | Compound Components (`Modal`, `FormField`, `CatalogLayout`), Vitest + RTL + `user-event` + MSW test suite (47 files, 240+ tests)  |
 | **A** | Chrome Trace & React Profiler optimizations, `React.lazy` code splitting, strict TypeScript (`strict: true`, 0 `any`), CI, Vercel |
 
 ---
